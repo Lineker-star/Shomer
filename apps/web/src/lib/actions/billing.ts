@@ -64,8 +64,9 @@ export async function checkoutAction(fd: FormData) {
     return go(locale, backPath, { err: "rate" });
   }
   let txId: string;
+  let hosted: string | null = null;
   try {
-    ({ txId } = await startCheckout({
+    ({ txId, redirectUrl: hosted } = await startCheckout({
       accountId: session.userId,
       email: session.email,
       kind: d.kind,
@@ -80,7 +81,8 @@ export async function checkoutAction(fd: FormData) {
   } catch (e) {
     return go(locale, backPath, { err: e instanceof BillingError ? e.code : "PROVIDER_ERROR" });
   }
-  // Access is granted by the verified webhook, never by this redirect.
+  // Access is granted by the verified webhook, never by this redirect. Card payments continue on the provider's hosted page.
+  if (hosted) redirect(hosted);
   redirect(`/${locale}/checkout/pending/${txId}`);
 }
 

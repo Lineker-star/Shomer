@@ -1,6 +1,11 @@
 import { createHmac } from "node:crypto";
 import { describe, expect, it } from "vitest";
-import { MockPaymentProvider, NotchPayProvider } from "./payment";
+import {
+  FlutterwaveProvider,
+  MockPaymentProvider,
+  NotchPayProvider,
+  PaystackProvider,
+} from "./payment";
 
 const sign = (body: string, key: string) => createHmac("sha256", key).update(body).digest("hex");
 
@@ -80,5 +85,111 @@ describe("notchpay provider", () => {
       )) as unknown as typeof fetch;
     const p = new NotchPayProvider({ publicKey: "pk", webhookHash: hash }, http);
     expect((await p.fetchPayment("t")).status).toBe("failed");
+  });
+});
+
+const input = {
+  reference: "ours-1",
+  amountMinor: 2000,
+  currency: "NGN",
+  email: "a@b.c",
+  description: "Standard",
+  method: "card" as const,
+  callbackUrl: "https://x/cb",
+};
+
+describe("flutterwave provider", () => {
+  const p = new FlutterwaveProvider({
+    secretKey: "FLWSECK_TEST-x",
+    webhookHash: "hash-0123456789",
+  });
+  const body = JSON.stringify({
+    event: "charge.completed",
+    data: {
+      id: 77,
+      tx_ref: "ours-1",
+      flw_ref: "FLW1",
+      status: "successful",
+      amount: 20,
+      currency: "NGN",
+    },
+  });
+  it("checks the verif-hash header and maps the event, amount in minor units", () => {
+    const ev = p.verifyWebhook(body, new Headers({ "verif-hash": "hash-0123456789" }));
+    expect(ev).toMatchObject({
+      eventId: "77:succeeded",
+      status: "succeeded",
+      reference: "ours-1",
+      amountMinor: 2000,
+      currency: "NGN",
+    });
+    expect(() => p.verifyWebhook(body, new Headers({ "verif-hash": "nope" }))).toThrow(
+      "BAD_SIGNATURE",
+    );
+    expect(() => p.verifyWebhook(body, new Headers())).toThrow("BAD_SIGNATURE");
+    expect(p.testMode).toBe(true);
+  });
+  it("creates a hosted checkout with a major-unit amount", async () => {
+    let sent: Record<string, unknown> = {};
+    const http = (async (_u: string, init: RequestInit) => {
+      sent = JSON.parse(String(init.body));
+      return new Response(
+        JSON.stringify({ status: "success", data: { link: "https://pay.test/l" } }),
+      );
+    }) as unknown as typeof fetch;
+    const r = await new FlutterwaveProvider(
+      { secretKey: "k", webhookHash: "h" },
+      http,
+    ).createCheckout(input);
+    expect(r).toEqual({ providerReference: "ours-1", redirectUrl: "https://pay.test/l" });
+    expect(sent).toMatchObject({ tx_ref: "ours-1", amount: 20, currency: "NGN" });
+  });
+});
+
+describe("paystack provider", () => {
+  const key = "sk_test_0123456789";
+  const p = new PaystackProvider({ secretKey: key });
+  const sig = (b: string) => createHmac("sha512", key).update(b).digest("hex");
+  const body = JSON.stringify({
+    event: "charge.success",
+    data: { id: 5, reference: "ours-1", status: "success", amount: 2000, currency: "NGN" },
+  });
+  it("verifies the HMAC-SHA512 signature over the raw body", () => {
+    const ev = p.verifyWebhook(body, new Headers({ "x-paystack-signature": sig(body) }));
+    expect(ev).toMatchObject({
+      eventId: "5:succeeded",
+      status: "succeeded",
+      reference: "ours-1",
+      amountMinor: 2000,
+    });
+    expect(() => p.verifyWebhook(body, new Headers({ "x-paystack-signature": "00" }))).toThrow(
+      "BAD_SIGNATURE",
+    );
+    expect(() =>
+      p.verifyWebhook(body + " ", new Headers({ "x-paystack-signature": sig(body) })),
+    ).toThrow("BAD_SIGNATURE");
+    expect(p.testMode).toBe(true);
+  });
+  it("initialises in minor units and reconciles", async () => {
+    let sent: Record<string, unknown> = {};
+    const http = (async (u: string, init?: RequestInit) => {
+      if (init?.method === "POST") {
+        sent = JSON.parse(String(init.body));
+        return new Response(
+          JSON.stringify({
+            status: true,
+            data: { authorization_url: "https://pay.test/p", reference: "ours-1" },
+          }),
+        );
+      }
+      return new Response(JSON.stringify({ data: { status: "abandoned", reference: "ours-1" } }));
+    }) as unknown as typeof fetch;
+    const prov = new PaystackProvider({ secretKey: key }, http);
+    expect(await prov.createCheckout(input)).toEqual({
+      providerReference: "ours-1",
+      redirectUrl: "https://pay.test/p",
+    });
+    expect(sent).toMatchObject({ amount: 2000, currency: "NGN", reference: "ours-1" });
+    expect((await prov.fetchPayment("ours-1")).status).toBe("cancelled");
   });
 });

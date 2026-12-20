@@ -1,5 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { fromMinorUnits } from "@shomer/core";
+import { fromMinorUnits, toMinorUnits } from "@shomer/core";
 
 export type PayMethod = "mtn_momo" | "orange_money" | "card";
 export type ProviderStatus = "pending" | "succeeded" | "failed" | "cancelled" | "expired";
@@ -36,7 +36,7 @@ export interface ProviderPaymentStatus {
 }
 
 export interface PaymentProvider {
-  readonly id: "mock" | "notchpay";
+  readonly id: "mock" | "notchpay" | "flutterwave" | "paystack";
   readonly testMode: boolean;
   createCheckout(input: CheckoutInput): Promise<CheckoutResult>;
   /** Throws when the signature is wrong. Never trusts the body before the signature check. */
@@ -204,6 +204,192 @@ export class NotchPayProvider implements PaymentProvider {
     return {
       status: NotchPayProvider.map(j.transaction?.status),
       providerReference: j.transaction?.reference ?? null,
+    };
+  }
+}
+
+/**
+ * Flutterwave Standard (hosted checkout page; card, mobile money, bank in many African countries).
+ * Written from Flutterwave's public v3 documentation, NOT yet run against its sandbox. The webhook is authenticated by the
+ * "verif-hash" header, which must equal the secret hash configured in the dashboard.
+ */
+export class FlutterwaveProvider implements PaymentProvider {
+  readonly id = "flutterwave" as const;
+  readonly testMode: boolean;
+  constructor(
+    private readonly cfg: { secretKey: string; webhookHash: string; baseUrl?: string },
+    private readonly http: Fetch = fetch,
+  ) {
+    this.testMode = cfg.secretKey.startsWith("FLWSECK_TEST") || cfg.secretKey.includes("TEST");
+  }
+  private get base() {
+    return this.cfg.baseUrl ?? "https://api.flutterwave.com";
+  }
+  private headers() {
+    return { Authorization: `Bearer ${this.cfg.secretKey}`, "Content-Type": "application/json" };
+  }
+  async createCheckout(i: CheckoutInput): Promise<CheckoutResult> {
+    const r = await this.http(`${this.base}/v3/payments`, {
+      method: "POST",
+      headers: this.headers(),
+      body: JSON.stringify({
+        tx_ref: i.reference,
+        amount: fromMinorUnits(i.amountMinor, i.currency),
+        currency: i.currency,
+        redirect_url: i.callbackUrl,
+        customer: { email: i.email, ...(i.phone ? { phonenumber: i.phone } : {}) },
+        customizations: { title: "Shomer", description: i.description },
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const j = (await r.json()) as { status?: string; data?: { link?: string } };
+    if (!r.ok || j.status !== "success" || !j.data?.link) throw new Error("PROVIDER_ERROR");
+    return { providerReference: i.reference, redirectUrl: j.data.link };
+  }
+  private static map(s: string | undefined): ProviderStatus {
+    switch ((s ?? "").toLowerCase()) {
+      case "successful":
+      case "completed":
+        return "succeeded";
+      case "failed":
+        return "failed";
+      case "cancelled":
+        return "cancelled";
+      default:
+        return "pending";
+    }
+  }
+  verifyWebhook(rawBody: string, headers: Headers): VerifiedEvent {
+    if (!safeEqual(headers.get("verif-hash") ?? "", this.cfg.webhookHash))
+      throw new Error("BAD_SIGNATURE");
+    const b = JSON.parse(rawBody) as {
+      event?: string;
+      data?: {
+        id?: number | string;
+        tx_ref?: string;
+        flw_ref?: string;
+        status?: string;
+        amount?: number;
+        currency?: string;
+      };
+    };
+    const d = b.data ?? {};
+    const status = FlutterwaveProvider.map(d.status);
+    return {
+      eventId: `${d.id ?? d.tx_ref}:${status}`,
+      status,
+      reference: d.tx_ref ?? "",
+      providerReference: d.flw_ref ?? (d.id !== undefined ? String(d.id) : null),
+      amountMinor: d.amount !== undefined && d.currency ? toMinorUnits(d.amount, d.currency) : null,
+      currency: d.currency ?? null,
+    };
+  }
+  async fetchPayment(reference: string): Promise<ProviderPaymentStatus> {
+    const r = await this.http(
+      `${this.base}/v3/transactions/verify_by_reference?tx_ref=${encodeURIComponent(reference)}`,
+      { headers: this.headers(), signal: AbortSignal.timeout(15_000) },
+    );
+    if (!r.ok) throw new Error("PROVIDER_ERROR");
+    const j = (await r.json()) as { data?: { status?: string; flw_ref?: string } };
+    return {
+      status: FlutterwaveProvider.map(j.data?.status),
+      providerReference: j.data?.flw_ref ?? null,
+    };
+  }
+}
+
+/**
+ * Paystack (hosted checkout; NGN, GHS, ZAR, KES, USD...). Written from Paystack's public documentation, NOT yet run against
+ * its sandbox. Webhooks carry "x-paystack-signature" = HMAC-SHA512 of the raw body with the secret key.
+ */
+export class PaystackProvider implements PaymentProvider {
+  readonly id = "paystack" as const;
+  readonly testMode: boolean;
+  constructor(
+    private readonly cfg: { secretKey: string; baseUrl?: string },
+    private readonly http: Fetch = fetch,
+  ) {
+    this.testMode = cfg.secretKey.startsWith("sk_test");
+  }
+  private get base() {
+    return this.cfg.baseUrl ?? "https://api.paystack.co";
+  }
+  private headers() {
+    return { Authorization: `Bearer ${this.cfg.secretKey}`, "Content-Type": "application/json" };
+  }
+  async createCheckout(i: CheckoutInput): Promise<CheckoutResult> {
+    const r = await this.http(`${this.base}/transaction/initialize`, {
+      method: "POST",
+      headers: this.headers(),
+      // Paystack takes the amount in the currency's subunit, which is our minor unit.
+      body: JSON.stringify({
+        email: i.email,
+        amount: i.amountMinor,
+        currency: i.currency,
+        reference: i.reference,
+        callback_url: i.callbackUrl,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const j = (await r.json()) as {
+      status?: boolean;
+      data?: { authorization_url?: string; reference?: string };
+    };
+    if (!r.ok || !j.status || !j.data?.authorization_url) throw new Error("PROVIDER_ERROR");
+    return {
+      providerReference: j.data.reference ?? i.reference,
+      redirectUrl: j.data.authorization_url,
+    };
+  }
+  private static map(s: string | undefined): ProviderStatus {
+    switch ((s ?? "").toLowerCase()) {
+      case "success":
+        return "succeeded";
+      case "failed":
+        return "failed";
+      case "abandoned":
+        return "cancelled";
+      default:
+        return "pending";
+    }
+  }
+  verifyWebhook(rawBody: string, headers: Headers): VerifiedEvent {
+    const expected = createHmac("sha512", this.cfg.secretKey).update(rawBody).digest("hex");
+    if (!safeEqual(headers.get("x-paystack-signature") ?? "", expected))
+      throw new Error("BAD_SIGNATURE");
+    const b = JSON.parse(rawBody) as {
+      event?: string;
+      data?: {
+        id?: number;
+        reference?: string;
+        status?: string;
+        amount?: number;
+        currency?: string;
+      };
+    };
+    const d = b.data ?? {};
+    const status = PaystackProvider.map(
+      b.event === "charge.success" ? "success" : b.event === "charge.failed" ? "failed" : d.status,
+    );
+    return {
+      eventId: `${d.id ?? d.reference}:${status}`,
+      status,
+      reference: d.reference ?? "",
+      providerReference: d.reference ?? null,
+      amountMinor: typeof d.amount === "number" ? d.amount : null,
+      currency: d.currency ?? null,
+    };
+  }
+  async fetchPayment(reference: string): Promise<ProviderPaymentStatus> {
+    const r = await this.http(`${this.base}/transaction/verify/${encodeURIComponent(reference)}`, {
+      headers: this.headers(),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!r.ok) throw new Error("PROVIDER_ERROR");
+    const j = (await r.json()) as { data?: { status?: string; reference?: string } };
+    return {
+      status: PaystackProvider.map(j.data?.status),
+      providerReference: j.data?.reference ?? null,
     };
   }
 }

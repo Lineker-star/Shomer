@@ -6,6 +6,7 @@ import { chooseCurrency, formatMoney } from "@shomer/core";
 import { Field, inputClass, Notice, SubmitButton } from "@/components/forms";
 import { TestModeBanner } from "@/components/TestModeBanner";
 import { checkoutAction } from "@/lib/actions/billing";
+import { cardCheckoutAvailable } from "@/lib/billing";
 import { first } from "@/lib/auth-errors";
 import { pageMetadata } from "@/lib/seo";
 import { requireSession } from "@/lib/session";
@@ -24,6 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function TitleCheckoutPage({ params, searchParams }: Props) {
+  const cardOk = cardCheckoutAvailable();
   const { locale, slug } = await params;
   setRequestLocale(locale);
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) notFound();
@@ -85,7 +87,7 @@ export default async function TitleCheckoutPage({ params, searchParams }: Props)
             [
               ["mtn_momo", t("checkout.mtn"), false],
               ["orange_money", t("checkout.orange"), false],
-              ["card", t("checkout.card"), true],
+              ["card", t("checkout.card"), !cardOk],
             ] as const
           ).map(([value, label, disabled]) => (
             <label key={value} className="flex min-h-11 items-center gap-3">

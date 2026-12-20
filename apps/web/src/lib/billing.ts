@@ -10,7 +10,9 @@ import {
 } from "@shomer/core";
 import {
   MockPaymentProvider,
+  FlutterwaveProvider,
   NotchPayProvider,
+  PaystackProvider,
   type PayMethod,
   type PaymentProvider,
   type VerifiedEvent,
@@ -45,6 +47,15 @@ export function getPaymentProvider(id?: string): PaymentProvider {
       webhookHash: env.NOTCHPAY_WEBHOOK_HASH,
     });
   }
+  if (want === "flutterwave" && env.FLUTTERWAVE_SECRET_KEY && env.FLUTTERWAVE_WEBHOOK_HASH) {
+    return new FlutterwaveProvider({
+      secretKey: env.FLUTTERWAVE_SECRET_KEY,
+      webhookHash: env.FLUTTERWAVE_WEBHOOK_HASH,
+    });
+  }
+  if (want === "paystack" && env.PAYSTACK_SECRET_KEY) {
+    return new PaystackProvider({ secretKey: env.PAYSTACK_SECRET_KEY });
+  }
   if (want === "mock" && env.APP_ENV !== "production") return new MockPaymentProvider(mockSecret());
   throw new BillingError("PROVIDER_UNAVAILABLE");
 }
@@ -72,7 +83,9 @@ export interface CheckoutRequest {
 }
 
 /** Creates the transaction on the server with a server-side price; the client never supplies an amount. */
-export async function startCheckout(req: CheckoutRequest): Promise<{ txId: string }> {
+export async function startCheckout(
+  req: CheckoutRequest,
+): Promise<{ txId: string; redirectUrl: string | null }> {
   const db = adminClient();
   if (!db) throw new BillingError("UNCONFIGURED");
   const env = getEnv();
@@ -142,10 +155,13 @@ export async function startCheckout(req: CheckoutRequest): Promise<{ txId: strin
   });
   const existing = await db
     .from("transactions")
-    .select("id,status")
+    .select("id,status,metadata")
     .eq("idempotency_key", idem)
     .maybeSingle();
-  if (existing.data?.status === "pending") return { txId: existing.data.id };
+  if (existing.data?.status === "pending") {
+    const again = (existing.data.metadata as { redirect_url?: string | null } | null)?.redirect_url;
+    return { txId: existing.data.id, redirectUrl: again ?? null };
+  }
 
   const { data: tx, error } = await db
     .from("transactions")
@@ -163,6 +179,7 @@ export async function startCheckout(req: CheckoutRequest): Promise<{ txId: strin
     .single();
   if (error || !tx) throw new BillingError("UNCONFIGURED");
 
+  let redirectUrl: string | null = null;
   try {
     const res = await provider.createCheckout({
       reference: tx.id,
@@ -172,8 +189,11 @@ export async function startCheckout(req: CheckoutRequest): Promise<{ txId: strin
       description,
       method: req.method,
       ...(req.phone ? { phone: req.phone } : {}),
-      callbackUrl: req.callbackUrl,
+      // The provider sends the payer back to this transaction's status page.
+      callbackUrl: req.callbackUrl.replace(/\/pending$/, `/pending/${tx.id}`),
     });
+    redirectUrl =
+      res.redirectUrl && res.redirectUrl.startsWith("https://") ? res.redirectUrl : null;
     await db
       .from("transactions")
       .update({
@@ -185,7 +205,7 @@ export async function startCheckout(req: CheckoutRequest): Promise<{ txId: strin
     await db.rpc("close_transaction", { p_tx: tx.id, p_status: "failed" });
     throw new BillingError("PROVIDER_ERROR");
   }
-  return { txId: tx.id };
+  return { txId: tx.id, redirectUrl };
 }
 
 export type EventOutcome = "fulfilled" | "closed" | "duplicate" | "ignored" | "unknown_reference";
@@ -306,4 +326,14 @@ export async function reconcilePending(): Promise<{
     }
   }
   return { checked: data?.length ?? 0, fulfilled, expired };
+}
+
+/** Card checkout needs a provider with a hosted card page (Flutterwave/Paystack); NotchPay and the mock only do mobile money here. */
+export function cardCheckoutAvailable(): boolean {
+  try {
+    const id = getPaymentProvider().id;
+    return id === "flutterwave" || id === "paystack";
+  } catch {
+    return false;
+  }
 }

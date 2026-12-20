@@ -48,6 +48,9 @@ const schema = z.object({
   NOTCHPAY_PUBLIC_KEY: str(),
   NOTCHPAY_PRIVATE_KEY: str(),
   NOTCHPAY_WEBHOOK_HASH: str(),
+  FLUTTERWAVE_SECRET_KEY: str(),
+  FLUTTERWAVE_WEBHOOK_HASH: str(),
+  PAYSTACK_SECRET_KEY: str(),
 
   RESEND_API_KEY: str(),
   EMAIL_FROM: str(),
@@ -150,6 +153,15 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
       "NOTCHPAY_PRIVATE_KEY",
       "NOTCHPAY_WEBHOOK_HASH",
     ], "when PAYMENT_PROVIDERS includes notchpay");
+  }
+  if (providers.includes("flutterwave")) {
+    require([
+      "FLUTTERWAVE_SECRET_KEY",
+      "FLUTTERWAVE_WEBHOOK_HASH",
+    ], "when PAYMENT_PROVIDERS includes flutterwave");
+  }
+  if (providers.includes("paystack")) {
+    require(["PAYSTACK_SECRET_KEY"], "when PAYMENT_PROVIDERS includes paystack");
   }
   if (env.APP_ENV === "production") {
     require(["RESEND_API_KEY", "EMAIL_FROM"], "when APP_ENV=production");
