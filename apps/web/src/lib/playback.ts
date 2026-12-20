@@ -43,6 +43,8 @@ export type StartResult =
       resumeAt: number;
       durationS: number | null;
       subtitles: { locale: string; url: string }[];
+      /** WebVTT sprite map for seek previews (absent for audio-only). */
+      thumbnailsUrl: string | null;
       expiresInS: number;
       markers: { introStart: number | null; introEnd: number | null; creditsStart: number | null };
       /** Present only for DRM titles. `testMode` configs protect nothing and must be labelled in the UI. */
@@ -380,6 +382,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
       locale: t.locale,
       url: `${urls.baseUrl}/${t.locale}.vtt`,
     })),
+    thumbnailsUrl: input.audioOnly ? null : `${urls.baseUrl}/thumbs/thumbs.vtt`,
     expiresInS: TOKEN_TTL_S,
     drm,
     markers: {

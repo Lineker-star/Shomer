@@ -59,11 +59,43 @@ interface SessionInfo {
   resumeAt: number;
   durationS: number | null;
   subtitles: { locale: string; url: string }[];
+  thumbnailsUrl?: string | null;
   markers: { introStart: number | null; introEnd: number | null; creditsStart: number | null };
 }
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const HEARTBEAT_MS = 20_000;
+
+interface ThumbCue {
+  start: number;
+  end: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}
+const clock = (s: string) => s.split(":").reduce((a, p) => a * 60 + Number(p), 0);
+/** Parses a thumbnail sprite VTT (cue payload: `sprite.jpg#xywh=x,y,w,h`). */
+function parseThumbs(vtt: string): { cues: ThumbCue[]; image: string | null } {
+  const cues: ThumbCue[] = [];
+  let image: string | null = null;
+  const lines = vtt.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const m = /^(\S+) --> (\S+)/.exec(lines[i]!);
+    const p = /^(.+)#xywh=(\d+),(\d+),(\d+),(\d+)/.exec(lines[i + 1] ?? "");
+    if (!m || !p) continue;
+    image ??= p[1]!;
+    cues.push({
+      start: clock(m[1]!),
+      end: clock(m[2]!),
+      x: +p[2]!,
+      y: +p[3]!,
+      w: +p[4]!,
+      h: +p[5]!,
+    });
+  }
+  return { cues, image };
+}
 
 type DrmInfo = NonNullable<SessionInfo["drm"]>;
 /** hls.js EME configuration from the server-issued DRM config; the licence token travels as a Bearer header. */
@@ -87,6 +119,16 @@ function drmSystemsFor(d: DrmInfo) {
       licenseXhrSetup: auth,
     };
   return out;
+}
+
+function thumbStyle(t: { cues: ThumbCue[]; src: string }, at: number) {
+  const c = t.cues.find((x) => at >= x.start && at < x.end) ?? t.cues[t.cues.length - 1]!;
+  return {
+    width: c.w,
+    height: c.h,
+    backgroundImage: `url(${t.src})`,
+    backgroundPosition: `-${c.x}px -${c.y}px`,
+  };
 }
 
 interface CastWindow {
@@ -156,6 +198,24 @@ export function Player(props: {
   const [wm, setWm] = useState({ x: 8, y: 8 });
   const [attempt, setAttempt] = useState(0);
   const [castMsg, setCastMsg] = useState<string | null>(null);
+  const [thumbs, setThumbs] = useState<{ cues: ThumbCue[]; src: string } | null>(null);
+  const [hover, setHover] = useState<{ pct: number; t: number } | null>(null);
+  const thumbsTried = useRef(false);
+
+  // Seek previews load lazily on first hover; a missing sprite just means no preview.
+  function loadThumbs() {
+    const url = meta?.thumbnailsUrl;
+    if (!url || thumbsTried.current) return;
+    thumbsTried.current = true;
+    void fetch(url)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error("none"))))
+      .then((txt) => {
+        const { cues, image } = parseThumbs(txt);
+        if (cues.length && image)
+          setThumbs({ cues, src: new URL(image, new URL(url, location.href)).toString() });
+      })
+      .catch(() => undefined);
+  }
 
   const send = useCallback((end: boolean) => {
     const v = video.current;
@@ -572,18 +632,38 @@ export function Player(props: {
       <div className="grid gap-2 bg-surface p-3" onKeyDown={onKey}>
         <div className="flex items-center gap-3">
           <span className="w-12 text-xs tabular-nums text-text-2">{fmt(time)}</span>
-          <input
-            type="range"
-            aria-label={L.seek}
-            aria-valuetext={`${fmt(time)} / ${fmt(dur)}`}
-            min={0}
-            max={Math.max(1, Math.floor(dur || meta?.durationS || 1))}
-            step={1}
-            value={Math.floor(time)}
-            disabled={state !== "ready"}
-            onChange={(e) => video.current && (video.current.currentTime = Number(e.target.value))}
-            className="h-11 flex-1 accent-primary"
-          />
+          <div
+            className="relative flex-1"
+            onPointerEnter={loadThumbs}
+            onPointerLeave={() => setHover(null)}
+            onPointerMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              const pct = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+              setHover({ pct, t: pct * (dur || meta?.durationS || 0) });
+            }}
+          >
+            {thumbs && hover ? (
+              <div
+                aria-hidden
+                className="pointer-events-none absolute bottom-full mb-1 -translate-x-1/2 overflow-hidden rounded-sm border border-border bg-black"
+                style={{ left: `${hover.pct * 100}%`, ...thumbStyle(thumbs, hover.t) }}
+              />
+            ) : null}
+            <input
+              type="range"
+              aria-label={L.seek}
+              aria-valuetext={`${fmt(time)} / ${fmt(dur)}`}
+              min={0}
+              max={Math.max(1, Math.floor(dur || meta?.durationS || 1))}
+              step={1}
+              value={Math.floor(time)}
+              disabled={state !== "ready"}
+              onChange={(e) =>
+                video.current && (video.current.currentTime = Number(e.target.value))
+              }
+              className="h-11 w-full accent-primary"
+            />
+          </div>
           <span className="w-12 text-end text-xs tabular-nums text-text-2">{fmt(dur)}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2">

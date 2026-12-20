@@ -65,7 +65,7 @@ export default async function TransactionsAdmin({ params, searchParams }: Props)
               {data.map((x) => (
                 <tr key={x.id}>
                   <td className={td}>{fmtDate(locale, x.created_at)}</td>
-                  <td className={`${td} break-all text-xs`}>{x.account_id.slice(0, 8)}</td>
+                  <td className={`${td} break-all text-xs`}>{x.account_id?.slice(0, 8) ?? "—"}</td>
                   <td className={td}>{x.provider}</td>
                   <td className={td}>
                     {tb(

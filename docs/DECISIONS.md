@@ -231,3 +231,11 @@
 ## ADR-0052 — "Viewers also watched" is k-anonymous in the database
 
 - Decision: a security-definer function aggregates co-viewing across non-kids profiles and returns a pair only when at least 5 distinct profiles share it (callers cannot lower the floor). No per-person data leaves the database.
+
+## ADR-0053 — Deleted accounts keep anonymised transactions
+
+Transactions are financial records. On deletion `transactions.account_id` becomes null (FK `on delete set null`); everything else cascades. The audit log stores a SHA-256 prefix of the id, not the id. Staff accounts must have roles removed first.
+
+## ADR-0054 — Seek thumbnails are a WebVTT sprite next to the HLS manifest
+
+The playback session returns `thumbnailsUrl` (null for audio). The player loads it lazily on first hover, so there is no cost for viewers who never scrub.

@@ -187,6 +187,12 @@
 - [x] Recommendations v2: "Viewers also watched" from a k-anonymous co-viewing function (≥5 distinct non-kids profiles per pair; DB-tested).
 - Not built: offline DRM licences, live chat/moderation, smart-TV app, Apple/Google account setup and store submission (owner).
 
+## Hardening pass (account deletion, seek thumbnails)
+
+- [x] Account deletion job: accounts whose 30-day grace has passed are deleted by the maintenance cron (`lib/account-deletion.ts`). Staff accounts are skipped. Transactions are kept for accounting with `account_id` set to null; an audit row stores only a hash of the id. E2E: `deletion.spec.ts`.
+- [x] Seek-preview thumbnails on the web player (WebVTT sprite via `thumbnailsUrl`; the R2 transcoder already produces them).
+- Not built: mobile Continue Watching/My List, gifts, promo codes, group seats, Google sign-in, phone OTP, live chat.
+
 ## Next step
 
 - Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining work is verification with real services and devices (see each section) and owner account setup.

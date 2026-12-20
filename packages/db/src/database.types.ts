@@ -2214,7 +2214,7 @@ export type Database = {
       };
       transactions: {
         Row: {
-          account_id: string;
+          account_id: string | null;
           amount_minor: number;
           created_at: string;
           currency: string;
@@ -2230,7 +2230,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          account_id: string;
+          account_id?: string | null;
           amount_minor: number;
           created_at?: string;
           currency: string;
@@ -2245,7 +2245,7 @@ export type Database = {
           updated_at?: string;
         };
         Update: {
-          account_id?: string;
+          account_id?: string | null;
           amount_minor?: number;
           created_at?: string;
           currency?: string;

@@ -3,6 +3,7 @@ import { timingSafeEqual } from "node:crypto";
 import { GRACE_DAYS_DEFAULT } from "@shomer/core";
 import { getEnv } from "@/env";
 import { apiError, apiOk } from "@/lib/api";
+import { executeDueDeletions } from "@/lib/account-deletion";
 import { reconcilePending } from "@/lib/billing";
 import { adminClient } from "@/lib/supabase-server";
 import { queueLiveReminders } from "@/lib/live";
@@ -21,6 +22,7 @@ export async function POST(req: NextRequest) {
   const reconcile = await reconcilePending();
   const { data } = await db.rpc("billing_maintenance", { p_grace_days: GRACE_DAYS_DEFAULT });
   const liveReminders = await queueLiveReminders();
+  const deletions = await executeDueDeletions();
   const pushed = await pushPendingNotifications();
-  return apiOk({ reconcile, subscriptions: data, liveReminders, pushed });
+  return apiOk({ reconcile, subscriptions: data, liveReminders, deletions, pushed });
 }

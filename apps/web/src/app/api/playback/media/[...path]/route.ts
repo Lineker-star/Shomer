@@ -16,6 +16,7 @@ const TYPES: Record<string, string> = {
   ".m3u8": "application/vnd.apple.mpegurl",
   ".ts": "video/mp2t",
   ".vtt": "text/vtt; charset=utf-8",
+  ".jpg": "image/jpeg",
 };
 
 // Remember "session is alive" for a few seconds so a burst of segment requests costs one lookup.
