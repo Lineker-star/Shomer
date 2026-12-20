@@ -1,2 +1,8 @@
-// Placeholder. Phase 1 adds Vitest-based DB/RLS tests that run against the hosted shomer-dev project (no Docker).
-console.log("db:test — no database tests yet (Phase 1 adds them). OK.");
+// Database/RLS tests run with Vitest against the hosted shomer-dev project (NO Docker).
+import { spawnSync } from "node:child_process";
+
+const r = spawnSync("pnpm", ["--filter", "@shomer/db", "test:db"], {
+  stdio: "inherit",
+  shell: true,
+});
+process.exit(r.status ?? 1);

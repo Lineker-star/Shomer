@@ -15,12 +15,14 @@
     "test:e2e": "echo \"E2E tests arrive in Phase 3\"",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "db:push": "supabase db push",
-    "db:types": "supabase gen types typescript --linked > packages/db/src/database.types.ts",
+    "db:push": "supabase db push --remote",
+    "db:types": "node scripts/db-types.mjs",
     "db:reset:dev": "node scripts/db-reset-dev.mjs",
-    "db:test": "node scripts/db-test.mjs"
+    "db:test": "node scripts/db-test.mjs",
+    "admin:bootstrap": "node scripts/admin-bootstrap.mjs"
   },
   "devDependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "@types/node": "^26.6.12",
     "eslint": "^9.39.5",
     "prettier": "^3.10.3",

@@ -30,3 +30,15 @@ Never run `supabase start`, `supabase db diff` or `supabase test db` (they need 
 ## Layout
 
 See SPEC.md section 6. Progress: [docs/PROGRESS.md](docs/PROGRESS.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Database commands (hosted shomer-dev, no Docker)
+
+| Command                                        | What it does                                                                                    |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `pnpm db:push`                                 | apply new migrations to the linked project                                                      |
+| `pnpm db:reset:dev`                            | rebuild dev DB from migrations + `supabase/seed.sql` (refuses unless linked to the dev project) |
+| `pnpm db:types`                                | regenerate `packages/db/src/database.types.ts`                                                  |
+| `pnpm db:test`                                 | Vitest RLS/trigger tests against the dev project                                                |
+| `pnpm admin:bootstrap --email you@example.com` | create the first `super_admin` (refuses if one exists)                                          |
+
+See [docs/DATABASE.md](docs/DATABASE.md).
