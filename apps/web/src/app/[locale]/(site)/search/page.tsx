@@ -1,0 +1,64 @@
+import type { Metadata } from "next";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { ButtonLink } from "@/components/ButtonLink";
+import { CatalogCard } from "@/components/CatalogCard";
+import { searchTitles } from "@/lib/catalog";
+import { pageMetadata } from "@/lib/seo";
+
+type Props = {
+  params: Promise<{ locale: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "Search" });
+  // Search result pages are never indexed.
+  return pageMetadata({ locale, path: "/search", title: t("title"), noindex: true });
+}
+
+export default async function SearchPage({ params, searchParams }: Props) {
+  const { locale } = await params;
+  setRequestLocale(locale);
+  const sp = await searchParams;
+  const raw = Array.isArray(sp.q) ? sp.q[0] : sp.q;
+  const q = (raw ?? "").trim().slice(0, 80);
+  const t = await getTranslations({ locale, namespace: "Search" });
+  const common = await getTranslations({ locale, namespace: "Common" });
+  const result = q.length >= 2 ? await searchTitles(locale, q) : null;
+
+  return (
+    <div className="grid gap-6">
+      <h1 className="text-fluid-xl font-semibold">
+        {q ? t("resultsFor", { query: q }) : t("title")}
+      </h1>
+      {result === null ? (
+        <p className="text-text-2">{t("prompt")}</p>
+      ) : !result.ok ? (
+        <div role="alert" className="rounded-lg border border-danger bg-surface p-6">
+          <p>{common("errorBody")}</p>
+        </div>
+      ) : result.data.length === 0 ? (
+        <div className="grid gap-3 rounded-lg border border-border bg-surface p-6">
+          <p>{common("noResults", { query: q })}</p>
+          <p className="text-text-2">{t("noResultsHelp")}</p>
+          <div>
+            <ButtonLink href="/explore" variant="secondary">
+              {t("browse")}
+            </ButtonLink>
+          </div>
+        </div>
+      ) : (
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+          {result.data.map((c) => (
+            <li key={c.slug}>
+              <CatalogCard card={c} locale={locale} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

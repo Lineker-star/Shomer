@@ -44,9 +44,23 @@
 - [x] Playwright + axe e2e (`pnpm test:e2e`): gallery in en/fr/ar/zh-Hans/hi at desktop+mobile, no overflow, 0 axe violations
 - [x] Seed voucher demo codes now valid-format (dev DB reset; 63 DB tests pass)
 
+## Phase 3 — Public experience (done)
+
+- [x] Landing (mission hero, 8 rails, collections, benefits, install/PWA section, FAQ), Explore (filters in URL, no-JS GET form, "Show more"), Search, Title detail (film/series/episodes/music + credits + artist links), Artist, Collection, 9 legal/help pages (clearly marked DRAFT), 404/offline pages
+- [x] `search_catalog()` RPC (accent-insensitive, prefix, substring, typo-tolerant via pg_trgm, genre/theme names); RLS-only visibility so drafts never leak (DB tests: 72 passing)
+- [x] SEO: per-page metadata, canonical + hreflang for 12 locales, sitemap (locale alternates), robots (non-production = disallow all), JSON-LD, OG image per title, demo titles noindex
+- [x] PWA: per-locale manifest, icons (incl. maskable), service worker (static assets + offline page only; never API/video), update prompt, install button only when `beforeinstallprompt` fires
+- [x] E2E (Playwright + axe): 29 tests across gallery + public site, en/fr/ar/zh-Hans
+- [x] Lighthouse mobile on landing (production build, local): performance 90, accessibility 100, best-practices 100 (SEO is lower locally only because non-production is deliberately noindex)
+
+### Not in Phase 3 (deliberately)
+
+- Featured **trailer** on landing: needs playback (Phase 6). Pricing section: needs plans/payments (Phase 7). Real artwork: R2 + upload (Phase 5); cards use an initial-letter placeholder, never fake posters.
+- 9 of 12 locales (es, pt, de, ru, zh-Hans, zh-Hant, sw, hi, it) only have the Phase 2 strings; new public-site strings fall back to English per key until translated (see docs/I18N.md).
+
 ## Next step
 
-- Phase 3 — see SPEC section 21.
+- Phase 4 — Accounts, profiles, Kids, personalisation (needs Resend + Turnstile accounts for the real email flow; test users are created pre-confirmed).
 
 ## How to see it working
 

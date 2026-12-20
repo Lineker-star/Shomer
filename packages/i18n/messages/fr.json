@@ -12,7 +12,34 @@
     "headline": "Un gardien pour votre foyer",
     "body": "Shomer est un lieu sûr et de qualité pour regarder des films, séries, dessins animés et musiques chrétiens qui transforment les vies, d'Afrique et du monde entier.",
     "status": "Nous construisons les fondations. Le catalogue n'est pas encore ouvert.",
-    "languageLabel": "Langue"
+    "languageLabel": "Langue",
+    "heroTitle": "Shomer — un gardien pour votre foyer",
+    "heroBody": "Des films, séries, dessins animés et musiques de louange chrétiens d’Afrique et du monde entier, dans un espace de confiance.",
+    "ctaBrowse": "Parcourir le catalogue",
+    "ctaKids": "Shomer Kids",
+    "catalogEmpty": "Le catalogue est en préparation. Revenez bientôt.",
+    "catalogError": "Impossible de charger le catalogue pour le moment.",
+    "benefitsTitle": "Pensé pour les familles",
+    "benefit1Title": "Partout avec vous",
+    "benefit1Body": "Téléphones, tablettes, ordinateurs et téléviseurs, avec un mode économie de données pour les connexions lentes.",
+    "benefit2Title": "Un espace sûr pour les enfants",
+    "benefit2Body": "Les profils enfants n’affichent que des titres vérifiés et adaptés, protégés par un code parental.",
+    "benefit3Title": "Plusieurs langues",
+    "benefit3Body": "L’application parle 12 langues, avec sous-titres et pistes audio ajoutés titre par titre.",
+    "benefit4Title": "Téléchargements (bientôt)",
+    "benefit4Body": "Le visionnage hors ligne arrive avec l’application Android.",
+    "benefit5Title": "Mobile Money (bientôt)",
+    "benefit5Body": "Les paiements locaux arrivent avec notre version dédiée aux paiements.",
+    "faqTitle": "Questions",
+    "faq1Q": "Que trouve-t-on sur Shomer ?",
+    "faq1A": "Des films, séries, documentaires, enseignements, programmes pour enfants et musiques de louange chrétiens. Chaque titre a des droits vérifiés avant publication.",
+    "faq2Q": "Est-ce sûr pour les enfants ?",
+    "faq2A": "Oui. Les profils enfants n’affichent que des titres examinés par notre équipe, et quitter un profil enfant demande un code parental.",
+    "faq3Q": "Shomer est-il gratuit ?",
+    "faq3A": "Certains titres sont gratuits. Les offres et prix seront affichés ici dans votre devise à l’ouverture des paiements.",
+    "faq4Q": "Quelles langues sont disponibles ?",
+    "faq4A": "L’interface existe en 12 langues. Les titres proposent sous-titres et langues audio lorsqu’ils existent.",
+    "collections": "Collections"
   },
   "Common": {
     "loading": "Chargement…",
@@ -134,5 +161,192 @@
     "statTitles": "Titres publiés",
     "statJobs": "Tâches en file",
     "nowPlaying": "Lecture en cours"
+  },
+  "Site": {
+    "skipToContent": "Aller au contenu",
+    "primaryNav": "Navigation principale",
+    "footerNav": "Pied de page",
+    "legalNav": "Mentions et aide",
+    "search": "Rechercher",
+    "about": "À propos",
+    "contact": "Contact",
+    "help": "Aide",
+    "terms": "Conditions d’utilisation",
+    "privacy": "Confidentialité",
+    "kidsPrivacy": "Confidentialité des enfants",
+    "contentPolicy": "Politique de contenu",
+    "takedown": "Droits et retrait",
+    "refund": "Politique de remboursement",
+    "copyright": "© {year} Shomer",
+    "demoNotice": "Catalogue de démonstration — tous les titres présentés ici sont fictifs.",
+    "signIn": "Se connecter",
+    "signInLater": "Les comptes arrivent dans une prochaine phase"
+  },
+  "Rails": {
+    "featured": "À la une",
+    "films": "Films",
+    "series": "Séries",
+    "kids": "Enfants",
+    "music": "Musique",
+    "africa": "D’Afrique",
+    "world": "Du monde entier",
+    "newest": "Nouveautés"
+  },
+  "Types": {
+    "film": "Film",
+    "series": "Série",
+    "music_video": "Clip musical",
+    "kids_film": "Film pour enfants",
+    "kids_series": "Série pour enfants",
+    "documentary": "Documentaire",
+    "teaching": "Enseignement",
+    "short": "Court métrage",
+    "trailer": "Bande-annonce"
+  },
+  "Explore": {
+    "title": "Explorer",
+    "subtitle": "Filtrez le catalogue. L’adresse de cette page peut être partagée.",
+    "type": "Type",
+    "typeAll": "Tous les types",
+    "typeFilms": "Films",
+    "typeSeries": "Séries",
+    "typeKids": "Enfants",
+    "typeMusic": "Musique",
+    "typeDocumentaries": "Documentaires",
+    "typeTeaching": "Enseignements",
+    "region": "Région",
+    "regionAll": "Partout",
+    "regionAfrica": "D’Afrique",
+    "regionWorld": "Du monde entier",
+    "genre": "Genre",
+    "genreAll": "Tous les genres",
+    "age": "Âge",
+    "ageAll": "Tous âges",
+    "ageUpTo": "Jusqu’à {rating}",
+    "access": "Accès",
+    "accessAll": "Gratuit et payant",
+    "accessFree": "Gratuit",
+    "accessPaid": "Avec une offre",
+    "sort": "Trier par",
+    "sortNewest": "Plus récents",
+    "sortAz": "A–Z",
+    "sortFeatured": "Choix de l’équipe",
+    "results": "{count, plural, one {# titre} other {# titres}}",
+    "loadMore": "Afficher plus",
+    "clearFilters": "Effacer les filtres",
+    "emptyFiltered": "Aucun titre ne correspond à ces filtres.",
+    "apply": "Appliquer les filtres"
+  },
+  "Search": {
+    "title": "Recherche",
+    "label": "Rechercher dans le catalogue",
+    "submit": "Rechercher",
+    "resultsFor": "Résultats pour « {query} »",
+    "prompt": "Saisissez au moins 2 caractères pour chercher titres, genres et thèmes.",
+    "noResultsHelp": "Essayez une autre orthographe, ou parcourez par catégorie.",
+    "browse": "Parcourir le catalogue"
+  },
+  "Title": {
+    "back": "Retour à l’exploration",
+    "notFoundTitle": "Titre introuvable",
+    "notFoundBody": "Ce titre n’existe pas ou n’est pas disponible.",
+    "laterPhase": "Disponible dans une prochaine phase",
+    "playDisabled": "La lecture arrive dans une prochaine phase",
+    "listDisabled": "Les comptes arrivent dans une prochaine phase",
+    "share": "Partager",
+    "linkCopied": "Lien copié",
+    "year": "Année",
+    "duration": "{minutes} min",
+    "ageAll": "Tous publics",
+    "age": "{rating}+",
+    "demo": "Démo",
+    "advisories": "Avertissements",
+    "genres": "Genres",
+    "themes": "Thèmes",
+    "countries": "Pays de production",
+    "audio": "Audio",
+    "originalAudio": "{language} (original)",
+    "credits": "Distribution et équipe",
+    "bibleRefs": "Références bibliques",
+    "episodes": "Épisodes",
+    "season": "Saison {number}",
+    "episode": "Épisode {number}",
+    "noEpisodes": "Aucun épisode n’est encore publié.",
+    "accessFree": "Gratuit",
+    "accessPlan": "Inclus dans une offre",
+    "accessRental": "Disponible à la location",
+    "accessPurchase": "Disponible à l’achat",
+    "related": "Dans le même esprit",
+    "openTitle": "Ouvrir {title}"
+  },
+  "Legal": {
+    "draftNotice": "BROUILLON — ce texte est un emplacement en attente de validation juridique. Ce ne sont ni des conditions définitives ni un avis juridique.",
+    "about": {
+      "title": "À propos de Shomer",
+      "body": "Shomer est une plateforme de streaming chrétienne : films, séries, dessins animés et musiques de louange d’Afrique et du monde entier. Nous ne publions que des contenus dont les droits sont vérifiés."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "Un formulaire de contact et une adresse d’assistance seront publiés ici avant le lancement."
+    },
+    "help": {
+      "title": "Aide",
+      "body": "Des articles d’aide seront publiés ici avant le lancement. En attendant, consultez les questions de la page d’accueil."
+    },
+    "terms": {
+      "title": "Conditions d’utilisation",
+      "body": "Les conditions d’utilisation seront publiées ici après validation juridique."
+    },
+    "privacy": {
+      "title": "Confidentialité",
+      "body": "L’avis de confidentialité sera publié ici après validation juridique. Shomer ne collecte que les données nécessaires."
+    },
+    "kids-privacy": {
+      "title": "Confidentialité des enfants",
+      "body": "L’avis de confidentialité pour les enfants sera publié ici après validation juridique. Les profils enfants ne sont pas suivis par les statistiques."
+    },
+    "content-policy": {
+      "title": "Politique de contenu",
+      "body": "Shomer ne propose que des contenus à thématique chrétienne. Chaque titre exige des droits vérifiés, et les titres pour enfants passent une revue de sécurité avant publication."
+    },
+    "takedown": {
+      "title": "Droits et retrait",
+      "body": "Un contact pour les droits et une procédure de retrait seront publiés ici avant le lancement."
+    },
+    "refund": {
+      "title": "Politique de remboursement",
+      "body": "La politique de remboursement sera publiée ici après validation juridique, avant l’ouverture des paiements."
+    }
+  },
+  "Install": {
+    "title": "Installer Shomer",
+    "body": "Ajoutez Shomer à votre écran d’accueil pour un accès rapide.",
+    "button": "Installer l’application",
+    "ios": "Sur iPhone ou iPad (Safari) : touchez Partager, puis « Sur l’écran d’accueil ».",
+    "android": "Sur Android (Chrome) : ouvrez le menu, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
+    "desktop": "Sur ordinateur (Chrome ou Edge) : utilisez l’icône d’installation dans la barre d’adresse."
+  },
+  "Offline": {
+    "title": "Vous êtes hors ligne",
+    "body": "Vérifiez votre connexion. Les pages ouvertes récemment peuvent rester disponibles.",
+    "retry": "Réessayer"
+  },
+  "Errors": {
+    "notFoundTitle": "Page introuvable",
+    "notFoundBody": "La page recherchée n’existe pas.",
+    "goHome": "Aller à l’accueil"
+  },
+  "PwaUpdate": {
+    "available": "Une nouvelle version est disponible.",
+    "reload": "Recharger"
+  },
+  "Artist": {
+    "works": "Œuvres",
+    "kind": {
+      "artist": "Artiste",
+      "choir": "Chorale",
+      "ministry": "Ministère",
+      "band": "Groupe"
+    }
   }
 }

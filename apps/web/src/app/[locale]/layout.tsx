@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import {
   Inter,
   Noto_Sans_Arabic,
@@ -10,6 +10,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getLocaleMeta, isLocale, LOCALE_CODES } from "@shomer/i18n";
+import { siteUrl } from "@/lib/seo";
 import "./globals.css";
 
 // One font per script family, applied only for the matching locale (SPEC 7.3).
@@ -31,7 +32,16 @@ const fonts = {
   devanagari: notoDevanagari,
 } as const;
 
+export const viewport: Viewport = {
+  themeColor: "#0B1020",
+  colorScheme: "dark",
+  width: "device-width",
+  initialScale: 1,
+};
+
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
+
+export const dynamicParams = false;
 
 export function generateStaticParams() {
   return LOCALE_CODES.map((locale) => ({ locale }));
@@ -42,11 +52,19 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   if (!isLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: "Meta" });
   return {
-    title: t("title"),
+    title: { default: t("title"), template: "%s · Shomer" },
     description: t("description"),
-    alternates: {
-      languages: Object.fromEntries(LOCALE_CODES.map((l) => [l, `/${l}`])),
+    metadataBase: new URL(siteUrl()),
+    manifest: `/${locale}/manifest.webmanifest`,
+    applicationName: "Shomer",
+    icons: {
+      icon: [
+        { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+        { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+      ],
+      apple: "/icons/apple-touch-icon.png",
     },
+    appleWebApp: { capable: true, title: "Shomer", statusBarStyle: "black-translucent" },
   };
 }
 

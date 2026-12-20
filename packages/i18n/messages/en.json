@@ -12,7 +12,34 @@
     "headline": "A guardian for your home",
     "body": "Shomer is a safe, high-quality place to watch life-transforming Christian films, series, cartoons and music from Africa and the world.",
     "status": "We are building the foundation. The catalogue is not open yet.",
-    "languageLabel": "Language"
+    "languageLabel": "Language",
+    "heroTitle": "Shomer — a guardian for your home",
+    "heroBody": "Christian films, series, kids’ cartoons and worship music from Africa and around the world, in a space you can trust.",
+    "ctaBrowse": "Browse the catalogue",
+    "ctaKids": "Shomer Kids",
+    "catalogEmpty": "The catalogue is being prepared. Please check back soon.",
+    "catalogError": "We could not load the catalogue right now.",
+    "benefitsTitle": "Made for families",
+    "benefit1Title": "Watch anywhere",
+    "benefit1Body": "Phones, tablets, computers and TVs, with a data saver for slow connections.",
+    "benefit2Title": "A safe space for kids",
+    "benefit2Body": "Kids profiles show only reviewed, kid-safe titles and are protected by a parent PIN.",
+    "benefit3Title": "Many languages",
+    "benefit3Body": "The app speaks 12 languages, with subtitles and audio tracks added title by title.",
+    "benefit4Title": "Downloads (coming)",
+    "benefit4Body": "Offline viewing arrives with the Android app.",
+    "benefit5Title": "Mobile Money (coming)",
+    "benefit5Body": "Local payment options arrive with our payments release.",
+    "faqTitle": "Questions",
+    "faq1Q": "What can I find on Shomer?",
+    "faq1A": "Christian films, series, documentaries, teaching, kids’ shows and worship music. Every title has verified rights before it is published.",
+    "faq2Q": "Is it safe for children?",
+    "faq2A": "Yes. Kids profiles only show titles reviewed by our team as safe for children, and leaving a kids profile needs a parent PIN.",
+    "faq3Q": "Is Shomer free?",
+    "faq3A": "Some titles are free. Plans and prices will be shown here in your local currency when payments open.",
+    "faq4Q": "Which languages are supported?",
+    "faq4A": "The interface is available in 12 languages. Titles show subtitles and audio languages where they exist.",
+    "collections": "Collections"
   },
   "Common": {
     "loading": "Loading…",
@@ -134,5 +161,192 @@
     "statTitles": "Published titles",
     "statJobs": "Jobs in queue",
     "nowPlaying": "Now playing"
+  },
+  "Site": {
+    "skipToContent": "Skip to content",
+    "primaryNav": "Main navigation",
+    "footerNav": "Footer",
+    "legalNav": "Legal and help",
+    "search": "Search",
+    "about": "About",
+    "contact": "Contact",
+    "help": "Help",
+    "terms": "Terms of use",
+    "privacy": "Privacy",
+    "kidsPrivacy": "Kids privacy",
+    "contentPolicy": "Content policy",
+    "takedown": "Rights and takedown",
+    "refund": "Refund policy",
+    "copyright": "© {year} Shomer",
+    "demoNotice": "Demo catalogue — every title shown here is fictional.",
+    "signIn": "Sign in",
+    "signInLater": "Accounts arrive in a later phase"
+  },
+  "Rails": {
+    "featured": "Featured",
+    "films": "Films",
+    "series": "Series",
+    "kids": "Kids",
+    "music": "Music",
+    "africa": "From Africa",
+    "world": "From around the world",
+    "newest": "New"
+  },
+  "Types": {
+    "film": "Film",
+    "series": "Series",
+    "music_video": "Music video",
+    "kids_film": "Kids film",
+    "kids_series": "Kids series",
+    "documentary": "Documentary",
+    "teaching": "Teaching",
+    "short": "Short",
+    "trailer": "Trailer"
+  },
+  "Explore": {
+    "title": "Explore",
+    "subtitle": "Filter the catalogue. The address of this page can be shared.",
+    "type": "Type",
+    "typeAll": "All types",
+    "typeFilms": "Films",
+    "typeSeries": "Series",
+    "typeKids": "Kids",
+    "typeMusic": "Music",
+    "typeDocumentaries": "Documentaries",
+    "typeTeaching": "Teaching",
+    "region": "Region",
+    "regionAll": "Everywhere",
+    "regionAfrica": "From Africa",
+    "regionWorld": "From around the world",
+    "genre": "Genre",
+    "genreAll": "All genres",
+    "age": "Age",
+    "ageAll": "Any age",
+    "ageUpTo": "Up to {rating}",
+    "access": "Access",
+    "accessAll": "Free and paid",
+    "accessFree": "Free",
+    "accessPaid": "With a plan",
+    "sort": "Sort by",
+    "sortNewest": "Newest",
+    "sortAz": "A–Z",
+    "sortFeatured": "Editor’s picks",
+    "results": "{count, plural, one {# title} other {# titles}}",
+    "loadMore": "Show more",
+    "clearFilters": "Clear filters",
+    "emptyFiltered": "No titles match these filters.",
+    "apply": "Apply filters"
+  },
+  "Search": {
+    "title": "Search",
+    "label": "Search the catalogue",
+    "submit": "Search",
+    "resultsFor": "Results for “{query}”",
+    "prompt": "Type at least 2 characters to search titles, genres and themes.",
+    "noResultsHelp": "Try another spelling, or browse by category.",
+    "browse": "Browse the catalogue"
+  },
+  "Title": {
+    "back": "Back to explore",
+    "notFoundTitle": "Title not found",
+    "notFoundBody": "This title does not exist or is not available.",
+    "laterPhase": "Available in a later phase",
+    "playDisabled": "Playback arrives in a later phase",
+    "listDisabled": "Accounts arrive in a later phase",
+    "share": "Share",
+    "linkCopied": "Link copied",
+    "year": "Year",
+    "duration": "{minutes} min",
+    "ageAll": "All ages",
+    "age": "Age {rating}+",
+    "demo": "Demo",
+    "advisories": "Content advisories",
+    "genres": "Genres",
+    "themes": "Themes",
+    "countries": "Made in",
+    "audio": "Audio",
+    "originalAudio": "{language} (original)",
+    "credits": "Cast and credits",
+    "bibleRefs": "Scripture references",
+    "episodes": "Episodes",
+    "season": "Season {number}",
+    "episode": "Episode {number}",
+    "noEpisodes": "No episodes are published yet.",
+    "accessFree": "Free to watch",
+    "accessPlan": "Included with a plan",
+    "accessRental": "Available to rent",
+    "accessPurchase": "Available to buy",
+    "related": "More like this",
+    "openTitle": "Open {title}"
+  },
+  "Legal": {
+    "draftNotice": "DRAFT — this text is a placeholder pending legal review. It is not final terms or advice.",
+    "about": {
+      "title": "About Shomer",
+      "body": "Shomer is a Christian streaming platform: films, series, kids’ cartoons and worship music from Africa and around the world. We publish only content whose rights we have verified."
+    },
+    "contact": {
+      "title": "Contact",
+      "body": "A contact form and support address will be published here before launch."
+    },
+    "help": {
+      "title": "Help",
+      "body": "Help articles will be published here before launch. For now, see the questions on the home page."
+    },
+    "terms": {
+      "title": "Terms of use",
+      "body": "The terms of use will be published here after legal review."
+    },
+    "privacy": {
+      "title": "Privacy",
+      "body": "The privacy notice will be published here after legal review. Shomer collects only the data it needs."
+    },
+    "kids-privacy": {
+      "title": "Kids privacy",
+      "body": "The children’s privacy notice will be published here after legal review. Kids profiles are not tracked for analytics."
+    },
+    "content-policy": {
+      "title": "Content policy",
+      "body": "Shomer carries Christian-themed content only. Every title needs verified rights, and kids titles need a safety review before publication."
+    },
+    "takedown": {
+      "title": "Rights and takedown",
+      "body": "A rights contact and takedown procedure will be published here before launch."
+    },
+    "refund": {
+      "title": "Refund policy",
+      "body": "The refund policy will be published here after legal review, before payments open."
+    }
+  },
+  "Install": {
+    "title": "Install Shomer",
+    "body": "Add Shomer to your home screen for quick access.",
+    "button": "Install app",
+    "ios": "On iPhone or iPad (Safari): tap Share, then “Add to Home Screen”.",
+    "android": "On Android (Chrome): open the menu, then “Install app” or “Add to Home screen”.",
+    "desktop": "On a computer (Chrome or Edge): use the install icon in the address bar."
+  },
+  "Offline": {
+    "title": "You are offline",
+    "body": "Check your connection. Pages you opened recently may still be available.",
+    "retry": "Try again"
+  },
+  "Errors": {
+    "notFoundTitle": "Page not found",
+    "notFoundBody": "The page you are looking for does not exist.",
+    "goHome": "Go to the home page"
+  },
+  "PwaUpdate": {
+    "available": "A new version is available.",
+    "reload": "Reload"
+  },
+  "Artist": {
+    "works": "Works",
+    "kind": {
+      "artist": "Artist",
+      "choir": "Choir",
+      "ministry": "Ministry",
+      "band": "Band"
+    }
   }
 }

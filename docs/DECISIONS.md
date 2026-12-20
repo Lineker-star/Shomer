@@ -74,3 +74,20 @@
 ## ADR-0015 — Gallery gating and anonymous access policy
 
 - Decision: `/dev/ui` returns 404 when APP_ENV=production. `decideAccess()` gives anonymous visitors metadata and trailers only; `storeBuild` converts unmet paid requirements to `STORE_BUILD_PURCHASE_HIDDEN`.
+
+## ADR-0016 — Public catalogue reads and rendering
+
+- Decision: public pages read through a cookie-less anon Supabase client (`apps/web/src/lib/supabase.ts`); RLS alone decides visibility. Catalogue pages are `force-dynamic` so a build never bakes in an empty or stale catalogue (CI builds without DB secrets). Edge caching with short TTL + stale-while-revalidate for anonymous responses is added in Phase 8.
+- Never trust the `[locale]` route param in a page (pages render in parallel with the layout's check): `dynamicParams = false` on the locale layout plus a `safe()` fallback in the data layer.
+
+## ADR-0017 — Explore pagination and sorting (interim)
+
+- Decision: explore fetches up to 500 matching rows, sorts with `Intl.Collator(locale)` (true locale-aware A–Z) and pages with an offset "cursor" in the URL. This is a deliberate shortcut while the catalogue is small; move to keyset pagination + a localised sort column before the catalogue exceeds a few hundred titles.
+
+## ADR-0018 — Service worker scope
+
+- Decision: hand-written `public/sw.js` (no build plugin). It caches only `/_next/static`, `/icons` and per-locale `/offline` pages; navigations are always network-first. It never caches API/Supabase responses, playback tokens or video. Registered in production builds only.
+
+## ADR-0019 — Demo content and indexing
+
+- Decision: demo titles/collections/artists are visible outside production (or when ALLOW_DEMO_CONTENT=true), are always `noindex`, and are excluded from the sitemap. Non-production environments serve `Disallow: /`. Search RPC returns `is_demo` so the app can filter it.

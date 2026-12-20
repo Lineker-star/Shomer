@@ -2352,6 +2352,27 @@ export type Database = {
         Returns: undefined;
       };
       run_maintenance: { Args: Record<PropertyKey, never>; Returns: Json };
+      search_catalog: {
+        Args: {
+          lim?: number;
+          loc?: string;
+          max_age?: Database["public"]["Enums"]["age_rating"];
+          q: string;
+        };
+        Returns: {
+          age_rating: Database["public"]["Enums"]["age_rating"];
+          id: string;
+          is_demo: boolean;
+          is_free: boolean;
+          is_kids_safe: boolean;
+          score: number;
+          slug: string;
+          tagline: string;
+          title: string;
+          type: Database["public"]["Enums"]["content_type"];
+          year: number;
+        }[];
+      };
       security_audit: {
         Args: Record<PropertyKey, never>;
         Returns: {
