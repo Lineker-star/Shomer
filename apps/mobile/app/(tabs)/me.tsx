@@ -13,6 +13,7 @@ export default function Me() {
     <View style={[s.screen, s.pad, { gap: 12 }]}>
       <Text style={s.h1}>{profile?.name}</Text>
       <Text style={s.muted}>{session?.user.email}</Text>
+      <Button label={t("downloads")} kind="ghost" onPress={() => router.push("/downloads")} />
       <Button label={t("switchProfile")} kind="ghost" onPress={() => router.push("/profiles")} />
       {/* Store builds never sell inside the app: plans are managed on the website. */}
       <Button

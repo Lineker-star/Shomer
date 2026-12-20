@@ -335,7 +335,12 @@ export default async function TitlePage({ params }: Props) {
         </section>
       ) : null}
 
-      <CatalogRail title={t("related")} cards={related} locale={locale} />
+      <CatalogRail title={t("related")} cards={related.cards} locale={locale} />
+      {related.cards.length > 0 && related.reasons.length > 0 ? (
+        <p className="-mt-6 text-sm text-text-2">
+          {t("relatedWhy", { reasons: related.reasons.map((r) => t(`reason.${r}`)).join(", ") })}
+        </p>
+      ) : null}
       <div>
         <ButtonLink href="/explore" variant="secondary">
           {tt("Home.ctaBrowse")}

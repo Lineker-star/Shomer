@@ -170,3 +170,12 @@
 
 - Decision: catalogue/detail reads use the anon/user Supabase client (same policies as web); playback, PIN, devices go through the web API. Strings come from the shared `@shomer/i18n` catalogue (`Mobile` namespace), not i18next, to keep one translation source (deviation from SPEC's i18next suggestion).
 - Not done in Phase 9: downloads (Phase 10), seek thumbnails, subtitle/audio track pickers beyond the native controls, Continue Watching rail, My List, EAS/device verification (no Android SDK here).
+
+## ADR-0038 — Download licences are server rows; files are served per licence and device
+
+- Decision: `download_licences` (RLS read-only for owners; writes service-only). `decideAccess('download')` is reused via `authorizeDownload` (same rights/plan/territory/device checks as streaming; live licences count toward `plans.max_downloads` per account and per device). `/api/downloads/file/[id]` serves only an active licence to its registered device. Pure rules (`licenceState`, `syncVerdict`, `expiryAfterFirstPlay`) live in `@shomer/core` with tests.
+- Consequences: TEST MODE serves a bundled 12 s clip; production returns 503 `NO_OFFLINE_PROVIDER` until the media worker issues signed `offline_mp4` URLs (not built; needs R2). Per-device limit currently equals the plan's download limit (no separate column).
+
+## ADR-0039 — Recommendations v1 are weighted overlap, computed per request
+
+- Decision: `rankSimilar` scores artist (5), genre (3), theme (2), language (1.5), country (1), type (1) and requires at least one content match; the title page states why ("Picked because it matches on…"). Candidates are filtered for the active profile before ranking. No history-based rails or "reset recommendations" control yet.

@@ -408,6 +408,68 @@ export type Database = {
         };
         Relationships: [];
       };
+      download_licences: {
+        Row: {
+          account_id: string;
+          device_id: string;
+          episode_id: string | null;
+          expires_at: string;
+          id: string;
+          issued_at: string;
+          last_synced_at: string;
+          revoked_reason: string | null;
+          status: string;
+          title_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          device_id: string;
+          episode_id?: string | null;
+          expires_at: string;
+          id?: string;
+          issued_at?: string;
+          last_synced_at?: string;
+          revoked_reason?: string | null;
+          status?: string;
+          title_id: string;
+        };
+        Update: {
+          account_id?: string;
+          device_id?: string;
+          episode_id?: string | null;
+          expires_at?: string;
+          id?: string;
+          issued_at?: string;
+          last_synced_at?: string;
+          revoked_reason?: string | null;
+          status?: string;
+          title_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "download_licences_device_id_fkey";
+            columns: ["device_id"];
+            isOneToOne: false;
+            referencedRelation: "devices";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "download_licences_episode_id_fkey";
+            columns: ["episode_id"];
+            isOneToOne: false;
+            referencedRelation: "episodes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "download_licences_title_id_fkey";
+            columns: ["title_id"];
+            isOneToOne: false;
+            referencedRelation: "titles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       encryption_keys: {
         Row: {
           created_at: string;

@@ -11,6 +11,17 @@ export const setApiDevice = (id: string | null) => {
   deviceId = id;
 };
 
+/** Auth + context headers for requests made outside `api()` (file downloads). */
+export async function authHeaders(): Promise<Record<string, string>> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  return {
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(profileId ? { "x-shomer-profile": profileId } : {}),
+    ...(deviceId ? { "x-shomer-device": deviceId } : {}),
+  };
+}
+
 export class ApiError extends Error {
   constructor(
     public status: number,

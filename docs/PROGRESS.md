@@ -161,9 +161,17 @@
 - Verified: typecheck, lint, `expo export --platform android` bundles; API e2e. NOT verified: running on Android (no SDK here).
 - Not done: Continue Watching/My List in the app, downloads (Phase 10), seek thumbnails, subtitle picker UI, signed APK/Play upload (needs owner keystore + accounts).
 
+## Phase 10 — Downloads and recommendations: PARTIAL (see not done)
+
+- [x] Migration `download_licences` (RLS, one active licence per device+item); pure licence rules in core (tested); `authorizeDownload` reusing `decideAccess`; APIs: `/api/downloads/licences` (+ `/sync`, `/release`), `/api/downloads/file/[id]` (Range supported); DB tests (91) and e2e `native.spec.ts` (licence, file, device binding, renewal, rights revocation, release)
+- [x] App: Download buttons (films and episodes), Downloads screen (progress, pause/resume/retry/delete, storage used, Wi-Fi-only toggle, expiry), offline player gated by licence state, licence sync on launch with "removed because…" notice; en/fr/ar strings
+- [x] Recommendations v1: `rankSimilar` (core, tested) + explainable "More like this" on the title page
+- Not done in Phase 10 (deliberately): night-time download scheduling, real signed `offline_mp4` delivery from R2 (production returns 503), audio-only mode, user playlists/follow artists, music queue/mini-player, partner portal, regional payment adapters (Flutterwave/Paystack/CinetPay need provider accounts and docs), Web Push (VAPID), history-based rails and "reset recommendations"
+- Phase 11 (R3: iOS, DRM, live events, casting) needs Apple/DRM-vendor accounts and cannot be built or verified here.
+
 ## Next step
 
-- Phase 10 — downloads, full music, partners, regional payments, recommendations v1, Web Push.
+- Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining engineering: the Phase 10 items listed above.
 
 ## How to see it working
 

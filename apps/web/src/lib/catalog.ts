@@ -1,5 +1,11 @@
 import "server-only";
-import { fallbackChain, pickTranslation } from "@shomer/core";
+import {
+  fallbackChain,
+  pickTranslation,
+  rankSimilar,
+  type RecFacts,
+  type RecReason,
+} from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
 import { getEnv } from "@/env";
 import { publicArtworkUrl } from "./artwork-url";
@@ -428,9 +434,53 @@ export async function getTitleDetail(
   };
 }
 
-export async function getRelated(locale: string, detail: TitleDetail): Promise<CardModel[]> {
-  const r = await exploreTitles(locale, { types: [detail.type], limit: 8, sort: "featured" });
-  return r.ok ? r.data.items.filter((c) => c.slug !== detail.slug).slice(0, 6) : [];
+const REC_SELECT = `${CARD_SELECT},title_genres(genres(slug)),title_themes(themes(slug)),title_countries(countries(code)),title_credits(artists(slug))`;
+
+interface RecRow extends TitleRow {
+  title_genres: { genres: { slug: string } | null }[];
+  title_themes: { themes: { slug: string } | null }[];
+  title_countries: { countries: { code: string } | null }[];
+  title_credits: { artists: { slug: string } | null }[];
+}
+
+const facts = (r: RecRow): RecFacts => ({
+  slug: r.slug,
+  type: r.type,
+  originalLocale: r.original_locale,
+  genres: r.title_genres.flatMap((x) => (x.genres ? [x.genres.slug] : [])),
+  themes: r.title_themes.flatMap((x) => (x.themes ? [x.themes.slug] : [])),
+  countries: r.title_countries.flatMap((x) => (x.countries ? [x.countries.code] : [])),
+  artistSlugs: r.title_credits.flatMap((x) => (x.artists ? [x.artists.slug] : [])),
+  featuredRank: r.featured_rank,
+});
+
+/**
+ * Explainable "more like this" (SPEC 9.14 v1): weighted overlap of genre/theme/artist/language/country, filtered for the
+ * active profile. Returns the shared reasons of the best match so the rail can say why it is shown.
+ */
+export async function getRelated(
+  locale: string,
+  detail: TitleDetail,
+): Promise<{ cards: CardModel[]; reasons: RecReason[] }> {
+  const db = publicClient();
+  if (!db) return { cards: [], reasons: [] };
+  const profile = await getActiveProfile();
+  let q = db.from("titles").select(REC_SELECT).eq("status", "published").is("deleted_at", null);
+  if (!showDemoContent()) q = q.eq("is_demo", false);
+  const { data } = await q.limit(300);
+  const rows = (data ?? []) as unknown as RecRow[];
+  const seed = rows.find((r) => r.slug === detail.slug);
+  if (!seed) return { cards: [], reasons: [] };
+  const eligible = rows.filter((r) => allowedForProfile(toCard(r, locale), profile));
+  const ranked = rankSimilar(facts(seed), eligible.map(facts), 6);
+  const bySlug = new Map(eligible.map((r) => [r.slug, r]));
+  return {
+    cards: ranked.flatMap((x) => {
+      const r = bySlug.get(x.slug);
+      return r ? [toCard(r, locale)] : [];
+    }),
+    reasons: ranked[0]?.reasons ?? [],
+  };
 }
 
 export async function listPublishedSlugs(): Promise<{ slug: string; updatedAt: string | null }[]> {

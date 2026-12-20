@@ -25,6 +25,8 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="sign-in" options={{ title: t("signIn") }} />
         <Stack.Screen name="profiles" options={{ title: t("whoIsWatching") }} />
+        <Stack.Screen name="downloads" options={{ title: t("downloads") }} />
+        <Stack.Screen name="offline/[id]" options={{ headerShown: false }} />
         <Stack.Screen name="title/[slug]" options={{ title: "" }} />
         <Stack.Screen name="watch/[slug]" options={{ headerShown: false, orientation: "all" }} />
       </Stack>

@@ -54,7 +54,17 @@ const DENY_STATUS: Partial<Record<DenyReason, number>> = {
   STREAM_LIMIT_REACHED: 429,
 };
 
-export async function startPlayback(input: {
+export type DownloadGrant =
+  | {
+      ok: true;
+      titleId: string;
+      episodeId: string | null;
+      licenceTtlHours: number;
+      durationS: number | null;
+    }
+  | { ok: false; status: number; code: string };
+
+type StartInput = {
   accountId: string;
   suspended: boolean;
   profile: ViewerProfile;
@@ -62,7 +72,22 @@ export async function startPlayback(input: {
   slug: string;
   episodeId: string | null;
   country: string;
-}): Promise<StartResult> {
+  action?: "stream" | "download";
+  /** A licence being renewed does not count against its own limit. */
+  excludeLicenceId?: string;
+};
+
+export async function startPlayback(input: StartInput): Promise<StartResult> {
+  return (await run({ ...input, action: "stream" })) as StartResult;
+}
+
+/** Same rights/plan/territory decision as streaming, for an offline download (device + per-account/device limits apply). */
+export async function authorizeDownload(input: StartInput): Promise<DownloadGrant> {
+  const r = await run({ ...input, action: "download" });
+  return "licenceTtlHours" in r ? r : (r as DownloadGrant);
+}
+
+async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   const db = adminClient();
   const secret = playbackSecret();
   if (!db || !secret) return { ok: false, status: 503, code: "UNCONFIGURED" };
@@ -104,7 +129,7 @@ export async function startPlayback(input: {
   // Subscription + plan limits (free viewers get the default plan limits).
   const { data: sub } = await db
     .from("subscriptions")
-    .select("plan_id,status,current_period_end,plans(max_streams,max_quality)")
+    .select("plan_id,status,current_period_end,plans(max_streams,max_quality,max_downloads)")
     .eq("account_id", input.accountId)
     .in("status", ["active", "grace"])
     .gt("current_period_end", now.toISOString())
@@ -147,8 +172,19 @@ export async function startPlayback(input: {
     now,
   );
 
+  // Live licences count against the plan (expired ones are ignored even if not yet swept).
+  const { data: licences } = await db
+    .from("download_licences")
+    .select("id,device_id")
+    .eq("account_id", input.accountId)
+    .eq("status", "active")
+    .gt("expires_at", now.toISOString());
+  const counted = (licences ?? []).filter((l) => l.id !== input.excludeLicenceId);
+  const downloadsOnAccount = counted.length;
+  const downloadsOnDevice = counted.filter((l) => l.device_id === input.deviceId).length;
+
   const decision: AccessDecision = decideAccess({
-    action: "stream",
+    action: input.action ?? "stream",
     now,
     country: input.country,
     title: {
@@ -185,16 +221,26 @@ export async function startPlayback(input: {
       hasPurchase: purchase !== null,
       deviceRegistered: input.deviceId !== null,
     },
-    usage: { activeStreams, downloadsOnAccount: 0, downloadsOnDevice: 0 },
+    usage: { activeStreams, downloadsOnAccount, downloadsOnDevice },
     planLimits: {
       maxStreams: sub?.plans?.max_streams ?? 1,
-      maxDownloads: 0,
-      maxDownloadsPerDevice: 0,
+      maxDownloads: sub?.plans?.max_downloads ?? 0,
+      maxDownloadsPerDevice: sub?.plans?.max_downloads ?? 0,
       maxQuality: planMax,
     },
   });
   if (!decision.allowed) {
     return { ok: false, status: DENY_STATUS[decision.reason] ?? 403, code: decision.reason };
+  }
+
+  if (input.action === "download") {
+    return {
+      ok: true,
+      titleId: title.id,
+      episodeId: episode?.id ?? null,
+      licenceTtlHours: decision.licenceTtlHours ?? 720,
+      durationS: episode?.duration_s ?? null,
+    };
   }
 
   const assetQuery = db

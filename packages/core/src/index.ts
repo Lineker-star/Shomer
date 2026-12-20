@@ -12,3 +12,5 @@ export * from "./playback-token";
 export * from "./streams";
 export * from "./billing";
 export * from "./scrub";
+export * from "./licence";
+export * from "./recommend";

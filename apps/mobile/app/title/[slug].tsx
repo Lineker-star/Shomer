@@ -1,5 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
-import { Image, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { Alert, Image, Pressable, ScrollView, Share, Text, View } from "react-native";
+import { startDownload } from "../../src/lib/downloads";
 import { Button, Loading, Message, s } from "../../src/components/ui";
 import { useCatalog } from "../../src/components/useCatalog";
 import { API_URL } from "../../src/lib/config";
@@ -32,6 +33,19 @@ export default function TitleScreen() {
         ...(card.type === "music_video" ? { music: "1" } : {}),
       },
     });
+  const download = async (episodeId?: string, subtitle?: string) => {
+    const r = await startDownload({ slug: card.slug, episodeId, title: card.title, subtitle });
+    if (r.ok)
+      Alert.alert(t("downloadStarted"), t("downloadStartedBody"), [
+        { text: t("viewDownloads"), onPress: () => router.push("/downloads") },
+        { text: t("ok") },
+      ]);
+    else
+      Alert.alert(
+        t("downloadNotPossible"),
+        t(`dlErr_${r.error === "DENIED" ? (r.code ?? "DENIED") : r.error}`),
+      );
+  };
   return (
     <ScrollView style={s.screen} contentContainerStyle={[s.pad, { gap: 12 }]}>
       <Stack.Screen options={{ title: card.title }} />
@@ -55,6 +69,9 @@ export default function TitleScreen() {
       </Text>
       {synopsis ? <Text style={s.text}>{synopsis}</Text> : null}
       {episodes.length === 0 ? <Button label={t("play")} onPress={() => play()} /> : null}
+      {episodes.length === 0 ? (
+        <Button label={t("download")} kind="ghost" onPress={() => void download()} />
+      ) : null}
       <Button
         label={t("share")}
         kind="ghost"
@@ -63,23 +80,40 @@ export default function TitleScreen() {
         }
       />
       {episodes.map((e) => (
-        <Pressable
+        <View
           key={e.id}
-          accessibilityRole="button"
-          onPress={() => play(e.id)}
           style={{
-            minHeight: 56,
-            padding: 12,
+            flexDirection: "row",
+            alignItems: "center",
             borderRadius: 10,
             backgroundColor: c.surface,
-            justifyContent: "center",
           }}
         >
-          <View>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => play(e.id)}
+            style={{ flex: 1, minHeight: 56, padding: 12, justifyContent: "center" }}
+          >
             <Text style={s.text}>{t("episodeLabel", { season: e.season, number: e.number })}</Text>
             <Text style={s.muted}>{e.title}</Text>
-          </View>
-        </Pressable>
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t("download")}
+            onPress={() =>
+              void download(e.id, t("episodeLabel", { season: e.season, number: e.number }))
+            }
+            style={{
+              minHeight: 48,
+              minWidth: 48,
+              padding: 12,
+              alignItems: "center",
+              justifyContent: "center",
+            }}
+          >
+            <Text style={{ color: c.primary }}>{t("download")}</Text>
+          </Pressable>
+        </View>
       ))}
     </ScrollView>
   );

@@ -1,4 +1,7 @@
 import { Redirect, Tabs } from "expo-router";
+import { useEffect } from "react";
+import { Alert } from "react-native";
+import { syncDownloads } from "../../src/lib/downloads";
 import { Loading } from "../../src/components/ui";
 import { useAuth } from "../../src/lib/auth";
 import { t } from "../../src/lib/i18n";
@@ -6,6 +9,18 @@ import { c } from "../../src/lib/theme";
 
 export default function TabsLayout() {
   const { ready, session, profile } = useAuth();
+  // On entering the app online, renew or revoke downloaded licences and tell the user about anything removed.
+  const profileId = profile?.id;
+  useEffect(() => {
+    if (!profileId) return;
+    void syncDownloads().then((notices) => {
+      if (notices.length > 0)
+        Alert.alert(
+          t("downloadsRemoved"),
+          notices.map((n) => `${n.title} — ${t("reason_" + n.reason)}`).join("\n"),
+        );
+    });
+  }, [profileId]);
   if (!ready) return <Loading />;
   if (!session) return <Redirect href="/sign-in" />;
   if (!profile) return <Redirect href="/profiles" />;

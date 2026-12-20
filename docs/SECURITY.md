@@ -29,6 +29,14 @@ session can record the stream or fetch the key. It is a deterrent, not copy prot
 licence service (Widevine/FairPlay/PlayReady) and is out of scope for R1. Content owners' contracts must be read with this in mind.
 Mitigations we do provide: short-lived tokens, stream limits, per-session audit, takedown by rights expiry.
 
+## Offline downloads are not DRM (R2)
+
+Downloads (native app) are protected by the app's private sandbox, a server-issued **licence** (default 30 days, shortened to 48 h
+after first play, per-account and per-device limits from the plan) and a **sync** that renews or revokes licences whenever the app is
+online. A licence that has not synced for 30 days stops playing; a device clock set backwards forces a sync. A user with a rooted
+device can copy the file out of the sandbox. Real offline DRM licences are an R3 item (Widevine/FairPlay). Rights holders must agree
+to this level of protection before `allow_download` is enabled for their titles.
+
 ## Known limits (accepted for R1)
 
 - Voucher codes use unsalted SHA-256 over 40-bit codes; redemption is rate limited. A server-side pepper is a cheap hardening (Phase 10).

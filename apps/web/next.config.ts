@@ -30,7 +30,10 @@ const nextConfig: NextConfig = {
       },
     ];
   },
-  outputFileTracingIncludes: { "/api/playback/media/[...path]": ["./mock-media/**"] },
+  outputFileTracingIncludes: {
+    "/api/playback/media/[...path]": ["./mock-media/**"],
+    "/api/downloads/file/[id]": ["./mock-media/offline.mp4"],
+  },
 };
 
 export default withNextIntl(nextConfig);

@@ -17,6 +17,7 @@ test.describe("native app API (bearer auth)", () => {
   let token = "";
   let profileId = "";
   let titleId = "";
+  let planId = "";
   const slug = `e2e-native-${Math.random().toString(36).slice(2, 8)}`;
 
   test.beforeAll(async () => {
@@ -57,6 +58,7 @@ test.describe("native app API (bearer auth)", () => {
       holder: "E2E",
       status: "approved",
       allow_stream: true,
+      allow_download: true,
       evidence_path: "e2e/none.pdf",
     });
     await db.from("video_assets").insert({
@@ -67,10 +69,35 @@ test.describe("native app API (bearer auth)", () => {
       duration_s: 12,
     });
     await db.from("titles").update({ status: "published" }).eq("id", titleId);
+    // A throwaway plan that includes 2 downloads (the seeded plans are left untouched).
+    const { data: plan, error: pe } = await db
+      .from("plans")
+      .insert({
+        code: `e2e_dl_${slug.replace(/-/g, "_")}`,
+        name: "E2E downloads",
+        max_downloads: 2,
+        max_streams: 2,
+        max_profiles: 2,
+        max_quality: "480p",
+      })
+      .select("id")
+      .single();
+    if (pe) throw new Error(pe.message);
+    planId = plan.id;
+    const g = await db.rpc("grant_subscription", {
+      p_account: acc.id,
+      p_plan: planId,
+      p_days: 30,
+      p_provider: "e2e",
+      p_ref: slug,
+    });
+    if (g.error) throw new Error(g.error.message);
   });
 
   test.afterAll(async () => {
     if (titleId) await svc().from("titles").delete().eq("id", titleId);
+    if (acc) await svc().from("subscriptions").delete().eq("account_id", acc.id);
+    if (planId) await svc().from("plans").delete().eq("id", planId);
     if (acc) await deleteAccount(acc);
   });
 
@@ -145,5 +172,74 @@ test.describe("native app API (bearer auth)", () => {
     expect(
       (await request.post("/api/me/verify-pin", { data: { pin: "12" }, headers: auth() })).status(),
     ).toBe(400);
+  });
+
+  test("downloads: licence, file, renewal, sync revokes when rights change, release", async ({
+    request,
+  }) => {
+    const prof = { ...auth(), "x-shomer-profile": profileId };
+    const noDevice = await request.post("/api/downloads/licences", {
+      data: { slug },
+      headers: prof,
+    });
+    expect((await noDevice.json()).error.code).toBe("DEVICE_NOT_REGISTERED");
+
+    const dev = await request.post("/api/me/device", {
+      data: { name: "E2E phone", platform: "android" },
+      headers: auth(),
+    });
+    const { deviceId } = await dev.json();
+    const h = { ...prof, "x-shomer-device": deviceId };
+
+    const lic = await request.post("/api/downloads/licences", { data: { slug }, headers: h });
+    expect(lic.status()).toBe(200);
+    const l = await lic.json();
+    expect(new Date(l.expiresAt).getTime()).toBeGreaterThan(Date.now() + 29 * 86_400_000);
+
+    const file = await request.get(l.fileUrl, { headers: h });
+    expect(file.status()).toBe(200);
+    expect(file.headers()["content-type"]).toBe("video/mp4");
+    expect((await file.body()).length).toBeGreaterThan(50_000);
+    const part = await request.get(l.fileUrl, { headers: { ...h, Range: "bytes=0-99" } });
+    expect(part.status()).toBe(206);
+    expect((await part.body()).length).toBe(100);
+    // Another device may not use this licence's file.
+    const other = await request.get(l.fileUrl, { headers: auth() });
+    expect(other.status()).toBe(403);
+
+    const again = await request.post("/api/downloads/licences", { data: { slug }, headers: h });
+    expect((await again.json()).licenceId).toBe(l.licenceId);
+
+    const ok = await request.post("/api/downloads/licences/sync", {
+      data: {
+        licences: [
+          { id: l.licenceId, played: true },
+          { id: "00000000-0000-4000-8000-000000000000" },
+        ],
+      },
+      headers: h,
+    });
+    const synced = (await ok.json()).licences;
+    expect(synced[0]).toMatchObject({ id: l.licenceId, status: "active" });
+    expect(new Date(synced[0].expiresAt).getTime()).toBeLessThan(Date.now() + 49 * 3_600_000);
+    expect(synced[1]).toMatchObject({ status: "revoked", reason: "unknown" });
+
+    await svc().from("rights_records").update({ allow_download: false }).eq("title_id", titleId);
+    const rev = await request.post("/api/downloads/licences/sync", {
+      data: { licences: [{ id: l.licenceId }] },
+      headers: h,
+    });
+    expect((await rev.json()).licences[0]).toMatchObject({ status: "revoked" });
+    expect((await request.get(l.fileUrl, { headers: h })).status()).toBe(410);
+
+    await svc().from("rights_records").update({ allow_download: true }).eq("title_id", titleId);
+    const fresh = await request.post("/api/downloads/licences", { data: { slug }, headers: h });
+    const f = await fresh.json();
+    expect(f.licenceId).not.toBe(l.licenceId);
+    await request.post("/api/downloads/licences/release", {
+      data: { id: f.licenceId },
+      headers: h,
+    });
+    expect((await request.get(f.fileUrl, { headers: h })).status()).toBe(410);
   });
 });

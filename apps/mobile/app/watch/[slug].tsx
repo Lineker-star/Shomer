@@ -84,7 +84,7 @@ function Denied({ code, status, onBack }: { code: string; status: number; onBack
         ? "deniedPlan"
         : code === "STREAM_LIMIT_REACHED"
           ? "deniedStreams"
-          : code === "TERRITORY"
+          : code === "TERRITORY_BLOCKED"
             ? "deniedTerritory"
             : "deniedGeneric";
   return (
