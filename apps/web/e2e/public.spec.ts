@@ -75,14 +75,14 @@ test("header search submits to the results page", async ({ page }) => {
   await expect(page.getByRole("link", { name: /Lantern/ }).first()).toBeVisible();
 });
 
-test("a film detail page shows metadata, disabled play with a reason, and SEO tags", async ({
+test("a film detail page shows metadata, a sign-in route to watch, and SEO tags", async ({
   page,
 }) => {
   await page.goto("/en/title/demo-harvest-of-grace");
   await expect(page.getByRole("heading", { level: 1, name: "Harvest of Grace" })).toBeVisible();
-  const play = page.getByRole("button", { name: "Play" });
-  await expect(play).toBeDisabled();
-  await expect(play).toHaveAttribute("title", /later phase/);
+  // Anonymous visitors get a real link (to sign in), never a dead button.
+  const watch = page.getByRole("link", { name: "Sign in to watch" });
+  await expect(watch).toHaveAttribute("href", /\/en\/sign-in\?next=/);
   await expect(page.locator('link[rel="alternate"][hreflang="ar"]')).toHaveCount(1);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(1);
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/); // demo content

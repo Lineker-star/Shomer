@@ -1,0 +1,16 @@
+# Media worker. Bucket names and the allowed origin are placeholders until the Cloudflare account exists.
+# The PLAYBACK_JWT_SECRET must be set with `wrangler secret put PLAYBACK_JWT_SECRET` (never in this file).
+name = "shomer-media"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "shomer-media"
+
+[[r2_buckets]]
+binding = "KEYS"
+bucket_name = "shomer-keys"
+
+[vars]
+ALLOWED_ORIGIN = "http://localhost:3000"

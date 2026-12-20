@@ -6,3 +6,4 @@ coverage
 pnpm-lock.yaml
 supabase/migrations
 SPEC.md
+apps/web/mock-media

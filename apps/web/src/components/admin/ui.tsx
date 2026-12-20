@@ -16,6 +16,9 @@ const OK_MESSAGE: Record<string, string> = {
   granted: "users.granted",
   revoked: "users.revoked",
   verified: "security.verified",
+  videoAdded: "video.added",
+  subsAdded: "video.subsAdded",
+  subsApproved: "video.subsApproved",
 };
 
 /** Result banner driven by ?ok= / ?err= (set by the server actions). */

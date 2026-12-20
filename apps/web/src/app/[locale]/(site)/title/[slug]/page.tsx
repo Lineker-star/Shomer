@@ -136,6 +136,9 @@ export default async function TitlePage({ params }: Props) {
     purchase: t("accessPurchase"),
   }[d.requirement];
   const isSeries = d.type === "series" || d.type === "kids_series";
+  const firstEpisode = isSeries
+    ? [...d.episodes].sort((a, b) => a.season - b.season || a.number - b.number)[0]
+    : { id: null };
   const minutes = d.durationS ? Math.round(d.durationS / 60) : null;
   const dir = getLocaleMeta(locale).dir;
 
@@ -179,9 +182,25 @@ export default async function TitlePage({ params }: Props) {
           </p>
           <p className="text-sm">{access}</p>
           <div className="flex flex-wrap items-center gap-3">
-            <Button disabled reason={t("playDisabled")}>
-              {tt("Common.play")}
-            </Button>
+            {!session ? (
+              <ButtonLink
+                href={`/sign-in?next=${encodeURIComponent(`/${locale}/title/${d.slug}`)}`}
+              >
+                {t("signInToPlay")}
+              </ButtonLink>
+            ) : !profile ? (
+              <ButtonLink href="/profiles">{t("profileToPlay")}</ButtonLink>
+            ) : firstEpisode ? (
+              <ButtonLink
+                href={`/watch/${d.slug}${firstEpisode.id ? `?e=${firstEpisode.id}` : ""}`}
+              >
+                {t("play")}
+              </ButtonLink>
+            ) : (
+              <Button disabled reason={t("noEpisodes")}>
+                {t("play")}
+              </Button>
+            )}
             {session && profile ? (
               <form action={toggleListAction}>
                 <input type="hidden" name="locale" value={locale} />
@@ -271,6 +290,8 @@ export default async function TitlePage({ params }: Props) {
                       id: e.id,
                       number: e.number,
                       title: e.title,
+                      href: session && profile ? `/${locale}/watch/${d.slug}?e=${e.id}` : undefined,
+                      actionLabel: t("play"),
                       durationLabel: e.durationS
                         ? t("duration", { minutes: Math.round(e.durationS / 60) })
                         : "",

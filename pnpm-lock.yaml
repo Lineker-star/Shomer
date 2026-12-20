@@ -36,7 +36,15 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@26.6.12)(jiti@2.7.0))
 
-  apps/media-worker: {}
+  apps/media-worker:
+    dependencies:
+      '@shomer/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+    devDependencies:
+      '@types/node':
+        specifier: ^26.6.12
+        version: 26.6.12
 
   apps/mobile: {}
 
@@ -51,6 +59,9 @@ importers:
       '@shomer/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@shomer/providers':
+        specifier: workspace:*
+        version: link:../../packages/providers
       '@shomer/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -63,6 +74,9 @@ importers:
       blurhash:
         specifier: ^2.0.5
         version: 2.0.5
+      hls.js:
+        specifier: ^1.7.5
+        version: 1.7.5
       next:
         specifier: ^15.5.31
         version: 15.5.31(@playwright/test@1.66.1)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1806,6 +1820,9 @@ packages:
   hasown@2.0.4:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
+
+  hls.js@1.7.5:
+    resolution: {integrity: sha512-QeE7+eC4fQ5LoeUbfg86tf6M5Nr9LMPMtRCRN42SsKM7AAKGjNULFFlWfKlNZDtBbFBmwQ8VM/pKIcx7TvNE5g==}
 
   iceberg-js@0.8.1:
     resolution: {integrity: sha512-1dhVQZXhcHje7798IVM+xoo/1ZdVfzOMIc8/rgVSijRK38EDqOJoGula9N/8ZI5RD8QTxNQtK/Gozpr+qUqRRA==}
@@ -4248,6 +4265,8 @@ snapshots:
   hasown@2.0.4:
     dependencies:
       function-bind: 1.1.2
+
+  hls.js@1.7.5: {}
 
   iceberg-js@0.8.1: {}
 

@@ -8,6 +8,13 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests",
+    "transcode": "node --experimental-strip-types src/transcode.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12"
+  },
+  "dependencies": {
+    "@shomer/core": "workspace:*"
   }
 }

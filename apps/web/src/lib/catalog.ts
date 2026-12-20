@@ -328,7 +328,8 @@ interface DetailRow extends TitleRow {
     artists: { name: string; slug: string } | null;
   }[];
   bible_references: { reference: string }[];
-  access_rules: { requirement: "free" | "plan" | "rental" | "purchase" }[];
+  /** One rule per title (unique), so PostgREST returns an object, or null when the title has none. */
+  access_rules: { requirement: "free" | "plan" | "rental" | "purchase" } | null;
   series_seasons: {
     number: number;
     episodes: {
@@ -419,7 +420,7 @@ export async function getTitleDetail(
             : [];
         }),
       bibleRefs: row.bible_references.map((b) => b.reference),
-      requirement: row.access_rules[0]?.requirement ?? (row.is_free ? "free" : "plan"),
+      requirement: row.access_rules?.requirement ?? (row.is_free ? "free" : "plan"),
       episodes,
       translatedLocales: row.title_translations.map((t) => t.locale),
       originalLocale: row.original_locale,
@@ -602,4 +603,52 @@ export async function isInMyList(profileId: string, slug: string): Promise<boole
     .eq("titles.slug", slug)
     .maybeSingle();
   return data !== null;
+}
+
+export interface ContinueItem {
+  card: CardModel;
+  progress: number;
+  episodeId: string | null;
+  progressId: string;
+}
+
+/** Most recent unfinished items of the active profile (RLS: owner only), filtered again for kids / age limits. */
+export async function getContinueWatching(
+  rawLocale: string,
+  profile: ViewerProfile,
+): Promise<ContinueItem[]> {
+  const locale = safe(rawLocale);
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("watch_progress")
+    .select(`id,position_s,duration_s,episode_id,titles(${CARD_SELECT})`)
+    .eq("profile_id", profile.id)
+    .eq("completed", false)
+    .gte("position_s", 10)
+    .order("updated_at", { ascending: false })
+    .limit(12);
+  const demo = showDemoContent();
+  return (
+    (data ?? []) as unknown as {
+      id: string;
+      position_s: number;
+      duration_s: number | null;
+      episode_id: string | null;
+      titles: TitleEmbed;
+    }[]
+  ).flatMap((r) => {
+    if (!r.titles || (!demo && r.titles.is_demo)) return [];
+    const card = toCard(r.titles, locale);
+    if (!allowedForProfile(card, profile)) return [];
+    return [
+      {
+        card,
+        episodeId: r.episode_id,
+        progressId: r.id,
+        progress: r.duration_s ? Math.min(100, Math.round((r.position_s / r.duration_s) * 100)) : 0,
+      },
+    ];
+  });
 }

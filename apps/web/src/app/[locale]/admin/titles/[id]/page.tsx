@@ -5,6 +5,9 @@ import { first, Flash, input, Label, Panel, fmtDate, toLocalInput } from "@/comp
 import { SubmitButton } from "@/components/forms";
 import {
   addEpisodeAction,
+  addMockSubtitlesAction,
+  addMockVideoAction,
+  reviewSubtitleAction,
   addRightsAction,
   addSeasonAction,
   overrideDualControlAction,
@@ -72,6 +75,21 @@ export default async function AdminTitle({ params, searchParams }: Props) {
         .eq("series_title_id", id)
         .order("number"),
     ]);
+  const epIds = (seasons.data ?? []).flatMap((x) => x.episodes.map((e) => e.id));
+  const scopeFilter = epIds.length
+    ? `title_id.eq.${id},episode_id.in.(${epIds.join(",")})`
+    : `title_id.eq.${id}`;
+  const [assetsRes, subsRes] = await Promise.all([
+    db
+      .from("video_assets")
+      .select("id,status,provider,title_id,episode_id,duration_s")
+      .or(scopeFilter),
+    db
+      .from("subtitle_tracks")
+      .select("id,locale,status,source,title_id,episode_id")
+      .or(scopeFilter)
+      .order("locale"),
+  ]);
 
   const canWrite = ctx.has("super_admin", "content_admin");
   const canTranslate = ctx.has("super_admin", "content_admin", "translator");
@@ -85,6 +103,19 @@ export default async function AdminTitle({ params, searchParams }: Props) {
   const gSel = selected((tg.data ?? []).map((r) => r.genre_id));
   const tSel = selected((tt.data ?? []).map((r) => r.theme_id));
   const cSel = selected((tc.data ?? []).map((r) => r.country_code));
+
+  const isProd = getEnv().APP_ENV === "production";
+  const scopes: { key: string; label: string; episodeId: string | null }[] = isSeries
+    ? (seasons.data ?? []).flatMap((x) =>
+        [...x.episodes]
+          .sort((a, b) => a.number - b.number)
+          .map((e) => ({
+            key: e.id,
+            label: `${t("titles.season", { number: x.number })} · ${t("titles.episodeNumber")} ${e.number}`,
+            episodeId: e.id,
+          })),
+      )
+    : [{ key: id, label: title.original_title, episodeId: null }];
   const supabaseUrl = getEnv().NEXT_PUBLIC_SUPABASE_URL;
   const checkRow = "flex min-h-11 items-center gap-2 text-sm";
 
@@ -527,6 +558,95 @@ export default async function AdminTitle({ params, searchParams }: Props) {
           ) : null}
         </Panel>
       ) : null}
+
+      <Panel id="video" title={t("video.title")}>
+        <p className="text-sm text-text-2">{t("video.uploadDisabled")}</p>
+        {scopes.length === 0 ? <p className="text-text-2">{t("video.none")}</p> : null}
+        {scopes.map((sc) => {
+          const assets = (assetsRes.data ?? []).filter((a) =>
+            sc.episodeId ? a.episode_id === sc.episodeId : a.title_id === id,
+          );
+          const subs = (subsRes.data ?? []).filter((x) =>
+            sc.episodeId ? x.episode_id === sc.episodeId : x.title_id === id,
+          );
+          return (
+            <div key={sc.key} className="grid gap-2 rounded-md border border-border p-3">
+              <h3 className="font-medium">{sc.label}</h3>
+              {assets.length === 0 ? (
+                <p className="text-sm text-text-2">{t("video.none")}</p>
+              ) : (
+                <ul className="text-sm">
+                  {assets.map((a) => (
+                    <li key={a.id}>
+                      {t(`video.statusLabels.${a.status}`)} · {t("video.provider")}: {a.provider}
+                      {a.provider === "mock" ? " · TEST MODE" : ""}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canWrite && !isProd && assets.length === 0 ? (
+                <form action={addMockVideoAction} className="grid gap-1">
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="id" value={id} />
+                  {sc.episodeId ? (
+                    <input type="hidden" name="episodeId" value={sc.episodeId} />
+                  ) : null}
+                  <div>
+                    <SubmitButton variant="secondary">{t("video.addMock")}</SubmitButton>
+                  </div>
+                  <p className="text-xs text-text-2">{t("video.mockNote")}</p>
+                </form>
+              ) : null}
+              <h4 className="mt-2 text-sm font-medium">{t("video.subtitles")}</h4>
+              <p className="text-xs text-text-2">{t("video.subsNote")}</p>
+              {subs.length === 0 ? (
+                <p className="text-sm text-text-2">{t("video.subtitlesNone")}</p>
+              ) : (
+                <ul className="grid gap-1 text-sm">
+                  {subs.map((x) => (
+                    <li key={x.id} className="flex flex-wrap items-center gap-2">
+                      <span>
+                        {x.locale} · {t(`video.subtitleStatus.${x.status}`)}
+                      </span>
+                      {canTranslate && x.status !== "approved" ? (
+                        <form action={reviewSubtitleAction} className="flex gap-2">
+                          <input type="hidden" name="locale" value={locale} />
+                          <input type="hidden" name="id" value={id} />
+                          <input type="hidden" name="subId" value={x.id} />
+                          <button
+                            name="decision"
+                            value="approved"
+                            className="min-h-11 rounded-md border border-border bg-surface-2 px-3"
+                          >
+                            {t("video.approve")}
+                          </button>
+                          <button
+                            name="decision"
+                            value="rejected"
+                            className="min-h-11 rounded-md border border-border bg-surface-2 px-3"
+                          >
+                            {t("video.reject")}
+                          </button>
+                        </form>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {canTranslate && !isProd && subs.length === 0 ? (
+                <form action={addMockSubtitlesAction}>
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="id" value={id} />
+                  {sc.episodeId ? (
+                    <input type="hidden" name="episodeId" value={sc.episodeId} />
+                  ) : null}
+                  <SubmitButton variant="secondary">{t("video.addMockSubs")}</SubmitButton>
+                </form>
+              ) : null}
+            </div>
+          );
+        })}
+      </Panel>
 
       <Panel id="rights" title={t("titles.rightsSummary")}>
         {!rights.data || rights.data.length === 0 ? (

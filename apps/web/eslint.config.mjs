@@ -6,7 +6,7 @@ const compat = new FlatCompat({ baseDirectory: import.meta.dirname });
 const config = [
   ...base,
   ...compat.extends("next/core-web-vitals", "next/typescript"),
-  { ignores: ["next-env.d.ts"] },
+  { ignores: ["next-env.d.ts", "mock-media/**"] },
 ];
 
 export default config;

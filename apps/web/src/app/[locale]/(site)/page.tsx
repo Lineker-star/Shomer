@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ButtonLink } from "@/components/ButtonLink";
+import { ContinueRail } from "@/components/ContinueRail";
 import { CatalogRail } from "@/components/CatalogRail";
 import { InstallSection } from "@/components/InstallSection";
 import { Link } from "@/i18n/navigation";
-import { getHomeRails, listCollections } from "@/lib/catalog";
+import { getContinueWatching, getHomeRails, listCollections } from "@/lib/catalog";
+import { getActiveProfile } from "@/lib/session";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -21,7 +23,12 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
-  const [rails, collections] = await Promise.all([getHomeRails(locale), listCollections(locale)]);
+  const [rails, collections, profile] = await Promise.all([
+    getHomeRails(locale),
+    listCollections(locale),
+    getActiveProfile(),
+  ]);
+  const continueItems = profile ? await getContinueWatching(locale, profile) : [];
 
   const benefits = [1, 2, 3, 4, 5] as const;
   const faqs = [1, 2, 3, 4] as const;
@@ -57,6 +64,7 @@ export default async function HomePage({ params }: Props) {
         </section>
       ) : (
         <div className="grid gap-10">
+          <ContinueRail items={continueItems} locale={locale} />
           <CatalogRail title={t("Rails.featured")} cards={rails.data.featured} locale={locale} />
           <CatalogRail
             title={t("Rails.films")}

@@ -95,6 +95,10 @@ export interface EpisodeItem {
   progress?: number;
   progressLabel?: string;
   current?: boolean;
+  /** When set, the title is a link (e.g. to the watch page). */
+  href?: string;
+  /** Visible only to screen readers, e.g. "Play". */
+  actionLabel?: string;
 }
 
 export function EpisodeList({ episodes, label }: { episodes: EpisodeItem[]; label: string }) {
@@ -113,7 +117,16 @@ export function EpisodeList({ episodes, label }: { episodes: EpisodeItem[]; labe
             {e.number}
           </span>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium">{e.title}</p>
+            <p className="truncate text-sm font-medium">
+              {e.href ? (
+                <a href={e.href} className="text-primary underline underline-offset-4">
+                  {e.actionLabel ? <span className="sr-only">{e.actionLabel}: </span> : null}
+                  {e.title}
+                </a>
+              ) : (
+                e.title
+              )}
+            </p>
             {e.progress !== undefined ? (
               <ProgressBar value={e.progress} label={e.progressLabel ?? e.title} className="mt-2" />
             ) : null}

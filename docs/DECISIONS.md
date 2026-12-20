@@ -116,3 +116,15 @@
 ## ADR-0025 — Role and module map
 
 - Decision: super_admin everything; content_admin titles/editorial; rights_manager rights; kids_reviewer kids queue; audit, settings, users are super_admin only; security (MFA) is open to all staff.
+
+## ADR-0026 — Playback tokens in the URL path
+
+- Decision: a signed token is the first path segment of every media URL (`/api/playback/media/<token>/…`, `<worker>/v/<token>/…`), so relative HLS segment URLs inherit it without rewriting playlists. Tokens last 4 hours and are bound to one playback session and one asset; they carry the quality cap, so Data Saver and plan limits cannot be bypassed by editing a request. The same Web Crypto code verifies tokens in Next.js and in the Cloudflare Worker.
+
+## ADR-0027 — Stream slots come from heartbeats
+
+- Decision: concurrent streams are counted from `playback_sessions` whose last heartbeat is under 75 s old and that are not ended; clients heartbeat every 20 s. A closed tab frees its slot within about 75 s. Sessions are created and ended only by the server (RLS denies clients); progress is written as the viewer so RLS binds it to their profile.
+
+## ADR-0028 — Honest mock media
+
+- Decision: the mock provider streams a generated test pattern through the real token path and shows a TEST MODE badge; it is refused in production. AES-128 HLS is supported by the transcoder but is not DRM and is documented as such.

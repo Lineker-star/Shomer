@@ -101,8 +101,62 @@
     "subtitles": "Sous-titres",
     "quality": "Qualité",
     "fullscreen": "Plein écran",
-    "dataSaver": "Économiseur de données",
-    "dataUse": "Environ {mb} Mo par heure"
+    "dataSaver": "L’économiseur de données limite la qualité à 360p.",
+    "dataUse": "Environ {mb} Mo par heure à cette qualité.",
+    "region": "Lecteur vidéo",
+    "loading": "Préparation de votre vidéo…",
+    "play": "Lecture",
+    "pause": "Pause",
+    "back10": "Reculer de 10 s",
+    "forward10": "Avancer de 10 s",
+    "mute": "Couper le son",
+    "unmute": "Rétablir le son",
+    "volume": "Volume",
+    "seek": "Position",
+    "pip": "Image dans l’image",
+    "speed": "Vitesse de lecture",
+    "auto": "Auto",
+    "captions": "Sous-titres",
+    "captionsOff": "Sans sous-titres",
+    "help": "Raccourcis",
+    "helpTitle": "Raccourcis clavier",
+    "helpClose": "Fermer",
+    "shortcuts": "Espace ou K : lecture / pause\nJ / L : reculer / avancer de 10 s\nFlèches gauche / droite : 5 s\nM : couper le son\nF : plein écran\nC : sous-titres\n? : cette aide",
+    "skipIntro": "Passer l’intro",
+    "nextEpisode": "Épisode suivant",
+    "nextIn": "Épisode suivant dans {seconds} s",
+    "cancel": "Annuler",
+    "testMode": "MODE TEST — extrait d’exemple",
+    "retry": "Réessayer",
+    "errorTitle": "Cette vidéo ne peut pas être lue pour le moment",
+    "watchTitle": "Regarder {title}",
+    "backToTitle": "Retour aux détails",
+    "signInToWatch": "Connectez-vous pour regarder",
+    "chooseProfile": "Choisissez un profil pour regarder",
+    "errors": {
+      "generic": "Un problème est survenu au chargement de la vidéo. Réessayez.",
+      "NETWORK": "Vous semblez hors ligne. Vérifiez votre connexion et réessayez.",
+      "UNAUTHENTICATED": "Connectez-vous pour regarder.",
+      "NO_PROFILE": "Choisissez d’abord un profil.",
+      "NOT_FOUND": "Cette vidéo n’existe pas.",
+      "NO_VIDEO": "Ce titre n’a pas encore de vidéo prête à être lue.",
+      "REQUIRES_PLAN": "Un abonnement est nécessaire pour regarder ce titre.",
+      "REQUIRES_RENTAL": "Louez ce titre pour le regarder.",
+      "REQUIRES_PURCHASE": "Achetez ce titre pour le regarder.",
+      "STREAM_LIMIT_REACHED": "La limite de flux simultanés de votre offre est atteinte. Arrêtez la lecture sur un autre appareil et réessayez.",
+      "RIGHTS_FORBID_ACTION": "Ce titre n’est pas disponible en streaming pour le moment.",
+      "TERRITORY_BLOCKED": "Ce titre n’est pas disponible dans votre pays.",
+      "KIDS_PROFILE_BLOCKED": "Ce titre n’est pas disponible dans un profil enfant.",
+      "AGE_RESTRICTED": "Ce titre dépasse la limite d’âge de ce profil.",
+      "NOT_PUBLISHED": "Ce titre n’est pas disponible.",
+      "OUTSIDE_WINDOW": "Ce titre n’est pas disponible actuellement.",
+      "ACCOUNT_SUSPENDED": "Votre compte est suspendu.",
+      "RATE_LIMITED": "Trop de tentatives. Patientez un instant puis réessayez.",
+      "UNCONFIGURED": "La lecture n’est pas configurée sur ce serveur.",
+      "SESSION_ENDED": "La lecture s’est arrêtée : ce flux a été lancé ailleurs ou a expiré.",
+      "FORBIDDEN": "Ce lien de lecture n’est plus valide.",
+      "UNSUPPORTED": "Votre navigateur ne peut pas lire cette vidéo."
+    }
   },
   "Pin": {
     "title": "Saisissez votre code parental",
@@ -190,7 +244,10 @@
     "music": "Musique",
     "africa": "D’Afrique",
     "world": "Du monde entier",
-    "newest": "Nouveautés"
+    "newest": "Nouveautés",
+    "continue": "Reprendre la lecture",
+    "removeProgress": "Retirer",
+    "progressLabel": "{percent} % regardé"
   },
   "Types": {
     "film": "Film",
@@ -277,7 +334,12 @@
     "accessRental": "Disponible à la location",
     "accessPurchase": "Disponible à l’achat",
     "related": "Dans le même esprit",
-    "openTitle": "Ouvrir {title}"
+    "openTitle": "Ouvrir {title}",
+    "play": "Lecture",
+    "playEpisode": "Lecture",
+    "signInToPlay": "Connectez-vous pour regarder",
+    "profileToPlay": "Choisissez un profil pour regarder",
+    "resume": "Reprendre"
   },
   "Legal": {
     "draftNotice": "BROUILLON — ce texte est un emplacement en attente de validation juridique. Ce ne sont ni des conditions définitives ni un avis juridique.",
@@ -774,6 +836,37 @@
       "needVerify": "Saisissez votre code d’authentification pour continuer.",
       "verified": "Vérifié.",
       "wrongCode": "Ce code n’est pas valide. Réessayez."
+    },
+    "video": {
+      "title": "Vidéo",
+      "none": "Aucune vidéo pour le moment.",
+      "statusLabels": {
+        "awaiting_upload": "En attente d’envoi",
+        "uploading": "Envoi en cours",
+        "queued": "En file",
+        "processing": "Traitement",
+        "ready": "Prête",
+        "failed": "Échec"
+      },
+      "provider": "Fournisseur",
+      "addMock": "Ajouter une vidéo de test (MODE TEST)",
+      "mockNote": "Associe l’extrait d’exemple inclus pour tester la lecture. Indisponible en production.",
+      "uploadDisabled": "L’envoi de vraies vidéos nécessite Cloudflare R2 et le worker média, pas encore configurés.",
+      "added": "Vidéo de test associée.",
+      "subtitles": "Sous-titres",
+      "subtitlesNone": "Aucun sous-titre pour le moment.",
+      "subtitleStatus": {
+        "draft_machine": "Brouillon machine",
+        "in_review": "En relecture",
+        "approved": "Approuvé",
+        "rejected": "Rejeté"
+      },
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "addMockSubs": "Ajouter des brouillons de sous-titres d’exemple",
+      "subsNote": "Les sous-titres n’atteignent les spectateurs qu’après approbation par une personne.",
+      "subsAdded": "Brouillons d’exemple ajoutés.",
+      "subsApproved": "Sous-titres mis à jour."
     }
   }
 }

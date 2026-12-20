@@ -5,6 +5,7 @@ import { z } from "zod";
 import type { Json } from "@shomer/db";
 import { AGE_RATINGS } from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
+import { getEnv } from "@/env";
 import { adminClient } from "../supabase-server";
 import { processArtwork } from "./artwork";
 import { requireAdmin, type AdminCtx, type Role } from "./ctx";
@@ -575,4 +576,65 @@ export async function verifyMfaAction(fd: FormData) {
   const { error } = await ctx.db.auth.mfa.challengeAndVerify({ factorId, code });
   if (error) return done(locale, "/security", { err: "wrongCode" });
   return done(locale, "/security", { ok: "verified" });
+}
+
+// ------------------------------------------------------------------ video + captions
+
+/** TEST MODE only: attaches the bundled sample clip. Video rows are server-only writes, so the service role is used after the role check. */
+export async function addMockVideoAction(fd: FormData) {
+  const { locale } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const ep = z.uuid().safeParse(fd.get("episodeId"));
+  if (!id.success) return fail(locale, "/titles", "notFound");
+  const back = `/titles/${id.data}`;
+  const svc = adminClient();
+  if (!svc || getEnv().APP_ENV === "production") return fail(locale, back, "NOT_AUTHORISED");
+  const { error } = await svc.from("video_assets").insert({
+    ...(ep.success ? { episode_id: ep.data } : { title_id: id.data }),
+    kind: "main",
+    status: "ready",
+    provider: "mock",
+    duration_s: 12,
+    source_filename: "sample-test-clip",
+  });
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  return ok(locale, back, "videoAdded");
+}
+
+export async function addMockSubtitlesAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, TRANSLATORS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const ep = z.uuid().safeParse(fd.get("episodeId"));
+  if (!id.success) return fail(locale, "/titles", "notFound");
+  const back = `/titles/${id.data}`;
+  if (getEnv().APP_ENV === "production") return fail(locale, back, "NOT_AUTHORISED");
+  const rows = ["en", "fr"].map((l) => ({
+    ...(ep.success ? { episode_id: ep.data } : { title_id: id.data }),
+    locale: l,
+    r2_key: `mock:${l}`,
+    source: "machine" as const,
+    status: "draft_machine" as const,
+  }));
+  const { error } = await ctx.db.from("subtitle_tracks").insert(rows);
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  return ok(locale, back, "subsAdded");
+}
+
+export async function reviewSubtitleAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, TRANSLATORS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const sub = z.uuid().safeParse(fd.get("subId"));
+  const decision = z.enum(["approved", "rejected"]).safeParse(fd.get("decision"));
+  if (!id.success || !sub.success || !decision.success) return fail(locale, "/titles", "invalid");
+  const back = `/titles/${id.data}`;
+  const { error } = await ctx.db
+    .from("subtitle_tracks")
+    .update({
+      status: decision.data,
+      reviewed_by: ctx.session.userId,
+      reviewed_at: new Date().toISOString(),
+    })
+    .eq("id", sub.data);
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  return ok(locale, back, "subsApproved");
 }

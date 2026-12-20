@@ -1,0 +1,266 @@
+import "server-only";
+import { createHash } from "node:crypto";
+import {
+  AGE_RATINGS,
+  QUALITIES,
+  TOKEN_TTL_S,
+  countActiveStreams,
+  decideAccess,
+  effectiveQuality,
+  maxHeight,
+  resumePosition,
+  signPlaybackToken,
+  type AccessDecision,
+  type DenyReason,
+  type Quality,
+  type RightsFacts,
+} from "@shomer/core";
+import { createVideoProvider } from "@shomer/providers";
+import { getEnv } from "@/env";
+import { adminClient } from "./supabase-server";
+import type { ViewerProfile } from "./session";
+
+/** The token secret. Outside production a per-project value is derived from the service key so dev needs no extra setup. */
+export function playbackSecret(): string | null {
+  const env = getEnv();
+  if (env.PLAYBACK_JWT_SECRET) return env.PLAYBACK_JWT_SECRET;
+  if (env.APP_ENV === "production" || !env.SUPABASE_SERVICE_ROLE_KEY) return null;
+  return createHash("sha256")
+    .update(`shomer-dev-playback:${env.SUPABASE_SERVICE_ROLE_KEY}`)
+    .digest("hex");
+}
+
+export type StartResult =
+  | {
+      ok: true;
+      sessionId: string;
+      manifestUrl: string;
+      baseUrl: string;
+      testMode: boolean;
+      maxQuality: Quality;
+      watermark: boolean;
+      resumeAt: number;
+      durationS: number | null;
+      subtitles: { locale: string; url: string }[];
+      expiresInS: number;
+      markers: { introStart: number | null; introEnd: number | null; creditsStart: number | null };
+    }
+  | { ok: false; status: number; code: DenyReason | "NOT_FOUND" | "NO_VIDEO" | "UNCONFIGURED" };
+
+const DENY_STATUS: Partial<Record<DenyReason, number>> = {
+  REQUIRES_PLAN: 402,
+  REQUIRES_RENTAL: 402,
+  REQUIRES_PURCHASE: 402,
+  STREAM_LIMIT_REACHED: 429,
+};
+
+export async function startPlayback(input: {
+  accountId: string;
+  suspended: boolean;
+  profile: ViewerProfile;
+  deviceId: string | null;
+  slug: string;
+  episodeId: string | null;
+  country: string;
+}): Promise<StartResult> {
+  const db = adminClient();
+  const secret = playbackSecret();
+  if (!db || !secret) return { ok: false, status: 503, code: "UNCONFIGURED" };
+  const env = getEnv();
+  const now = new Date();
+
+  const { data: title } = await db
+    .from("titles")
+    .select(
+      "id,type,status,available_from,available_until,age_rating,is_kids_safe,kids_review_status,is_free,access_rules(requirement,plan_ids),rights_records(status,starts_at,ends_at,allow_stream,allow_download,allow_trailer,allow_audio_only,allow_kids,territories_mode,territories)",
+    )
+    .eq("slug", input.slug)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (!title) return { ok: false, status: 404, code: "NOT_FOUND" };
+
+  let episode: {
+    id: string;
+    status: string;
+    intro_start_s: number | null;
+    intro_end_s: number | null;
+    credits_start_s: number | null;
+    duration_s: number | null;
+  } | null = null;
+  if (input.episodeId) {
+    const { data: ep } = await db
+      .from("episodes")
+      .select(
+        "id,status,intro_start_s,intro_end_s,credits_start_s,duration_s,series_seasons!inner(series_title_id)",
+      )
+      .eq("id", input.episodeId)
+      .maybeSingle();
+    if (!ep || ep.series_seasons.series_title_id !== title.id || ep.status !== "published") {
+      return { ok: false, status: 404, code: "NOT_FOUND" };
+    }
+    episode = ep;
+  }
+
+  // Subscription + plan limits (free viewers get the default plan limits).
+  const { data: sub } = await db
+    .from("subscriptions")
+    .select("plan_id,status,current_period_end,plans(max_streams,max_quality)")
+    .eq("account_id", input.accountId)
+    .in("status", ["active", "grace"])
+    .gt("current_period_end", now.toISOString())
+    .order("current_period_end", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const planMax = (QUALITIES as readonly string[]).includes(sub?.plans?.max_quality ?? "")
+    ? (sub!.plans!.max_quality as Quality)
+    : ("480p" as Quality);
+
+  const { data: sessions } = await db
+    .from("playback_sessions")
+    .select("id,ended_at,last_heartbeat_at")
+    .eq("account_id", input.accountId)
+    .is("ended_at", null);
+  const activeStreams = countActiveStreams(
+    (sessions ?? []).map((s) => ({
+      id: s.id,
+      endedAt: null,
+      lastHeartbeatAt: new Date(s.last_heartbeat_at),
+    })),
+    now,
+  );
+
+  const decision: AccessDecision = decideAccess({
+    action: "stream",
+    now,
+    country: input.country,
+    title: {
+      status: title.status,
+      availableFrom: title.available_from ? new Date(title.available_from) : null,
+      availableUntil: title.available_until ? new Date(title.available_until) : null,
+      ageRating: (AGE_RATINGS as readonly string[]).includes(title.age_rating)
+        ? title.age_rating
+        : "16",
+      isKidsSafe: title.is_kids_safe,
+      kidsReviewApproved: title.kids_review_status === "approved",
+      requirement: title.access_rules?.requirement ?? (title.is_free ? "free" : "plan"),
+      planIds: title.access_rules?.plan_ids ?? [],
+      rights: title.rights_records.map((r): RightsFacts => ({
+        status: r.status,
+        startsAt: new Date(r.starts_at),
+        endsAt: r.ends_at ? new Date(r.ends_at) : null,
+        allowStream: r.allow_stream,
+        allowDownload: r.allow_download,
+        allowTrailer: r.allow_trailer,
+        allowAudioOnly: r.allow_audio_only,
+        allowKids: r.allow_kids,
+        territoriesMode: r.territories_mode as RightsFacts["territoriesMode"],
+        territories: r.territories,
+      })),
+    },
+    viewer: {
+      accountActive: !input.suspended,
+      profile: { isKids: input.profile.isKids, maxAgeRating: input.profile.maxAgeRating },
+      subscription: sub
+        ? { planId: sub.plan_id, status: sub.status === "grace" ? "grace" : "active" }
+        : null,
+      hasActiveRental: false,
+      hasPurchase: false,
+      deviceRegistered: input.deviceId !== null,
+    },
+    usage: { activeStreams, downloadsOnAccount: 0, downloadsOnDevice: 0 },
+    planLimits: {
+      maxStreams: sub?.plans?.max_streams ?? 1,
+      maxDownloads: 0,
+      maxDownloadsPerDevice: 0,
+      maxQuality: planMax,
+    },
+  });
+  if (!decision.allowed) {
+    return { ok: false, status: DENY_STATUS[decision.reason] ?? 403, code: decision.reason };
+  }
+
+  const assetQuery = db
+    .from("video_assets")
+    .select("id,provider,r2_prefix,duration_s")
+    .eq("kind", "main")
+    .eq("status", "ready")
+    .limit(1);
+  const { data: asset } = await (
+    episode ? assetQuery.eq("episode_id", episode.id) : assetQuery.eq("title_id", title.id)
+  ).maybeSingle();
+  // Mock (test-pattern) assets are never served in production, whatever the database says.
+  if (!asset || (asset.provider === "mock" && env.APP_ENV === "production")) {
+    return { ok: false, status: 404, code: "NO_VIDEO" };
+  }
+
+  // The new session is inserted by the server only (RLS denies clients).
+  const { data: session, error } = await db
+    .from("playback_sessions")
+    .insert({
+      account_id: input.accountId,
+      profile_id: input.profile.id,
+      device_id: input.deviceId,
+      title_id: title.id,
+      episode_id: episode?.id ?? null,
+    })
+    .select("id")
+    .single();
+  if (error || !session) return { ok: false, status: 500, code: "UNCONFIGURED" };
+
+  const quality = effectiveQuality(decision.maxQuality, input.profile.dataSaver, QUALITIES, "360p");
+  const token = await signPlaybackToken(
+    {
+      sid: session.id,
+      aid: asset.id,
+      exp: Math.floor(now.getTime() / 1000) + TOKEN_TTL_S,
+      maxh: maxHeight(quality),
+    },
+    secret,
+  );
+  const provider = createVideoProvider({
+    provider: asset.provider === "mock" ? "mock" : env.VIDEO_PROVIDER,
+    workerUrl: env.MEDIA_WORKER_URL,
+  });
+  const urls = provider.urlsFor(
+    { id: asset.id, provider: asset.provider, r2Prefix: asset.r2_prefix },
+    token,
+  );
+
+  // Captions appear only once approved by a human (machine drafts are never shown to viewers).
+  const { data: tracks } = await db
+    .from("subtitle_tracks")
+    .select("locale")
+    .eq("status", "approved")
+    .eq(episode ? "episode_id" : "title_id", episode?.id ?? title.id);
+  const progress = await db
+    .from("watch_progress")
+    .select("position_s,duration_s")
+    .eq("profile_id", input.profile.id)
+    .eq("episode_key", episode?.id ?? title.id)
+    .maybeSingle();
+  const durationS = asset.duration_s ?? episode?.duration_s ?? progress.data?.duration_s ?? null;
+
+  return {
+    ok: true,
+    sessionId: session.id,
+    manifestUrl: urls.manifestUrl,
+    baseUrl: urls.baseUrl,
+    testMode: provider.testMode,
+    maxQuality: quality,
+    watermark: decision.watermark,
+    resumeAt: progress.data
+      ? resumePosition({ positionS: progress.data.position_s, durationS: progress.data.duration_s })
+      : 0,
+    durationS,
+    subtitles: (tracks ?? []).map((t) => ({
+      locale: t.locale,
+      url: `${urls.baseUrl}/${t.locale}.vtt`,
+    })),
+    expiresInS: TOKEN_TTL_S,
+    markers: {
+      introStart: episode?.intro_start_s ?? null,
+      introEnd: episode?.intro_end_s ?? null,
+      creditsStart: episode?.credits_start_s ?? null,
+    },
+  };
+}
