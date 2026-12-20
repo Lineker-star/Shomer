@@ -9,5 +9,11 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@shomer/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "*"
   }
 }

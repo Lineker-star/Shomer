@@ -638,3 +638,36 @@ export async function reviewSubtitleAction(fd: FormData) {
   if (error) return fail(locale, back, errorCode(error.message, error.code));
   return ok(locale, back, "subsApproved");
 }
+
+// ------------------------------------------------------------------ finance
+
+const FINANCE: Role[] = ["super_admin", "finance"];
+
+export async function savePriceAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, FINANCE);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const amount = z.coerce.number().int().min(0).max(1_000_000_000).safeParse(fd.get("amountMinor"));
+  if (!id.success || !amount.success) return fail(locale, "/plans", "invalid");
+  const { error } = await ctx.db
+    .from("plan_prices")
+    .update({ amount_minor: amount.data, is_placeholder: fd.get("confirmed") !== "on" })
+    .eq("id", id.data);
+  if (error) return fail(locale, "/plans", errorCode(error.message, error.code));
+  return ok(locale, "/plans", "priceSaved");
+}
+
+export async function refundAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, FINANCE);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/transactions", "invalid");
+  const svc = adminClient();
+  if (!svc) return fail(locale, "/transactions", "generic");
+  const { data, error } = await svc.rpc("refund_transaction", {
+    p_tx: id.data,
+    p_actor: ctx.session.userId,
+    p_reason: str(fd, "reason"),
+  });
+  if (error) return fail(locale, "/transactions", errorCode(error.message, error.code));
+  if (!data) return fail(locale, "/transactions", "invalid");
+  return ok(locale, "/transactions", "refunded");
+}

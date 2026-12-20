@@ -149,7 +149,15 @@ importers:
 
   packages/i18n: {}
 
-  packages/providers: {}
+  packages/providers:
+    dependencies:
+      '@shomer/core':
+        specifier: workspace:*
+        version: link:../core
+    devDependencies:
+      '@types/node':
+        specifier: '*'
+        version: 26.6.12
 
   packages/schemas: {}
 

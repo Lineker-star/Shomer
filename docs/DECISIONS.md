@@ -128,3 +128,15 @@
 ## ADR-0028 — Honest mock media
 
 - Decision: the mock provider streams a generated test pattern through the real token path and shows a TEST MODE badge; it is refused in production. AES-128 HLS is supported by the transcoder but is not DRM and is documented as such.
+
+## ADR-0029 — Money is granted in the database, once
+
+- Decision: `fulfil_transaction` is a security-definer function (service role only) that flips a pending/expired transaction to succeeded and creates the entitlement in the same statement block. A second call returns false. Webhook events are also unique per (provider, event id). Amounts are read from the database at checkout and re-checked against the provider event; the browser never supplies a price.
+
+## ADR-0030 — Mock payments go through the real path
+
+- Decision: TEST MODE "simulate" buttons build a correctly signed event and run the same verify-and-apply code as the webhook route. The mock provider is refused when APP_ENV=production (env validation, provider factory and the simulate action all check).
+
+## ADR-0031 — Subscription model
+
+- Decision: one live plan per account; paying again for the same plan extends the period; a different plan replaces the old one. Mobile Money has no auto-renewal, so lifecycle is period-based: active -> grace (3 days) -> expired, with reminders at 3 days and 1 day, all run by one idempotent maintenance function.

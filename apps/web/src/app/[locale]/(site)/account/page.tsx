@@ -56,6 +56,13 @@ export default async function AccountPage({ params, searchParams }: Props) {
   return (
     <div className="mx-auto grid max-w-2xl gap-8">
       <h1 className="text-fluid-xl font-semibold">{t("title")}</h1>
+      {kids ? null : (
+        <div>
+          <ButtonLink href="/account/billing" variant="secondary">
+            {t("billingLink")}
+          </ButtonLink>
+        </div>
+      )}
       {first(sp.password) ? <Notice tone="success">{t("passwordDone")}</Notice> : null}
       {first(sp.others) ? <Notice tone="success">{t("signedOutOthers")}</Notice> : null}
       {first(sp.prefs) ? <Notice tone="success">{t("prefsSaved")}</Notice> : null}

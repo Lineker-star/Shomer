@@ -17,6 +17,9 @@ const OK_MESSAGE: Record<string, string> = {
   revoked: "users.revoked",
   verified: "security.verified",
   videoAdded: "video.added",
+  priceSaved: "finance.saved",
+  refunded: "finance.refunded",
+  batchCreated: "finance.created",
   subsAdded: "video.subsAdded",
   subsApproved: "video.subsApproved",
 };

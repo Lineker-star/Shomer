@@ -72,7 +72,7 @@ export async function startPlayback(input: {
   const { data: title } = await db
     .from("titles")
     .select(
-      "id,type,status,available_from,available_until,age_rating,is_kids_safe,kids_review_status,is_free,access_rules(requirement,plan_ids),rights_records(status,starts_at,ends_at,allow_stream,allow_download,allow_trailer,allow_audio_only,allow_kids,territories_mode,territories)",
+      "id,type,status,available_from,available_until,age_rating,is_kids_safe,kids_review_status,is_free,access_rules(requirement,plan_ids,rental_hours),rights_records(status,starts_at,ends_at,allow_stream,allow_download,allow_trailer,allow_audio_only,allow_kids,territories_mode,territories)",
     )
     .eq("slug", input.slug)
     .is("deleted_at", null)
@@ -114,6 +114,24 @@ export async function startPlayback(input: {
   const planMax = (QUALITIES as readonly string[]).includes(sub?.plans?.max_quality ?? "")
     ? (sub!.plans!.max_quality as Quality)
     : ("480p" as Quality);
+
+  const [{ data: rental }, { data: purchase }] = await Promise.all([
+    db
+      .from("rentals")
+      .select("id,first_played_at")
+      .eq("account_id", input.accountId)
+      .eq("title_id", title.id)
+      .gt("expires_at", now.toISOString())
+      .order("expires_at", { ascending: false })
+      .limit(1)
+      .maybeSingle(),
+    db
+      .from("purchases")
+      .select("id")
+      .eq("account_id", input.accountId)
+      .eq("title_id", title.id)
+      .maybeSingle(),
+  ]);
 
   const { data: sessions } = await db
     .from("playback_sessions")
@@ -163,8 +181,8 @@ export async function startPlayback(input: {
       subscription: sub
         ? { planId: sub.plan_id, status: sub.status === "grace" ? "grace" : "active" }
         : null,
-      hasActiveRental: false,
-      hasPurchase: false,
+      hasActiveRental: rental !== null,
+      hasPurchase: purchase !== null,
       deviceRegistered: input.deviceId !== null,
     },
     usage: { activeStreams, downloadsOnAccount: 0, downloadsOnDevice: 0 },
@@ -191,6 +209,18 @@ export async function startPlayback(input: {
   // Mock (test-pattern) assets are never served in production, whatever the database says.
   if (!asset || (asset.provider === "mock" && env.APP_ENV === "production")) {
     return { ok: false, status: 404, code: "NO_VIDEO" };
+  }
+
+  // The rental clock (48 h by default) starts at first play, not at purchase.
+  if (rental && !purchase && rental.first_played_at === null) {
+    const hours = title.access_rules?.rental_hours ?? 48;
+    await db
+      .from("rentals")
+      .update({
+        first_played_at: now.toISOString(),
+        expires_at: new Date(now.getTime() + hours * 3_600_000).toISOString(),
+      })
+      .eq("id", rental.id);
   }
 
   // The new session is inserted by the server only (RLS denies clients).

@@ -27,7 +27,7 @@ export default async function NotificationsPage({ params }: Props) {
     .order("created_at", { ascending: false })
     .limit(50);
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
-  const known = new Set(["welcome"]);
+  const known = new Set(["welcome", "renewal3d", "renewal1d"]);
   const unread = (data ?? []).filter((n) => !n.read_at).length;
 
   return (

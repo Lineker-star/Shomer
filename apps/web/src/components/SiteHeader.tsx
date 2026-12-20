@@ -60,6 +60,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
     { href: "/explore?type=kids", label: t("Nav.kids") },
     { href: "/explore?type=music", label: t("Nav.music") },
     { href: "/explore", label: t("Nav.explore") },
+    { href: "/pricing", label: t("Nav.plans") },
   ] as const;
   return (
     <header className="border-b border-border bg-surface">

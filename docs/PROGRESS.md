@@ -118,9 +118,35 @@
 - Music mini-player/queue (music videos play in the normal player).
 - Session revocation at the worker (tokens expire after 4 h; the mock route checks the session).
 
+## Phase 7 — Commerce: DONE (mock provider verified end to end; NotchPay written but not yet run against its sandbox)
+
+- [x] Plans and prices per currency/country (integer minor units; XAF/XOF have 0 decimals), pricing page in the viewer's currency (currency + monthly/yearly switchers), refuses to charge placeholder prices in production
+- [x] `PaymentProvider` interface with `mock` (signed events, TEST MODE banner, refused in production) and `notchpay` (MTN MoMo / Orange Money; signature check, status mapping and request shape unit-tested with a fake fetch)
+- [x] Checkout on the server with the price read from the database, idempotency key per attempt, waiting screen with status polling; access is granted only by a verified webhook (or reconciliation), never by the redirect
+- [x] Webhooks: signature first, event stored once per (provider, event id), amount/currency checked, fulfilment in one DB function that only acts on a pending/expired transaction, so duplicates never double-grant
+- [x] Reconciliation + maintenance endpoint (`POST /api/billing/maintenance` with `CRON_SECRET`): asks the provider about pending payments older than 10 min, expires after 60 min, moves subscriptions to grace/expired, sends 3-day and 1-day renewal reminders once each
+- [x] Subscriptions with grace (3 days), cancel at period end, billing page with history, rentals/purchases (48 h clock starts at first play), voucher redemption (hash lookup, row lock, rate limit, Turnstile)
+- [x] Playback uses the real entitlements: plan, rental, purchase, plan stream limit and quality
+- [x] Admin (finance): plans/prices editor with "confirmed" flag, transactions with audited refund (revokes access), voucher batches with CSV download (codes shown only once; only hashes stored)
+- [x] Tests: core billing rules, provider tests, 10 DB tests (idempotent fulfilment, clients cannot call money functions, vouchers, refunds, maintenance), e2e: pricing en/fr/ar (XAF 0 decimals, EUR 2) + axe, locked -> verified payment -> unlocked, forged/duplicate/wrong-amount webhooks, failed payment, voucher single use, finance refund
+
+### Owner actions for Phase 7
+
+- NotchPay merchant account: sandbox keys into `NOTCHPAY_PUBLIC_KEY`, `NOTCHPAY_PRIVATE_KEY`, `NOTCHPAY_WEBHOOK_HASH`; point the webhook to `<APP_URL>/api/webhooks/notchpay`; run one sandbox payment per operator (MTN, Orange) and confirm the field names in `packages/providers/src/payment.ts` match the live responses.
+- Set real prices in Admin -> Plans and prices and tick "confirmed" (placeholders are refused in production).
+- Set `CRON_SECRET` and schedule `POST /api/billing/maintenance` every 10 minutes (Phase 8 adds the workflow).
+- Legal review of refund, renewal and tax wording before launch.
+
+### Not done in Phase 7 (deliberately)
+
+- Card / global Merchant of Record provider and regional aggregators (R2). The card option is shown disabled with its reason.
+- Provider-side refunds: admin refunds revoke access and audit; the money is returned from the provider dashboard.
+- Printable voucher PDF cards (CSV export only); gift subscriptions; Church/Group seats; promo codes.
+- Voucher codes use unsalted SHA-256 (40-bit codes); acceptable because a code only grants plan days and redemption is rate limited, but a server-side pepper is a cheap hardening to add in Phase 8.
+
 ## Next step
 
-- Phase 7 — Commerce.
+- Phase 8 — Production readiness.
 
 ## How to see it working
 

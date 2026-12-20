@@ -34,6 +34,7 @@ const schema = z.object({
   PLAYBACK_JWT_SECRET: str(),
   KEY_ENCRYPTION_MASTER_KEY: str(),
   INTERNAL_WORKER_HMAC_SECRET: str(),
+  CRON_SECRET: str(),
   BUNNY_STREAM_LIBRARY_ID: str(),
   BUNNY_STREAM_API_KEY: str(),
   BUNNY_TOKEN_AUTH_KEY: str(),

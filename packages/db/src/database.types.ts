@@ -2302,6 +2302,7 @@ export type Database = {
     };
     Functions: {
       assert_dual_control: { Args: { p_title_id: string }; Returns: undefined };
+      billing_maintenance: { Args: { p_grace_days?: number }; Returns: Json };
       claim_next_video_job: {
         Args: { p_worker_id: string };
         Returns: {
@@ -2323,6 +2324,27 @@ export type Database = {
           isOneToOne: true;
           isSetofReturn: false;
         };
+      };
+      close_transaction: {
+        Args: {
+          p_status: Database["public"]["Enums"]["tx_status"];
+          p_tx: string;
+        };
+        Returns: boolean;
+      };
+      fulfil_transaction: {
+        Args: { p_provider_ref?: string; p_tx: string };
+        Returns: boolean;
+      };
+      grant_subscription: {
+        Args: {
+          p_account: string;
+          p_days: number;
+          p_plan: string;
+          p_provider: string;
+          p_ref: string;
+        };
+        Returns: string;
       };
       has_any_role: {
         Args: { roles: Database["public"]["Enums"]["app_role"][] };
@@ -2352,7 +2374,15 @@ export type Database = {
         Returns: undefined;
       };
       owns_profile: { Args: { pid: string }; Returns: boolean };
+      redeem_voucher: {
+        Args: { p_account: string; p_code_hash: string };
+        Returns: string;
+      };
       refresh_title_search: { Args: { tid: string }; Returns: undefined };
+      refund_transaction: {
+        Args: { p_actor: string; p_reason: string; p_tx: string };
+        Returns: boolean;
+      };
       review_kids_title: {
         Args: { p_decision: string; p_notes?: string; p_title_id: string };
         Returns: undefined;

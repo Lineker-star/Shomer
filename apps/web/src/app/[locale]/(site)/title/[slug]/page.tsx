@@ -6,6 +6,7 @@ import { decideAccess } from "@shomer/core";
 import { getLocaleMeta } from "@shomer/i18n";
 import { toggleListAction } from "@/lib/actions/mylist";
 import { getActiveProfile, getSession } from "@/lib/session";
+import { userClient } from "@/lib/supabase-server";
 import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogRail } from "@/components/CatalogRail";
 import { ShareButton } from "@/components/ShareButton";
@@ -126,6 +127,28 @@ export default async function TitlePage({ params }: Props) {
   }
   const inList = profile ? await isInMyList(profile.id, d.slug) : false;
   const related = await getRelated(locale, d);
+  const tb = await getTranslations({ locale, namespace: "Billing" });
+  let owned = false;
+  if (session && profile && (d.requirement === "rental" || d.requirement === "purchase")) {
+    const u = await userClient();
+    const now = new Date().toISOString();
+    const [r, p] = await Promise.all([
+      u!
+        .from("rentals")
+        .select("id,titles!inner(slug)")
+        .eq("titles.slug", d.slug)
+        .gt("expires_at", now)
+        .limit(1)
+        .maybeSingle(),
+      u!
+        .from("purchases")
+        .select("id,titles!inner(slug)")
+        .eq("titles.slug", d.slug)
+        .limit(1)
+        .maybeSingle(),
+    ]);
+    owned = Boolean(r.data || p.data);
+  }
   const langName = (code: string) =>
     new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code;
 
@@ -201,6 +224,15 @@ export default async function TitlePage({ params }: Props) {
                 {t("play")}
               </Button>
             )}
+            {session &&
+            profile &&
+            !profile.isKids &&
+            !owned &&
+            (d.requirement === "rental" || d.requirement === "purchase") ? (
+              <ButtonLink href={`/checkout/title/${d.slug}`} variant="secondary">
+                {d.requirement === "rental" ? tb("title.rent") : tb("title.buy")}
+              </ButtonLink>
+            ) : null}
             {session && profile ? (
               <form action={toggleListAction}>
                 <input type="hidden" name="locale" value={locale} />
