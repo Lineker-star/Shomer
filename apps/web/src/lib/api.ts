@@ -12,6 +12,8 @@ export const apiOk = (body: unknown) =>
 
 /** Same-origin check for state-changing JSON endpoints (cookies authenticate, so cross-site posts must fail). */
 export function sameOrigin(req: NextRequest): boolean {
+  // Bearer-token clients (native app) carry no ambient credentials, so there is nothing for a cross-site page to ride on.
+  if (/^Bearer \S{20,}$/.test(req.headers.get("authorization") ?? "")) return true;
   const origin = req.headers.get("origin");
   return Boolean(origin) && new URL(origin!).host === req.headers.get("host");
 }

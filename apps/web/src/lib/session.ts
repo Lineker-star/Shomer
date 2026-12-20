@@ -1,9 +1,9 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { AgeRating } from "@shomer/core";
-import { userClient } from "./supabase-server";
+import { bearerToken, userClient } from "./supabase-server";
 
 export const PROFILE_COOKIE = "shomer_profile";
 export const DEVICE_COOKIE = "shomer_device";
@@ -32,7 +32,7 @@ export interface Session {
 export const getSession = cache(async (): Promise<Session | null> => {
   const db = await userClient();
   if (!db) return null;
-  const { data } = await db.auth.getUser();
+  const { data } = await db.auth.getUser((await bearerToken()) ?? undefined);
   if (!data.user) return null;
   const { data: p } = await db
     .from("profiles")
@@ -90,8 +90,10 @@ export const listMyProfiles = cache(async (): Promise<ViewerProfile[]> => {
 
 /** The selected viewer profile. The cookie is only a pointer: ownership is re-checked against RLS every request. */
 export const getActiveProfile = cache(async (): Promise<ViewerProfile | null> => {
-  const store = await cookies();
-  const id = store.get(PROFILE_COOKIE)?.value;
+  // Native clients send the chosen profile in a header; ownership is still checked against RLS below.
+  const id = (await bearerToken())
+    ? (await headers()).get("x-shomer-profile")
+    : (await cookies()).get(PROFILE_COOKIE)?.value;
   if (!id) return null;
   const profiles = await listMyProfiles();
   return profiles.find((p) => p.id === id) ?? null;

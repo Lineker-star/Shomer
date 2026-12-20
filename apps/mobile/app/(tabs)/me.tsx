@@ -1,0 +1,26 @@
+import { useRouter } from "expo-router";
+import * as Linking from "expo-linking";
+import { Text, View } from "react-native";
+import { Button, s } from "../../src/components/ui";
+import { API_URL, STORE_BUILD } from "../../src/lib/config";
+import { useAuth } from "../../src/lib/auth";
+import { locale, t } from "../../src/lib/i18n";
+
+export default function Me() {
+  const { session, profile, signOut } = useAuth();
+  const router = useRouter();
+  return (
+    <View style={[s.screen, s.pad, { gap: 12 }]}>
+      <Text style={s.h1}>{profile?.name}</Text>
+      <Text style={s.muted}>{session?.user.email}</Text>
+      <Button label={t("switchProfile")} kind="ghost" onPress={() => router.push("/profiles")} />
+      {/* Store builds never sell inside the app: plans are managed on the website. */}
+      <Button
+        label={STORE_BUILD ? t("manageOnWebsite") : t("manageBilling")}
+        kind="ghost"
+        onPress={() => void Linking.openURL(`${API_URL}/${locale}/account/billing`)}
+      />
+      <Button label={t("signOut")} kind="ghost" onPress={() => void signOut()} />
+    </View>
+  );
+}

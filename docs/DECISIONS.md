@@ -160,3 +160,13 @@
 
 - Context: hosting accounts do not exist yet; the OpenNext/Workers adapter is unverified.
 - Decision: staging/production deploy workflows are written (migrations + worker deploy, production needs Environment approval and a backup trigger) but skip unless repo variable `DEPLOY_ENABLED=true`. Web deploy step is documented in OPERATIONS.md, not faked.
+
+## ADR-0036 — Native app authenticates with bearer tokens against the same web API
+
+- Decision: `userClient()`/`getSession()` accept `Authorization: Bearer <Supabase access token>`; the active profile and device come from `x-shomer-profile` / `x-shomer-device` headers (ownership re-checked through RLS). `sameOrigin` passes only for well-formed bearer requests, which carry no ambient credentials. New routes: `/api/me/device` (device + push token), `/api/me/verify-pin` (PIN stays server-side).
+- Consequences: one access-decision path (`decideAccess`) for web and mobile. A leaked access token is as powerful as a session cookie (short-lived, Keystore storage on device).
+
+## ADR-0037 — Mobile reads the public catalogue directly through RLS; no SDKs beyond Expo
+
+- Decision: catalogue/detail reads use the anon/user Supabase client (same policies as web); playback, PIN, devices go through the web API. Strings come from the shared `@shomer/i18n` catalogue (`Mobile` namespace), not i18next, to keep one translation source (deviation from SPEC's i18next suggestion).
+- Not done in Phase 9: downloads (Phase 10), seek thumbnails, subtitle/audio track pickers beyond the native controls, Continue Watching rail, My List, EAS/device verification (no Android SDK here).

@@ -22,7 +22,8 @@ export async function POST(req: NextRequest) {
   const limit = await rateLimit(`play:${session.userId}`, 30, 60_000);
   if (!limit.ok) return apiError(429, "RATE_LIMITED", { "Retry-After": String(limit.retryAfterS) });
 
-  const device = (await cookies()).get(DEVICE_COOKIE)?.value;
+  const device =
+    (await cookies()).get(DEVICE_COOKIE)?.value ?? req.headers.get("x-shomer-device") ?? undefined;
   const res = await startPlayback({
     accountId: session.userId,
     suspended: session.suspended,

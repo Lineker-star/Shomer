@@ -153,9 +153,17 @@
 - [x] Docs: SECURITY.md (threat model, "AES-128 is not DRM"), OPERATIONS.md (deploy, backup/restore, incidents), LAUNCH.md (R1 checklist)
 - Not done: nonce CSP (ADR-0032), voucher hash pepper, client-side Sentry/PostHog, a real restore test and Lighthouse numbers (need accounts/CI), web deploy adapter (OpenNext) — see OPERATIONS.md.
 
+## Phase 9 — Expo Android app: DONE in code (not run on a device)
+
+- [x] `apps/mobile`: Expo SDK 58 + expo-router; secure-store sessions; sign-in; profiles with server-checked PIN to leave Kids; Home/Explore/Kids/Music/My Shomer tabs; title detail with episodes and share; `expo-video` player (PiP, background audio only for music videos, heartbeat, resume, TEST MODE label); push + device registration (adult profiles only); deep links (`shomer://`, App Links config); `EXPO_PUBLIC_STORE_BUILD` hides purchase UI; loading/empty/error/offline states; en/fr/ar strings (`Mobile` namespace); RTL layout
+- [x] Server: bearer auth for the playback/device/PIN APIs (ADR-0036), e2e `native.spec.ts`
+- [x] `docs/MOBILE_RELEASES.md`, `eas.json` (preview APK, production APK, store AAB)
+- Verified: typecheck, lint, `expo export --platform android` bundles; API e2e. NOT verified: running on Android (no SDK here).
+- Not done: Continue Watching/My List in the app, downloads (Phase 10), seek thumbnails, subtitle picker UI, signed APK/Play upload (needs owner keystore + accounts).
+
 ## Next step
 
-- Release 1 is code-complete. Phase 9 — Expo Android app (R2) per SPEC section 21.
+- Phase 10 — downloads, full music, partners, regional payments, recommendations v1, Web Push.
 
 ## How to see it working
 
