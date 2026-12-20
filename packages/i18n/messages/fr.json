@@ -157,7 +157,9 @@
       "SESSION_ENDED": "La lecture s’est arrêtée : ce flux a été lancé ailleurs ou a expiré.",
       "FORBIDDEN": "Ce lien de lecture n’est plus valide.",
       "UNSUPPORTED": "Votre navigateur ne peut pas lire cette vidéo."
-    }
+    },
+    "audioOnly": "Audio seul",
+    "showVideo": "Afficher la vidéo"
   },
   "Pin": {
     "title": "Saisissez votre code parental",
@@ -551,7 +553,16 @@
     "playlistsLink": "Listes de lecture",
     "recsTitle": "Recommandations",
     "recsBody": "« Parce que vous avez regardé… » utilise l'historique de ce profil. La réinitialisation l'efface ; c'est définitif.",
-    "recsReset": "Réinitialiser les recommandations"
+    "recsReset": "Réinitialiser les recommandations",
+    "pushTitle": "Notifications du navigateur",
+    "pushExplain": "Recevez une notification sur cet appareil pour les rappels de renouvellement et les alertes du compte. Désactivable à tout moment. Jamais sur les profils enfants.",
+    "pushEnable": "Activer les notifications",
+    "pushDisable": "Désactiver",
+    "pushTest": "Envoyer un test",
+    "pushEnabled": "Les notifications sont activées pour ce navigateur.",
+    "pushDenied": "Les notifications sont bloquées dans les réglages du navigateur.",
+    "pushUnsupported": "Ce navigateur ne prend pas en charge les notifications.",
+    "pushFailed": "Impossible d'activer les notifications. Réessayez."
   },
   "MyList": {
     "title": "Ma liste",
@@ -1168,7 +1179,8 @@
     "reason_OUTSIDE_WINDOW": "n'est plus disponible",
     "reason_ACCOUNT_SUSPENDED": "compte suspendu",
     "reason_KIDS_PROFILE_BLOCKED": "non autorisé sur un profil enfant",
-    "reason_AGE_RESTRICTED": "au-dessus de la limite d'âge du profil"
+    "reason_AGE_RESTRICTED": "au-dessus de la limite d'âge du profil",
+    "audioOnly": "Écouter l'audio seul (économise des données)"
   },
   "Social": {
     "playlists": "Listes de lecture",

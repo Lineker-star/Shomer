@@ -1211,6 +1211,40 @@ export type Database = {
           },
         ];
       };
+      push_subscriptions: {
+        Row: {
+          account_id: string;
+          auth: string;
+          created_at: string;
+          endpoint: string;
+          id: string;
+          last_success_at: string | null;
+          p256dh: string;
+          user_agent: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          auth: string;
+          created_at?: string;
+          endpoint: string;
+          id?: string;
+          last_success_at?: string | null;
+          p256dh: string;
+          user_agent?: string | null;
+        };
+        Update: {
+          account_id?: string;
+          auth?: string;
+          created_at?: string;
+          endpoint?: string;
+          id?: string;
+          last_success_at?: string | null;
+          p256dh?: string;
+          user_agent?: string | null;
+        };
+        Relationships: [];
+      };
       rentals: {
         Row: {
           account_id: string;

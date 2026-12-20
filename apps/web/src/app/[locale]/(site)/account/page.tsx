@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cookies } from "next/headers";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Field, inputClass, Notice, SubmitButton } from "@/components/forms";
+import { PushToggle } from "@/components/PushToggle";
 import { resetRecommendationsAction } from "@/lib/actions/social";
 import {
   cancelDeletionAction,
@@ -91,6 +92,27 @@ export default async function AccountPage({ params, searchParams }: Props) {
           )}
         </div>
       </section>
+
+      {!kids && process.env.WEB_PUSH_VAPID_PUBLIC_KEY ? (
+        <section aria-labelledby="acc-push" className="grid max-w-prose gap-2">
+          <h2 id="acc-push" className="text-fluid-lg font-semibold">
+            {t("pushTitle")}
+          </h2>
+          <PushToggle
+            publicKey={process.env.WEB_PUSH_VAPID_PUBLIC_KEY}
+            labels={{
+              explain: t("pushExplain"),
+              enable: t("pushEnable"),
+              disable: t("pushDisable"),
+              test: t("pushTest"),
+              enabled: t("pushEnabled"),
+              denied: t("pushDenied"),
+              unsupported: t("pushUnsupported"),
+              failed: t("pushFailed"),
+            }}
+          />
+        </section>
+      ) : null}
 
       {active ? (
         <section aria-labelledby="acc-recs" className="grid max-w-prose gap-2">

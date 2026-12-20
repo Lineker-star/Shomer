@@ -74,6 +74,8 @@ export function Player(props: {
   /** Next episode (series): href of its watch page. */
   nextHref: string | null;
   autoplayNext: boolean;
+  /** Music audio-only rendition (saves data). The server still decides whether it is allowed. */
+  audioOnly?: boolean;
 }) {
   const { labels: L } = props;
   const video = useRef<HTMLVideoElement>(null);
@@ -135,7 +137,11 @@ export function Player(props: {
       const res = await fetch("/api/playback/session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug: props.slug, episodeId: props.episodeId }),
+        body: JSON.stringify({
+          slug: props.slug,
+          episodeId: props.episodeId,
+          audioOnly: props.audioOnly ?? false,
+        }),
       }).catch(() => null);
       if (cancelled) return;
       if (!res) {
@@ -196,7 +202,7 @@ export function Player(props: {
       hls.current = null;
       info.current = null;
     };
-  }, [props.slug, props.episodeId, attempt, send]);
+  }, [props.slug, props.episodeId, props.audioOnly, attempt, send]);
 
   // Heartbeat every 20 s while playing; also on pause, tab hide and page unload.
   useEffect(() => {

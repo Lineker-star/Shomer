@@ -157,7 +157,9 @@
       "SESSION_ENDED": "Playback stopped because this stream was started elsewhere or timed out.",
       "FORBIDDEN": "This stream link is no longer valid.",
       "UNSUPPORTED": "Your browser cannot play this video."
-    }
+    },
+    "audioOnly": "Audio only",
+    "showVideo": "Show video"
   },
   "Pin": {
     "title": "Enter your parental PIN",
@@ -551,7 +553,16 @@
     "playlistsLink": "Playlists",
     "recsTitle": "Recommendations",
     "recsBody": "“Because you watched…” uses this profile's watch history. Resetting clears that history; it cannot be undone.",
-    "recsReset": "Reset recommendations"
+    "recsReset": "Reset recommendations",
+    "pushTitle": "Browser notifications",
+    "pushExplain": "Get a notification on this device for renewal reminders and account alerts. You can turn it off any time. Never used on Kids profiles.",
+    "pushEnable": "Turn on notifications",
+    "pushDisable": "Turn off",
+    "pushTest": "Send a test",
+    "pushEnabled": "Notifications are on for this browser.",
+    "pushDenied": "Notifications are blocked in your browser settings.",
+    "pushUnsupported": "This browser doesn't support notifications.",
+    "pushFailed": "Could not turn on notifications. Try again."
   },
   "MyList": {
     "title": "My List",
@@ -1168,7 +1179,8 @@
     "reason_OUTSIDE_WINDOW": "no longer available",
     "reason_ACCOUNT_SUSPENDED": "account suspended",
     "reason_KIDS_PROFILE_BLOCKED": "not allowed on a kids profile",
-    "reason_AGE_RESTRICTED": "above this profile's age limit"
+    "reason_AGE_RESTRICTED": "above this profile's age limit",
+    "audioOnly": "Play audio only (saves data)"
   },
   "Social": {
     "playlists": "Playlists",

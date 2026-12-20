@@ -24,13 +24,14 @@ export default function TitleScreen() {
     );
   if (!state.data) return <Message title={t("notFound")} body={t("notFoundBody")} />;
   const { card, synopsis, episodes } = state.data;
-  const play = (episodeId?: string) =>
+  const play = (episodeId?: string, audioOnly = false) =>
     router.push({
       pathname: "/watch/[slug]",
       params: {
         slug: card.slug,
         ...(episodeId ? { episodeId } : {}),
         ...(card.type === "music_video" ? { music: "1" } : {}),
+        ...(audioOnly ? { audio: "1" } : {}),
       },
     });
   const download = async (episodeId?: string, subtitle?: string) => {
@@ -69,6 +70,9 @@ export default function TitleScreen() {
       </Text>
       {synopsis ? <Text style={s.text}>{synopsis}</Text> : null}
       {episodes.length === 0 ? <Button label={t("play")} onPress={() => play()} /> : null}
+      {card.type === "music_video" ? (
+        <Button label={t("audioOnly")} kind="ghost" onPress={() => play(undefined, true)} />
+      ) : null}
       {episodes.length === 0 ? (
         <Button label={t("download")} kind="ghost" onPress={() => void download()} />
       ) : null}

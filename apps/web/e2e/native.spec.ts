@@ -59,6 +59,7 @@ test.describe("native app API (bearer auth)", () => {
       status: "approved",
       allow_stream: true,
       allow_download: true,
+      allow_audio_only: true,
       evidence_path: "e2e/none.pdf",
     });
     await db.from("video_assets").insert({
@@ -241,5 +242,93 @@ test.describe("native app API (bearer auth)", () => {
       headers: h,
     });
     expect((await request.get(f.fileUrl, { headers: h })).status()).toBe(410);
+  });
+
+  test("web push subscriptions: validated, stored per account, removable, never for kids", async ({
+    request,
+  }) => {
+    const h = { ...auth(), "x-shomer-profile": profileId };
+    const sub = {
+      endpoint: `https://push.example.test/${slug}`,
+      keys: { p256dh: "B".repeat(60), auth: "a".repeat(16) },
+    };
+    expect(
+      (
+        await request.post("/api/push/subscribe", {
+          data: { ...sub, endpoint: "http://insecure.test/x" },
+          headers: h,
+        })
+      ).status(),
+    ).toBe(400);
+    expect((await request.post("/api/push/subscribe", { data: sub, headers: h })).status()).toBe(
+      200,
+    );
+    const rows = await svc()
+      .from("push_subscriptions")
+      .select("account_id")
+      .eq("endpoint", sub.endpoint);
+    expect(rows.data).toEqual([{ account_id: acc.id }]);
+    // Same endpoint again updates instead of duplicating.
+    await request.post("/api/push/subscribe", { data: sub, headers: h });
+    expect(
+      (await svc().from("push_subscriptions").select("id").eq("endpoint", sub.endpoint)).data,
+    ).toHaveLength(1);
+    await request.post("/api/push/unsubscribe", { data: { endpoint: sub.endpoint }, headers: h });
+    expect(
+      (await svc().from("push_subscriptions").select("id").eq("endpoint", sub.endpoint)).data,
+    ).toHaveLength(0);
+
+    const kid = await svc()
+      .from("viewer_profiles")
+      .insert({
+        account_id: acc.id,
+        name: "Kid",
+        is_kids: true,
+        max_age_rating: "7",
+        guardian_confirmed_at: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    const k = await request.post("/api/push/subscribe", {
+      data: sub,
+      headers: { ...auth(), "x-shomer-profile": kid.data!.id },
+    });
+    expect(k.status()).toBe(403);
+  });
+
+  test("audio-only mode needs the rights holder's permission and serves the audio manifest", async ({
+    request,
+  }) => {
+    const h = { ...auth(), "x-shomer-profile": profileId };
+    const ok = await request.post("/api/playback/session", {
+      data: { slug, audioOnly: true },
+      headers: h,
+    });
+    expect(ok.status()).toBe(200);
+    const b = await ok.json();
+    expect(b.audioOnly).toBe(true);
+    expect(b.manifestUrl).toContain("/audio/master.m3u8");
+    const m = await request.get(b.manifestUrl);
+    expect(m.status()).toBe(200);
+    expect(await m.text()).toContain("a0/index.m3u8");
+    await request.post("/api/playback/heartbeat", {
+      data: { sessionId: b.sessionId, positionS: 1, end: true },
+      headers: h,
+    });
+
+    await svc().from("rights_records").update({ allow_audio_only: false }).eq("title_id", titleId);
+    const denied = await request.post("/api/playback/session", {
+      data: { slug, audioOnly: true },
+      headers: h,
+    });
+    expect(denied.status()).toBe(403);
+    expect((await denied.json()).error.code).toBe("RIGHTS_FORBID_ACTION");
+    // Normal video playback is unaffected.
+    const video = await request.post("/api/playback/session", { data: { slug }, headers: h });
+    expect(video.status()).toBe(200);
+    await request.post("/api/playback/heartbeat", {
+      data: { sessionId: (await video.json()).sessionId, positionS: 1, end: true },
+      headers: h,
+    });
   });
 });

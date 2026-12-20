@@ -9,6 +9,7 @@ import { DEVICE_COOKIE, getActiveProfile, getSession } from "@/lib/session";
 const body = z.object({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
   episodeId: z.uuid().nullish(),
+  audioOnly: z.boolean().optional(),
 });
 
 /** Starts a playback session: the server decides access (decideAccess), enforces stream limits, signs a token. */
@@ -31,6 +32,7 @@ export async function POST(req: NextRequest) {
     deviceId: device && /^[0-9a-f-]{36}$/i.test(device) ? device : null,
     slug: parsed.data.slug,
     episodeId: parsed.data.episodeId ?? null,
+    audioOnly: parsed.data.audioOnly ?? false,
     // Country comes from the edge, never from the client body.
     country: (req.headers.get("cf-ipcountry") ?? "ZZ").toUpperCase(),
   });

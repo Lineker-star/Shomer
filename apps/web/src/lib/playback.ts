@@ -37,6 +37,7 @@ export type StartResult =
       manifestUrl: string;
       baseUrl: string;
       testMode: boolean;
+      audioOnly: boolean;
       maxQuality: Quality;
       watermark: boolean;
       resumeAt: number;
@@ -72,13 +73,18 @@ type StartInput = {
   slug: string;
   episodeId: string | null;
   country: string;
-  action?: "stream" | "download";
+  action?: "stream" | "download" | "audio_only";
+  /** Music audio-only mode: needs rights.allow_audio_only and an audio_only (or, in TEST MODE, the mock) asset. */
+  audioOnly?: boolean;
   /** A licence being renewed does not count against its own limit. */
   excludeLicenceId?: string;
 };
 
 export async function startPlayback(input: StartInput): Promise<StartResult> {
-  return (await run({ ...input, action: "stream" })) as StartResult;
+  return (await run({
+    ...input,
+    action: input.audioOnly ? "audio_only" : "stream",
+  })) as StartResult;
 }
 
 /** Same rights/plan/territory decision as streaming, for an offline download (device + per-account/device limits apply). */
@@ -184,7 +190,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   const downloadsOnDevice = counted.filter((l) => l.device_id === input.deviceId).length;
 
   const decision: AccessDecision = decideAccess({
-    action: input.action ?? "stream",
+    action: input.action === "audio_only" ? "audio_only" : (input.action ?? "stream"),
     now,
     country: input.country,
     title: {
@@ -243,15 +249,24 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
     };
   }
 
-  const assetQuery = db
-    .from("video_assets")
-    .select("id,provider,r2_prefix,duration_s")
-    .eq("kind", "main")
-    .eq("status", "ready")
-    .limit(1);
-  const { data: asset } = await (
-    episode ? assetQuery.eq("episode_id", episode.id) : assetQuery.eq("title_id", title.id)
-  ).maybeSingle();
+  const wantKind = input.audioOnly ? "audio_only" : "main";
+  const findAsset = async (kind: string) => {
+    const q = db
+      .from("video_assets")
+      .select("id,provider,r2_prefix,duration_s")
+      .eq("kind", kind as "main")
+      .eq("status", "ready")
+      .limit(1);
+    return (
+      await (episode ? q.eq("episode_id", episode.id) : q.eq("title_id", title.id)).maybeSingle()
+    ).data;
+  };
+  let asset = await findAsset(wantKind);
+  // TEST MODE only: a mock main asset stands in for its audio-only rendition (the bundled clip has one).
+  if (!asset && input.audioOnly && env.APP_ENV !== "production") {
+    const main = await findAsset("main");
+    if (main?.provider === "mock") asset = main;
+  }
   // Mock (test-pattern) assets are never served in production, whatever the database says.
   if (!asset || (asset.provider === "mock" && env.APP_ENV === "production")) {
     return { ok: false, status: 404, code: "NO_VIDEO" };
@@ -298,7 +313,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
     workerUrl: env.MEDIA_WORKER_URL,
   });
   const urls = provider.urlsFor(
-    { id: asset.id, provider: asset.provider, r2Prefix: asset.r2_prefix },
+    { id: asset.id, provider: asset.provider, r2Prefix: asset.r2_prefix, kind: wantKind },
     token,
   );
 
@@ -322,6 +337,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
     manifestUrl: urls.manifestUrl,
     baseUrl: urls.baseUrl,
     testMode: provider.testMode,
+    audioOnly: Boolean(input.audioOnly),
     maxQuality: quality,
     watermark: decision.watermark,
     resumeAt: progress.data

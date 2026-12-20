@@ -16,3 +16,12 @@ describe("video providers", () => {
     expect(() => createVideoProvider({ provider: "r2hls" })).toThrow();
   });
 });
+
+describe("audio-only rendition", () => {
+  it("mock serves the audio manifest for audio_only assets", () => {
+    const p = createVideoProvider({ provider: "mock" });
+    expect(p.urlsFor({ ...asset, kind: "audio_only" }, "tok").manifestUrl).toBe(
+      "/api/playback/media/tok/audio/master.m3u8",
+    );
+  });
+});

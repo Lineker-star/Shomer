@@ -26,10 +26,11 @@ type Phase =
 
 /** The server decides everything (access, stream limit, quality cap); this screen only plays what it is given. */
 export default function Watch() {
-  const { slug, episodeId, music } = useLocalSearchParams<{
+  const { slug, episodeId, music, audio } = useLocalSearchParams<{
     slug: string;
     episodeId?: string;
     music?: string;
+    audio?: string;
   }>();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ k: "loading" });
@@ -38,7 +39,11 @@ export default function Watch() {
   useEffect(() => {
     let alive = true;
     setPhase({ k: "loading" });
-    api<Started>("/api/playback/session", { slug, episodeId: episodeId ?? null }).then(
+    api<Started>("/api/playback/session", {
+      slug,
+      episodeId: episodeId ?? null,
+      audioOnly: audio === "1",
+    }).then(
       (data) => alive && setPhase({ k: "ready", data }),
       (e: unknown) => {
         if (!alive) return;
@@ -49,7 +54,7 @@ export default function Watch() {
     return () => {
       alive = false;
     };
-  }, [slug, episodeId, attempt]);
+  }, [slug, episodeId, audio, attempt]);
 
   if (phase.k === "loading") return <Loading />;
   if (phase.k === "offline")

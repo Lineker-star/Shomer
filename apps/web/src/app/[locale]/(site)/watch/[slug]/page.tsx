@@ -26,6 +26,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const e = Array.isArray(sp.e) ? sp.e[0] : sp.e;
   const episodeId = e && UUID.test(e) ? e : null;
+  const wantAudio = (Array.isArray(sp.audio) ? sp.audio[0] : sp.audio) === "1";
 
   const res = await getTitleDetail(locale, slug);
   if (!res.ok || !res.data) notFound();
@@ -80,9 +81,16 @@ export default async function WatchPage({ params, searchParams }: Props) {
     <div className="grid gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-fluid-xl font-semibold">{t("watchTitle", { title: heading })}</h1>
-        <ButtonLink href={`/title/${slug}`} variant="secondary">
-          {t("backToTitle")}
-        </ButtonLink>
+        <div className="flex flex-wrap gap-2">
+          {d.type === "music_video" ? (
+            <ButtonLink href={`/watch/${slug}${wantAudio ? "" : "?audio=1"}`} variant="secondary">
+              {t(wantAudio ? "showVideo" : "audioOnly")}
+            </ButtonLink>
+          ) : null}
+          <ButtonLink href={`/title/${slug}`} variant="secondary">
+            {t("backToTitle")}
+          </ButtonLink>
+        </div>
       </div>
       <Player
         slug={slug}
@@ -94,6 +102,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
         dataSaver={profile.dataSaver}
         watermarkId={session.userId.slice(0, 8)}
         allowSpeed={d.type !== "music_video"}
+        audioOnly={wantAudio && d.type === "music_video"}
         nextHref={next ? `/${locale}/watch/${slug}?e=${next.id}` : null}
         autoplayNext={profile.autoplay && !(profile.isKids && next === undefined)}
       />

@@ -1,6 +1,7 @@
 /**
  * Transcoder CLI (system FFmpeg, no Docker):
- *   node --experimental-strip-types src/transcode.ts <input> <outDir> [--encrypt] [--no-offline]
+ *   node --experimental-strip-types src/transcode.ts <input> <outDir> [--encrypt] [--no-offline] [--audio-only]
+ * With --audio-only it writes ONLY an audio HLS asset (master.m3u8 + a0/) to be registered as a separate `audio_only` asset.
  * Output: master.m3u8 + vN/ renditions, thumbs/sprite.jpg + thumbs.vtt, offline.mp4 (480p), and (with --encrypt)
  * AES-128 segments. The key is written to <outDir>/key.bin.SECRET and must be stored encrypted by the caller,
  * then DELETED from disk; it is never uploaded with the segments. AES-128 is not DRM (see docs/SECURITY.md).
@@ -9,7 +10,14 @@
 import { spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
-import { hlsArgs, parseDimensions, parseDuration, planLadder, spriteVtt } from "./ladder.ts";
+import {
+  audioOnlyArgs,
+  hlsArgs,
+  parseDimensions,
+  parseDuration,
+  planLadder,
+  spriteVtt,
+} from "./ladder.ts";
 
 const ffmpeg = process.env.FFMPEG_PATH || "ffmpeg";
 
@@ -24,10 +32,17 @@ function run(args: string[]): string {
 
 const [input, outDir, ...flags] = process.argv.slice(2);
 if (!input || !outDir) {
-  console.error("usage: transcode <input> <outDir> [--encrypt] [--no-offline]");
+  console.error("usage: transcode <input> <outDir> [--encrypt] [--no-offline] [--audio-only]");
   process.exit(2);
 }
 const encrypt = flags.includes("--encrypt");
+
+if (flags.includes("--audio-only")) {
+  mkdirSync(`${outDir}/a0`, { recursive: true });
+  run(audioOnlyArgs(input, outDir));
+  console.log(`done: ${outDir}/master.m3u8 (audio only)`);
+  process.exit(0);
+}
 
 const info = run(["-hide_banner", "-i", input]);
 const dim = parseDimensions(info);

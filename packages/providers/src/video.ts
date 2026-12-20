@@ -6,6 +6,8 @@ export interface VideoAssetRef {
   id: string;
   provider: string;
   r2Prefix: string | null;
+  /** "audio_only" selects the audio-only rendition's manifest. */
+  kind?: string;
 }
 
 export interface PlaybackUrls {
@@ -25,9 +27,13 @@ export interface VideoProvider {
 export class MockVideoProvider implements VideoProvider {
   readonly id = "mock" as const;
   readonly testMode = true;
-  urlsFor(_asset: VideoAssetRef, token: string): PlaybackUrls {
+  urlsFor(asset: VideoAssetRef, token: string): PlaybackUrls {
     const baseUrl = `/api/playback/media/${token}`;
-    return { manifestUrl: `${baseUrl}/master.m3u8`, baseUrl };
+    return {
+      manifestUrl:
+        asset.kind === "audio_only" ? `${baseUrl}/audio/master.m3u8` : `${baseUrl}/master.m3u8`,
+      baseUrl,
+    };
   }
 }
 

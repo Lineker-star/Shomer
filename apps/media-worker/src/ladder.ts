@@ -103,3 +103,34 @@ export function spriteVtt(
   }
   return lines.join("\n");
 }
+
+/** ffmpeg arguments for an audio-only HLS asset (music audio-only mode, saves mobile data): one 64 kbps AAC rendition. */
+export function audioOnlyArgs(input: string, outDir: string, segmentSeconds = 4): string[] {
+  return [
+    "-y",
+    "-i",
+    input,
+    "-vn",
+    "-map",
+    "0:a:0",
+    "-c:a",
+    "aac",
+    "-b:a",
+    "64k",
+    "-ac",
+    "2",
+    "-f",
+    "hls",
+    "-hls_time",
+    String(segmentSeconds),
+    "-hls_playlist_type",
+    "vod",
+    "-hls_segment_filename",
+    `${outDir}/a%v/seg%03d.ts`,
+    "-master_pl_name",
+    "master.m3u8",
+    "-var_stream_map",
+    "a:0",
+    `${outDir}/a%v/index.m3u8`,
+  ];
+}

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { hlsArgs, parseDimensions, parseDuration, planLadder, spriteVtt } from "./ladder.ts";
+import {
+  hlsArgs,
+  parseDimensions,
+  parseDuration,
+  planLadder,
+  spriteVtt,
+  audioOnlyArgs,
+} from "./ladder.ts";
 
 describe("planLadder", () => {
   it("never upscales", () => {
@@ -45,5 +52,15 @@ describe("parsers", () => {
     expect(v).toContain("00:00:00.000 --> 00:00:05.000");
     expect(v).toContain("sprite.jpg#xywh=160,0,160,90");
     expect(v).toContain("sprite.jpg#xywh=0,90,160,90");
+  });
+});
+
+describe("audioOnlyArgs", () => {
+  it("drops video and writes one 64 kbps AAC rendition with a master playlist", () => {
+    const a = audioOnlyArgs("in.mp4", "out");
+    expect(a).toContain("-vn");
+    expect(a).toContain("64k");
+    expect(a).toContain("master.m3u8");
+    expect(a.at(-1)).toBe("out/a%v/index.m3u8");
   });
 });
