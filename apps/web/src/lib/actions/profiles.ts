@@ -57,7 +57,7 @@ export async function unlockAction(fd: FormData) {
   const q = (extra: Record<string, string>) => ({ to: toId, ...extra });
   if (!isValidPinFormat(pin)) return go(locale, "/profiles/unlock", q({ error: "invalid" }));
   // Per-profile request limit on top of the database lockout (5 / 15 min, SPEC 14).
-  if (!rateLimit(`pin:${session.userId}:${toId}`, 12, 15 * 60_000).ok) {
+  if (!(await rateLimit(`pin:${session.userId}:${toId}`, 12, 15 * 60_000)).ok) {
     return go(locale, "/profiles/unlock", q({ error: "locked", minutes: "15" }));
   }
   const result = await verifyPin(session.userId, pin);

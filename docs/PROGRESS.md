@@ -144,9 +144,18 @@
 - Printable voucher PDF cards (CSV export only); gift subscriptions; Church/Group seats; promo codes.
 - Voucher codes use unsalted SHA-256 (40-bit codes); acceptable because a code only grants plan days and redemption is rate limited, but a server-side pepper is a cheap hardening to add in Phase 8.
 
+## Phase 8 — Production readiness: DONE in code (accounts/secrets are owner actions)
+
+- [x] Security headers + CSP (`lib/security-headers.ts`, tested), `no-store` on private APIs, `security.txt`
+- [x] Distributed rate limiting (Upstash REST) with in-memory fallback; all call sites awaited
+- [x] Sentry/PostHog over fetch with scrubbing; kids never tracked (`@shomer/core` scrub, tested); `/api/health`
+- [x] Workflows: security (CodeQL, gitleaks, audit), backup (age → R2, 30 daily + 12 monthly), billing-maintenance, uptime, lighthouse, deploy-staging/production (gated by `DEPLOY_ENABLED`); Dependabot; wrangler envs
+- [x] Docs: SECURITY.md (threat model, "AES-128 is not DRM"), OPERATIONS.md (deploy, backup/restore, incidents), LAUNCH.md (R1 checklist)
+- Not done: nonce CSP (ADR-0032), voucher hash pepper, client-side Sentry/PostHog, a real restore test and Lighthouse numbers (need accounts/CI), web deploy adapter (OpenNext) — see OPERATIONS.md.
+
 ## Next step
 
-- Phase 8 — Production readiness.
+- Release 1 is code-complete. Phase 9 — Expo Android app (R2) per SPEC section 21.
 
 ## How to see it working
 

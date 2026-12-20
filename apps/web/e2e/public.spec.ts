@@ -166,3 +166,15 @@ test("an artist page shows their works", async ({ page }) => {
   await expect(page.getByRole("list").getByRole("link").first()).toBeVisible();
   await expectNoAxeViolations(page);
 });
+
+test("security headers are sent and the health endpoint answers", async ({ request }) => {
+  const res = await request.get("/en");
+  const h = res.headers();
+  expect(h["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(h["x-content-type-options"]).toBe("nosniff");
+  expect(h["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  const health = await request.get("/api/health");
+  expect(health.status()).toBe(200);
+  expect(health.headers()["cache-control"]).toContain("no-store");
+  expect(await health.json()).toEqual({ status: "ok", db: "ok" });
+});

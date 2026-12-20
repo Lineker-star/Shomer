@@ -1,0 +1,23 @@
+name: Uptime
+
+# Free external-style probe from GitHub's network every 15 min. A failed run notifies repo watchers; replace or add a
+# dedicated monitor (Better Stack / UptimeRobot) for paging. Needs repo secret APP_URL.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - env:
+          APP_URL: ${{ secrets.APP_URL }}
+        run: |
+          set -euo pipefail
+          test -n "$APP_URL" || { echo "APP_URL not configured; skipping"; exit 0; }
+          curl --fail --silent --show-error --max-time 20 "$APP_URL/api/health"
+          curl --fail --silent --show-error --max-time 20 -o /dev/null "$APP_URL/en"

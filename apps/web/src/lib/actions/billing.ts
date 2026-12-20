@@ -58,8 +58,8 @@ export async function checkoutAction(fd: FormData) {
   if (d.method !== "card" && !d.phone) return go(locale, backPath, { err: "phone" });
   const ip = await clientIp();
   if (
-    !rateLimit(`co:${session.userId}`, 10, 60_000).ok ||
-    !rateLimit(`coip:${ip}`, 30, 60_000).ok
+    !(await rateLimit(`co:${session.userId}`, 10, 60_000)).ok ||
+    !(await rateLimit(`coip:${ip}`, 30, 60_000)).ok
   ) {
     return go(locale, backPath, { err: "rate" });
   }
@@ -131,8 +131,8 @@ export async function redeemVoucherAction(fd: FormData) {
     redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/account/billing`)}`);
   const ip = await clientIp();
   if (
-    !rateLimit(`vr:${session.userId}`, 5, 10 * 60_000).ok ||
-    !rateLimit(`vrip:${ip}`, 20, 10 * 60_000).ok
+    !(await rateLimit(`vr:${session.userId}`, 5, 10 * 60_000)).ok ||
+    !(await rateLimit(`vrip:${ip}`, 20, 10 * 60_000)).ok
   ) {
     return go(locale, "/account/billing", { err: "rate" });
   }

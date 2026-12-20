@@ -1,0 +1,4 @@
+# Replace the contact with a monitored mailbox before launch (see docs/LAUNCH.md).
+Contact: mailto:security@example.com
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en, fr

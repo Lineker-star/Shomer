@@ -23,7 +23,7 @@ const go = (locale: string, path: string, q?: Record<string, string>): never =>
 /** Rate limit (10/min/IP, SPEC 14) + Turnstile. Returns an error code or null. */
 async function gate(fd: FormData, scope: string): Promise<"rate" | "captcha" | null> {
   const ip = await clientIp();
-  if (!rateLimit(`${scope}:${ip}`, 10, 60_000).ok) return "rate";
+  if (!(await rateLimit(`${scope}:${ip}`, 10, 60_000)).ok) return "rate";
   const ok = await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null, ip);
   return ok ? null : "captcha";
 }

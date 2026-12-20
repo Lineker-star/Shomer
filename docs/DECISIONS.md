@@ -140,3 +140,23 @@
 ## ADR-0031 — Subscription model
 
 - Decision: one live plan per account; paying again for the same plan extends the period; a different plan replaces the old one. Mobile Money has no auto-renewal, so lifecycle is period-based: active -> grace (3 days) -> expired, with reminders at 3 days and 1 day, all run by one idempotent maintenance function.
+
+## ADR-0032 — CSP without a per-request nonce (for now)
+
+- Context: SPEC asks for a CSP. A nonce requires every page to render dynamically and breaks static pages (legal, offline, PWA).
+- Decision: `script-src 'self' 'unsafe-inline'` (+ Turnstile), `'unsafe-eval'` in dev only; everything else strict (`frame-ancestors 'none'`, `object-src 'none'`, scoped connect/img/media). Headers live in `lib/security-headers.ts` with unit tests.
+- Consequences: inline-script XSS is not blocked by CSP (React escaping + review remain the control). Revisit with Next's nonce support once most pages are dynamic anyway.
+
+## ADR-0033 — Sentry and PostHog over plain fetch; scrubbing in core
+
+- Decision: no SDKs (bundle size, kids-privacy audit surface). `lib/observability.ts` posts scrubbed events to the Sentry envelope API and PostHog capture API; `@shomer/core` `scrub`/`shouldTrack` are unit tested; kids/unknown contexts are never tracked. Client-side analytics are not enabled in R1.
+- Consequences: no browser error capture or session replay; acceptable for R1, add client reporting later if needed.
+
+## ADR-0034 — Rate limit is async, Upstash REST with in-memory fallback
+
+- Decision: `rateLimit` uses an Upstash REST pipeline (INCR + PEXPIRE NX + PTTL) when configured, else per-instance memory (also on Redis errors, so a Redis outage does not lock users out).
+
+## ADR-0035 — Deploy workflows are gated by DEPLOY_ENABLED
+
+- Context: hosting accounts do not exist yet; the OpenNext/Workers adapter is unverified.
+- Decision: staging/production deploy workflows are written (migrations + worker deploy, production needs Environment approval and a backup trigger) but skip unless repo variable `DEPLOY_ENABLED=true`. Web deploy step is documented in OPERATIONS.md, not faked.

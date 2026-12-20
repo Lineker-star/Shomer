@@ -2,19 +2,52 @@ import "server-only";
 import { headers } from "next/headers";
 
 /**
- * Minimal fixed-window rate limiter. In-memory, so it is per server instance: good enough for development and a
- * single node, NOT a distributed limit. Phase 8 swaps the store for Upstash Redis behind this same function.
+ * Fixed-window rate limiter. With UPSTASH_REDIS_REST_URL/TOKEN set it is distributed (Redis INCR + PEXPIRE NX over
+ * the REST pipeline); otherwise, or if Redis is unreachable, it falls back to a per-instance in-memory window so a
+ * Redis outage never takes sign-in down (and never silently disables limiting).
  */
 const buckets = new Map<string, { count: number; resetAt: number }>();
 
-export function rateLimit(
+async function redisWindow(
+  key: string,
+  windowMs: number,
+): Promise<{ count: number; ttlMs: number } | null> {
+  const url = process.env.UPSTASH_REDIS_REST_URL;
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN;
+  if (!url || !token) return null;
+  try {
+    const r = await fetch(`${url.replace(/\/$/, "")}/pipeline`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
+      body: JSON.stringify([
+        ["INCR", `rl:${key}`],
+        ["PEXPIRE", `rl:${key}`, String(windowMs), "NX"],
+        ["PTTL", `rl:${key}`],
+      ]),
+      cache: "no-store",
+      signal: AbortSignal.timeout(1500),
+    });
+    if (!r.ok) return null;
+    const out = (await r.json()) as { result?: number }[];
+    const count = Number(out[0]?.result);
+    const ttl = Number(out[2]?.result);
+    if (!Number.isFinite(count)) return null;
+    return { count, ttlMs: Number.isFinite(ttl) && ttl > 0 ? ttl : windowMs };
+  } catch {
+    return null;
+  }
+}
+
+export async function rateLimit(
   key: string,
   limit: number,
   windowMs: number,
-): { ok: boolean; retryAfterS: number } {
+): Promise<{ ok: boolean; retryAfterS: number }> {
   // End-to-end tests sign in many times from one IP; never enabled in production.
   if (process.env.E2E_NO_RATELIMIT === "1" && process.env.APP_ENV !== "production")
     return { ok: true, retryAfterS: 0 };
+  const shared = await redisWindow(key, windowMs);
+  if (shared) return { ok: shared.count <= limit, retryAfterS: Math.ceil(shared.ttlMs / 1000) };
   const now = Date.now();
   const b = buckets.get(key);
   if (!b || b.resetAt <= now) {

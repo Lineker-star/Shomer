@@ -14,3 +14,20 @@ bucket_name = "shomer-keys"
 
 [vars]
 ALLOWED_ORIGIN = "http://localhost:3000"
+
+# Environments. Bucket names / origins are placeholders until the owner creates the Cloudflare resources.
+[env.staging]
+name = "shomer-media-staging"
+vars = { ALLOWED_ORIGIN = "https://staging.example.com" }
+r2_buckets = [
+  { binding = "MEDIA", bucket_name = "shomer-media-staging" },
+  { binding = "KEYS", bucket_name = "shomer-keys-staging" },
+]
+
+[env.production]
+name = "shomer-media"
+vars = { ALLOWED_ORIGIN = "https://example.com" }
+r2_buckets = [
+  { binding = "MEDIA", bucket_name = "shomer-media" },
+  { binding = "KEYS", bucket_name = "shomer-keys" },
+]

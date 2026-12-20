@@ -1,0 +1,28 @@
+# Launch checklist (Release 1)
+
+Legend: ✅ done in code · 🟡 needs owner/account · ⬜ not started
+
+## Definition of Done (SPEC 22.2)
+
+- ✅ Brand, responsive, dark-first, RTL, 12 locales (en/fr/ar complete; others fall back to English and are flagged)
+- ✅ Rights enforced in DB; ✅ anonymous browse/search/detail; ✅ auth, profiles, Kids PIN, export/deletion request
+- ✅ Series/episodes, kids series, music videos
+- ✅ Playback (TEST MODE with generated HLS; real R2 path written) — 🟡 verify with real R2/transcoder
+- ✅ Admin CMS (roles, MFA in prod, dual control, rights, kids review, translations, video, audit)
+- ✅ Payments via verified webhooks with mock provider (TEST MODE) — 🟡 NotchPay sandbox verification; vouchers; billing history
+- ✅ PWA
+- ✅ RLS/DB, unit, E2E, axe in CI — 🟡 add the 5 CI repo secrets; Lighthouse CI configured (`lighthouserc.json`)
+- ✅ Backups workflow — 🟡 add secrets + run a restore test (docs/OPERATIONS.md)
+- ✅ Monitoring hooks (health, Sentry, PostHog, uptime) — 🟡 DSNs and an external pager
+- ✅ Docs; ✅ legal drafts — 🟡 legal review
+
+## Owner actions before public launch
+
+1. Separate production Supabase project (Pro plan: no pausing, managed backups); Auth URL/redirects, Resend SMTP, Turnstile keys.
+2. Cloudflare: R2, Worker, `PLAYBACK_JWT_SECRET`, `VIDEO_PROVIDER=r2hls`, FFmpeg for the transcoder.
+3. NotchPay account: sandbox keys, webhook `<APP_URL>/api/webhooks/notchpay`, confirm signature header/field names, then live keys.
+4. Confirm real prices (Admin → Plans and prices → "confirmed").
+5. GitHub: secrets, Dependabot, secret scanning + push protection, branch protection, Environments, `DEPLOY_ENABLED=true`.
+6. First admin (`pnpm admin:bootstrap`), enrol MFA, rotate any key that was ever pasted into chat or a ticket.
+7. Content: only licensed Christian content with approved rights; legal sign-off on Terms/Privacy/Cookies.
+8. Set `security.txt` contact; run a restore test; run Lighthouse on staging; manual screen-reader pass on sign-in, watch, checkout.

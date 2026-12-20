@@ -1,0 +1,68 @@
+name: Backup
+
+# Nightly encrypted dump of the database to a private R2 bucket (SPEC 17). Keeps 30 daily + 12 monthly.
+# Needs repo secrets: SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF, SUPABASE_DB_PASSWORD, BACKUP_AGE_PUBLIC_KEY,
+# BACKUP_R2_ACCOUNT_ID, BACKUP_R2_ACCESS_KEY_ID, BACKUP_R2_SECRET_ACCESS_KEY, BACKUP_R2_BUCKET.
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  dump:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      AWS_ACCESS_KEY_ID: ${{ secrets.BACKUP_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.BACKUP_R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      ENDPOINT: https://${{ secrets.BACKUP_R2_ACCOUNT_ID }}.r2.cloudflarestorage.com
+      BUCKET: ${{ secrets.BACKUP_R2_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install age
+        run: sudo apt-get update && sudo apt-get install -y age
+      - name: Dump (roles excluded, schema + data) and encrypt
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+          AGE_PUB: ${{ secrets.BACKUP_AGE_PUBLIC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$AGE_PUB" || { echo "BACKUP_AGE_PUBLIC_KEY is not set"; exit 1; }
+          STAMP=$(date -u +%Y%m%dT%H%M%SZ)
+          pnpm supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+          pnpm supabase db dump --linked --password "$SUPABASE_DB_PASSWORD" -f schema.sql
+          pnpm supabase db dump --linked --password "$SUPABASE_DB_PASSWORD" --data-only --use-copy -f data.sql
+          tar -cf - schema.sql data.sql | gzip -9 | age -r "$AGE_PUB" -o "shomer-$STAMP.tar.gz.age"
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+          ls -l shomer-*.age
+      - name: Upload (daily/, plus monthly/ on the 1st)
+        run: |
+          set -euo pipefail
+          F="shomer-$STAMP.tar.gz.age"
+          aws s3 cp "$F" "s3://$BUCKET/daily/$F" --endpoint-url "$ENDPOINT"
+          if [ "$(date -u +%d)" = "01" ]; then aws s3 cp "$F" "s3://$BUCKET/monthly/$F" --endpoint-url "$ENDPOINT"; fi
+      - name: Prune (30 daily, 12 monthly)
+        run: |
+          set -euo pipefail
+          prune() { # prefix keep
+            aws s3 ls "s3://$BUCKET/$1/" --endpoint-url "$ENDPOINT" | awk '{print $4}' | grep '\.age$' | sort -r | tail -n +"$(($2 + 1))" |
+              while read -r k; do aws s3 rm "s3://$BUCKET/$1/$k" --endpoint-url "$ENDPOINT"; done
+          }
+          prune daily 30
+          prune monthly 12

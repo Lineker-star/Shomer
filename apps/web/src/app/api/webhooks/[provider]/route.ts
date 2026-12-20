@@ -9,7 +9,7 @@ export async function POST(req: NextRequest, ctx: { params: Promise<{ provider: 
   if (!/^[a-z]{3,20}$/.test(provider))
     return NextResponse.json({ error: "NOT_FOUND" }, { status: 404 });
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!rateLimit(`wh:${provider}:${ip}`, 300, 60_000).ok)
+  if (!(await rateLimit(`wh:${provider}:${ip}`, 300, 60_000)).ok)
     return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
   const raw = await req.text();
   if (raw.length > 100_000) return NextResponse.json({ error: "TOO_LARGE" }, { status: 413 });

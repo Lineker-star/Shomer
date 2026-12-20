@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
@@ -12,6 +13,23 @@ const nextConfig: NextConfig = {
     "@shomer/config",
   ],
   poweredByHeader: false,
+  async headers() {
+    const hdrs = securityHeaders({
+      isDev: process.env.NODE_ENV !== "production",
+      supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
+      mediaOrigin: process.env.MEDIA_WORKER_URL,
+      extraConnect: [process.env.NEXT_PUBLIC_POSTHOG_HOST ?? ""].filter(Boolean),
+    });
+    return [
+      { source: "/:path*", headers: hdrs },
+      // Private responses must never be cached by shared caches (SPEC 16).
+      {
+        source:
+          "/api/:group(billing|me|admin|health|webhooks|playback/session|playback/heartbeat|playback/end)/:path*",
+        headers: [{ key: "Cache-Control", value: "no-store" }],
+      },
+    ];
+  },
   outputFileTracingIncludes: { "/api/playback/media/[...path]": ["./mock-media/**"] },
 };
 

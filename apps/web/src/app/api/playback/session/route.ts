@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
   const [session, profile] = await Promise.all([getSession(), getActiveProfile()]);
   if (!session) return apiError(401, "UNAUTHENTICATED");
   if (!profile) return apiError(409, "NO_PROFILE");
-  const limit = rateLimit(`play:${session.userId}`, 30, 60_000);
+  const limit = await rateLimit(`play:${session.userId}`, 30, 60_000);
   if (!limit.ok) return apiError(429, "RATE_LIMITED", { "Retry-After": String(limit.retryAfterS) });
 
   const device = (await cookies()).get(DEVICE_COOKIE)?.value;
