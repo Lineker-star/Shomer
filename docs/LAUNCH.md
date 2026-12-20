@@ -35,3 +35,11 @@ Legend: ✅ done in code · 🟡 needs owner/account · ⬜ not started
 - Partner portal: set `features.partner_portal` to true in Settings, then invite partners from Admin > Partners (they must sign up first).
 - CinetPay: set `CINETPAY_API_KEY`, `CINETPAY_SITE_ID`, `CINETPAY_SECRET_KEY` and add the notify URL `https://<domain>/api/webhooks/cinetpay` in its dashboard.
 - Partner masters: raise Supabase Storage global upload limit (Project settings > Storage) to match the 5 GB bucket cap, or masters above the global limit will be rejected.
+
+## Phase 11 owner actions
+
+- DRM: contract a DRM vendor, package premium titles with it, then set `DRM_TOKEN_SECRET` and the licence URLs (`DRM_WIDEVINE_LICENSE_URL`, `DRM_PLAYREADY_LICENSE_URL`, `DRM_FAIRPLAY_LICENSE_URL` + `DRM_FAIRPLAY_CERT_URL`). Until then protected titles refuse to play in production.
+- Live events: choose a live provider (RTMP ingest + HLS playback URL), paste the playback URL per event in Admin > Live events, confirm broadcast rights, and switch on `features.live_events`.
+- iOS: enrol in the Apple Developer Program, set `APPLE_TEAM_ID` (and `IOS_BUNDLE_ID` if changed) so `/.well-known/apple-app-site-association` is served, create the app in App Store Connect, then run the EAS iOS build (see MOBILE_RELEASES.md).
+- Android App Links: set `ANDROID_CERT_SHA256` so `/.well-known/assetlinks.json` is served.
+- Casting: Chromecast uses the default receiver; register your own receiver app ID if you want branding. Cast requires publicly reachable stream URLs.

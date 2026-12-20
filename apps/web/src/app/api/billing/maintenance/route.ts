@@ -5,6 +5,7 @@ import { getEnv } from "@/env";
 import { apiError, apiOk } from "@/lib/api";
 import { reconcilePending } from "@/lib/billing";
 import { adminClient } from "@/lib/supabase-server";
+import { queueLiveReminders } from "@/lib/live";
 import { pushPendingNotifications } from "@/lib/webpush";
 
 /** Called by the scheduler (GitHub Actions / Cloudflare cron) with `Authorization: Bearer $CRON_SECRET`. */
@@ -19,6 +20,7 @@ export async function POST(req: NextRequest) {
   if (!db) return apiError(503, "UNCONFIGURED");
   const reconcile = await reconcilePending();
   const { data } = await db.rpc("billing_maintenance", { p_grace_days: GRACE_DAYS_DEFAULT });
+  const liveReminders = await queueLiveReminders();
   const pushed = await pushPendingNotifications();
-  return apiOk({ reconcile, subscriptions: data, pushed });
+  return apiOk({ reconcile, subscriptions: data, liveReminders, pushed });
 }

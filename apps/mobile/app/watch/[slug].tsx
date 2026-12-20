@@ -1,7 +1,8 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useVideoPlayer, VideoView } from "expo-video";
+import { CastButton, useRemoteMediaClient } from "react-native-google-cast";
+import { useVideoPlayer, VideoAirPlayButton, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { Platform, Text, View } from "react-native";
 import { Button, Loading, Message } from "../../src/components/ui";
 import { absolute, api, ApiError } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
@@ -16,6 +17,34 @@ interface Started {
   testMode: boolean;
   resumeAt: number;
   durationS: number | null;
+  drm?: {
+    testMode: boolean;
+    systems: {
+      widevine?: { licenseUrl: string };
+      fairplay?: { licenseUrl: string; certificateUrl: string };
+    };
+    token: string;
+  } | null;
+}
+
+/** Native DRM source options (Widevine on Android, FairPlay on iOS). TEST MODE configs protect nothing and add none. */
+function drmSource(d: Started["drm"]) {
+  if (!d || d.testMode) return {};
+  const headers = { Authorization: `Bearer ${d.token}` };
+  if (Platform.OS === "ios" && d.systems.fairplay)
+    return {
+      drm: {
+        type: "fairplay" as const,
+        licenseServer: d.systems.fairplay.licenseUrl,
+        certificateUrl: d.systems.fairplay.certificateUrl,
+        headers,
+      },
+    };
+  if (Platform.OS === "android" && d.systems.widevine)
+    return {
+      drm: { type: "widevine" as const, licenseServer: d.systems.widevine.licenseUrl, headers },
+    };
+  return {};
 }
 
 type Phase =
@@ -91,11 +120,13 @@ function Denied({ code, status, onBack }: { code: string; status: number; onBack
       ? "deniedSignIn"
       : status === 402
         ? "deniedPlan"
-        : code === "STREAM_LIMIT_REACHED"
-          ? "deniedStreams"
-          : code === "TERRITORY_BLOCKED"
-            ? "deniedTerritory"
-            : "deniedGeneric";
+        : code === "DRM_UNAVAILABLE"
+          ? "deniedDrm"
+          : code === "STREAM_LIMIT_REACHED"
+            ? "deniedStreams"
+            : code === "TERRITORY_BLOCKED"
+              ? "deniedTerritory"
+              : "deniedGeneric";
   return (
     <Message
       title={t(key)}
@@ -116,14 +147,31 @@ function Denied({ code, status, onBack }: { code: string; status: number; onBack
 
 /** Background audio and lock-screen controls are only for music videos (SPEC 9.x: eligible music). */
 function Player({ data, music, onClose }: { data: Started; music: boolean; onClose: () => void }) {
-  const player = useVideoPlayer({ uri: absolute(data.manifestUrl) }, (p) => {
-    p.staysActiveInBackground = music;
-    p.showNowPlayingNotification = true;
-    p.timeUpdateEventInterval = 1;
-    p.currentTime = data.resumeAt;
-    p.play();
-  });
+  // Protected (DRM) streams are never handed to a receiver we do not control.
+  const canCast = !data.drm || data.drm.testMode;
+  const player = useVideoPlayer(
+    { uri: absolute(data.manifestUrl), ...drmSource(data.drm) },
+    (p) => {
+      p.staysActiveInBackground = music;
+      p.showNowPlayingNotification = true;
+      p.timeUpdateEventInterval = 1;
+      p.currentTime = data.resumeAt;
+      p.play();
+    },
+  );
   const [failed, setFailed] = useState(false);
+  const castClient = useRemoteMediaClient();
+  useEffect(() => {
+    if (!castClient || !canCast) return;
+    void castClient
+      .loadMedia({
+        mediaInfo: { contentUrl: absolute(data.manifestUrl), contentType: "application/x-mpegurl" },
+        startTime: Math.max(0, player.currentTime),
+        autoplay: true,
+      })
+      .then(() => player.pause())
+      .catch(() => undefined);
+  }, [castClient, canCast, data.manifestUrl, player]);
 
   // Heartbeat every 20 s keeps the stream slot and saves progress; the final beat closes the session.
   useEffect(() => {
@@ -178,6 +226,25 @@ function Player({ data, music, onClose }: { data: Started; music: boolean; onClo
         >
           {t("testMode")}
         </Text>
+      ) : null}
+      {canCast ? (
+        <View
+          style={{
+            position: "absolute",
+            insetBlockStart: 8,
+            insetInlineEnd: 120,
+            flexDirection: "row",
+            gap: 8,
+          }}
+        >
+          <CastButton
+            style={{ width: 44, height: 44, tintColor: "#FFFFFF" }}
+            accessibilityLabel={t("cast")}
+          />
+          {Platform.OS === "ios" ? (
+            <VideoAirPlayButton style={{ width: 44, height: 44 }} tint="#FFFFFF" />
+          ) : null}
+        </View>
       ) : null}
       <Button
         label={t("back")}

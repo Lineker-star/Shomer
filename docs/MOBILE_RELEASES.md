@@ -61,3 +61,7 @@ Upload the signed APK to the private R2 bucket or GitHub Releases, set `NEXT_PUB
 - [ ] Arabic device language mirrors the layout; French strings correct
 - [ ] Share sheet; deep link `adb shell am start -a android.intent.action.VIEW -d shomer://title/<slug>`
 - [ ] TalkBack: tabs, posters, buttons have labels; touch targets ≥ 48 dp
+
+## iOS (R3)
+
+Not built or run yet. Prerequisites: Apple Developer Program account, the app created in App Store Connect, `APP_LINK_HOST` and `APPLE_TEAM_ID` set. Then `eas build -p ios --profile production-ios-store` and `eas submit -p ios --profile production-ios-store`. The config enables background audio and universal links; Chromecast/AirPlay need a development or release build (they do not work in Expo Go). The store build keeps the reader-app rule: no purchase UI inside the app. Test on a real iPhone: playback, background audio, AirPlay, Cast, universal links, push.

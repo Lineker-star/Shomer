@@ -483,6 +483,44 @@ export async function getRelated(
   };
 }
 
+/**
+ * "Viewers also watched": k-anonymous co-viewing from the database (a pair needs at least 5 distinct non-kids profiles).
+ * Only titles this profile may see are returned, in popularity order.
+ */
+export async function getAlsoWatched(rawLocale: string, slug: string): Promise<CardModel[]> {
+  const locale = safe(rawLocale);
+  const db = publicClient();
+  if (!db) return [];
+  const { data: me } = await db.from("titles").select("id").eq("slug", slug).maybeSingle();
+  if (!me) return [];
+  const { data: pairs } = await db.rpc("also_watched", { p_title: me.id, p_min: 5 });
+  if (!pairs || pairs.length === 0) return [];
+  const profile = await getActiveProfile();
+  let q = db
+    .from("titles")
+    .select(`id,${CARD_SELECT}`)
+    .in(
+      "id",
+      pairs.map((p) => p.title_id),
+    )
+    .eq("status", "published")
+    .is("deleted_at", null);
+  if (!showDemoContent()) q = q.eq("is_demo", false);
+  const { data } = await q;
+  const rows = (data ?? []) as unknown as TitleRow[];
+  const order = new Map(pairs.map((p, i) => [p.title_id, i]));
+  return rows
+    .map((r) => ({ r, c: toCard(r, locale) }))
+    .filter(({ c }) => allowedForProfile(c, profile))
+    .sort(
+      (a, b) =>
+        (order.get((a.r as unknown as { id: string }).id) ?? 99) -
+        (order.get((b.r as unknown as { id: string }).id) ?? 99),
+    )
+    .map(({ c }) => c)
+    .slice(0, 6);
+}
+
 export async function listPublishedSlugs(): Promise<{ slug: string; updatedAt: string | null }[]> {
   const db = publicClient();
   if (!db) return [];

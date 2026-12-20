@@ -120,3 +120,34 @@ export async function resetRecommendationsAction(fd: FormData) {
   await db.from("watch_history").delete().eq("profile_id", profile.id);
   redirect(`/${locale}/account?ok=recs`);
 }
+
+/** Remind me / stop reminding me about a live event (RLS: only the account's own rows). */
+export async function toggleLiveReminderAction(fd: FormData) {
+  const slug = String(fd.get("slug") ?? "");
+  const { to, db } = await ctx(fd, (l) => `/${l}/live/${SLUG.test(slug) ? slug : ""}`);
+  const session = await getSession();
+  if (!SLUG.test(slug) || !session) redirect(to);
+  const { data: ev } = await db.from("live_events").select("id").eq("slug", slug).maybeSingle();
+  if (ev) {
+    if (fd.get("intent") === "off")
+      await db
+        .from("live_event_reminders")
+        .delete()
+        .eq("event_id", ev.id)
+        .eq("account_id", session.userId);
+    else {
+      // No UPDATE policy exists on reminders, so insert only when missing instead of upserting.
+      const { data: have } = await db
+        .from("live_event_reminders")
+        .select("event_id")
+        .eq("event_id", ev.id)
+        .eq("account_id", session.userId)
+        .maybeSingle();
+      if (!have)
+        await db
+          .from("live_event_reminders")
+          .insert({ event_id: ev.id, account_id: session.userId });
+    }
+  }
+  redirect(to);
+}

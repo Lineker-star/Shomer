@@ -14,6 +14,7 @@ import { CatalogRail } from "@/components/CatalogRail";
 import { ShareButton } from "@/components/ShareButton";
 import { Link } from "@/i18n/navigation";
 import {
+  getAlsoWatched,
   getRelated,
   getTitleDetail,
   isInMyList,
@@ -135,6 +136,7 @@ export default async function TitlePage({ params }: Props) {
   }
   const inList = profile ? await isInMyList(profile.id, d.slug) : false;
   const related = await getRelated(locale, d);
+  const alsoWatched = await getAlsoWatched(locale, d.slug);
   const playlists =
     profile && !profile.isKids && d.type === "music_video" ? await listPlaylists() : [];
   const tb = await getTranslations({ locale, namespace: "Billing" });
@@ -378,6 +380,9 @@ export default async function TitlePage({ params }: Props) {
       ) : null}
 
       <CatalogRail title={t("related")} cards={related.cards} locale={locale} />
+      {alsoWatched.length > 0 ? (
+        <CatalogRail title={t("alsoWatched")} cards={alsoWatched} locale={locale} />
+      ) : null}
       {related.cards.length > 0 && related.reasons.length > 0 ? (
         <p className="-mt-6 text-sm text-text-2">
           {t("relatedWhy", { reasons: related.reasons.map((r) => t(`reason.${r}`)).join(", ") })}

@@ -8,6 +8,8 @@ const KNOWN = [
   "EVIDENCE_REQUIRED",
   "REASON_REQUIRED",
   "SELF_ROLE_CHANGE_FORBIDDEN",
+  "RIGHTS_NOT_CONFIRMED",
+  "NO_STREAM",
 ] as const;
 
 /** Turns a database error into a code that has a friendly translation under Admin.errors.* */

@@ -772,6 +772,178 @@ export type Database = {
           },
         ];
       };
+      live_event_reminders: {
+        Row: {
+          account_id: string;
+          created_at: string;
+          event_id: string;
+          notified_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          created_at?: string;
+          event_id: string;
+          notified_at?: string | null;
+        };
+        Update: {
+          account_id?: string;
+          created_at?: string;
+          event_id?: string;
+          notified_at?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "live_event_reminders_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "live_events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      live_event_streams: {
+        Row: {
+          event_id: string;
+          playback_url: string;
+          provider: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          event_id: string;
+          playback_url: string;
+          provider?: string;
+          updated_at?: string;
+        };
+        Update: {
+          event_id?: string;
+          playback_url?: string;
+          provider?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "live_event_streams_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: true;
+            referencedRelation: "live_events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      live_events: {
+        Row: {
+          age_rating: Database["public"]["Enums"]["age_rating"];
+          created_at: string;
+          created_by: string | null;
+          description: string | null;
+          ends_at: string | null;
+          id: string;
+          is_demo: boolean;
+          replay_title_id: string | null;
+          requirement: string;
+          rights_confirmed: boolean;
+          rights_holder: string | null;
+          slug: string;
+          starts_at: string;
+          status: string;
+          title: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          age_rating?: Database["public"]["Enums"]["age_rating"];
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          ends_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          replay_title_id?: string | null;
+          requirement?: string;
+          rights_confirmed?: boolean;
+          rights_holder?: string | null;
+          slug: string;
+          starts_at: string;
+          status?: string;
+          title: string;
+          updated_at?: string;
+        };
+        Update: {
+          age_rating?: Database["public"]["Enums"]["age_rating"];
+          created_at?: string;
+          created_by?: string | null;
+          description?: string | null;
+          ends_at?: string | null;
+          id?: string;
+          is_demo?: boolean;
+          replay_title_id?: string | null;
+          requirement?: string;
+          rights_confirmed?: boolean;
+          rights_holder?: string | null;
+          slug?: string;
+          starts_at?: string;
+          status?: string;
+          title?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "live_events_replay_title_id_fkey";
+            columns: ["replay_title_id"];
+            isOneToOne: false;
+            referencedRelation: "titles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      live_sessions: {
+        Row: {
+          account_id: string;
+          ended_at: string | null;
+          event_id: string;
+          id: string;
+          last_heartbeat_at: string;
+          profile_id: string | null;
+          started_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          ended_at?: string | null;
+          event_id: string;
+          id?: string;
+          last_heartbeat_at?: string;
+          profile_id?: string | null;
+          started_at?: string;
+        };
+        Update: {
+          account_id?: string;
+          ended_at?: string | null;
+          event_id?: string;
+          id?: string;
+          last_heartbeat_at?: string;
+          profile_id?: string | null;
+          started_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "live_sessions_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "live_events";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "live_sessions_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "viewer_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       notification_prefs: {
         Row: {
           account_id: string;
@@ -1956,6 +2128,7 @@ export type Database = {
           created_at: string;
           created_by: string | null;
           deleted_at: string | null;
+          drm_required: boolean;
           duration_s: number | null;
           featured_rank: number | null;
           id: string;
@@ -1983,6 +2156,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          drm_required?: boolean;
           duration_s?: number | null;
           featured_rank?: number | null;
           id?: string;
@@ -2009,6 +2183,7 @@ export type Database = {
           created_at?: string;
           created_by?: string | null;
           deleted_at?: string | null;
+          drm_required?: boolean;
           duration_s?: number | null;
           featured_rank?: number | null;
           id?: string;
@@ -2512,6 +2687,13 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      also_watched: {
+        Args: { p_min?: number; p_title: string };
+        Returns: {
+          title_id: string;
+          viewers: number;
+        }[];
+      };
       assert_dual_control: { Args: { p_title_id: string }; Returns: undefined };
       billing_maintenance: { Args: { p_grace_days?: number }; Returns: Json };
       claim_next_video_job: {

@@ -283,6 +283,15 @@ export default async function AdminTitle({ params, searchParams }: Props) {
               />
               {t("titles.free")}
             </label>
+            <label className={checkRow}>
+              <input
+                type="checkbox"
+                name="drm"
+                defaultChecked={title.drm_required}
+                className="size-5"
+              />
+              {t("titles.drm")}
+            </label>
             <div className="sm:col-span-2">
               <SubmitButton>{t("common.save")}</SubmitButton>
             </div>

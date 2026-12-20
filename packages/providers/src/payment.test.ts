@@ -7,6 +7,7 @@ import {
   CinetPayProvider,
   PaystackProvider,
 } from "./payment";
+import { GenericDrmProvider, MockDrmProvider, createDrmProvider } from "./drm";
 
 const sign = (body: string, key: string) => createHmac("sha256", key).update(body).digest("hex");
 
@@ -292,5 +293,33 @@ describe("cinetpay provider", () => {
       notify_url: "https://x.test/api/webhooks/cinetpay",
     });
     expect((await prov.fetchPayment(ref)).status).toBe("succeeded");
+  });
+});
+
+describe("drm provider", () => {
+  const ctx = { sessionId: "s1", assetId: "a1", expiresAt: 2_000_000_000 };
+  it("signs a verifiable HS256 token and lists configured systems only", () => {
+    const p = new GenericDrmProvider({ secret: "k", widevineUrl: "https://lic.test/wv" });
+    const c = p.configFor(ctx);
+    expect(c.systems).toEqual({ widevine: { licenseUrl: "https://lic.test/wv" } });
+    const [h, b, sig] = c.token.split(".");
+    expect(createHmac("sha256", "k").update(`${h}.${b}`).digest("base64url")).toBe(sig);
+    expect(JSON.parse(Buffer.from(b!, "base64url").toString())).toEqual({
+      sub: "s1",
+      aid: "a1",
+      exp: 2_000_000_000,
+    });
+  });
+  it("fairplay needs both licence and certificate URLs", () => {
+    const p = new GenericDrmProvider({ secret: "k", fairplayUrl: "https://lic.test/fp" });
+    expect(p.configFor(ctx).systems).toEqual({});
+  });
+  it("factory: none in production without config, mock elsewhere, generic when configured", () => {
+    expect(createDrmProvider({ appEnv: "production" })).toBeNull();
+    expect(createDrmProvider({ appEnv: "development" })?.id).toBe("mock");
+    expect(
+      createDrmProvider({ appEnv: "production", secret: "k", widevineUrl: "https://x" })?.id,
+    ).toBe("generic");
+    expect(new MockDrmProvider().configFor().testMode).toBe(true);
   });
 });

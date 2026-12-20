@@ -94,7 +94,8 @@
     "myShomer": "Mon Shomer",
     "notifications": "Notifications",
     "profile": "Profil",
-    "plans": "Offres"
+    "plans": "Offres",
+    "live": "En direct"
   },
   "Player": {
     "label": "Lecteur vidéo",
@@ -156,10 +157,15 @@
       "UNCONFIGURED": "La lecture n’est pas configurée sur ce serveur.",
       "SESSION_ENDED": "La lecture s’est arrêtée : ce flux a été lancé ailleurs ou a expiré.",
       "FORBIDDEN": "Ce lien de lecture n’est plus valide.",
-      "UNSUPPORTED": "Votre navigateur ne peut pas lire cette vidéo."
+      "UNSUPPORTED": "Votre navigateur ne peut pas lire cette vidéo.",
+      "DRM_UNAVAILABLE": "La lecture protégée n’est pas encore disponible. Réessayez plus tard."
     },
     "audioOnly": "Audio seul",
-    "showVideo": "Afficher la vidéo"
+    "showVideo": "Afficher la vidéo",
+    "cast": "Diffuser",
+    "casting": "Lecture sur un autre écran",
+    "castFailed": "Impossible de lancer la diffusion. Vérifiez que l’appareil est sur le même réseau.",
+    "drmTest": "La DRM est simulée en MODE TEST"
   },
   "Pin": {
     "title": "Saisissez votre code parental",
@@ -351,7 +357,8 @@
       "language": "langue",
       "country": "pays",
       "type": "format"
-    }
+    },
+    "alsoWatched": "Les spectateurs ont aussi regardé"
   },
   "Legal": {
     "draftNotice": "BROUILLON — ce texte est un emplacement en attente de validation juridique. Ce ne sont ni des conditions définitives ni un avis juridique.",
@@ -579,7 +586,8 @@
     "messages": {
       "welcome": "Bienvenue sur Shomer. Votre compte est prêt.",
       "renewal3d": "Votre offre se renouvelle dans 3 jours. Payez par Mobile Money pour garder l’accès.",
-      "renewal1d": "Votre offre se termine demain. Renouvelez par Mobile Money pour garder l’accès."
+      "renewal1d": "Votre offre se termine demain. Renouvelez par Mobile Money pour garder l’accès.",
+      "liveSoon": "Un événement en direct qui vous intéresse va bientôt commencer. Ouvrez Shomer pour le rejoindre."
     },
     "unknown": "Vous avez une nouvelle notification.",
     "ago": "{date}"
@@ -610,7 +618,8 @@
       "plans": "Offres et prix",
       "transactions": "Transactions",
       "vouchers": "Bons",
-      "partners": "Partenaires"
+      "partners": "Partenaires",
+      "live": "Événements en direct"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -662,7 +671,9 @@
       "invalid": "Certains champs sont invalides.",
       "notFound": "Introuvable.",
       "upload": "Le fichier n’a pas pu être téléversé. Utilisez une image JPEG, PNG ou WebP de moins de 10 Mo.",
-      "generic": "Une erreur s’est produite. Réessayez."
+      "generic": "Une erreur s’est produite. Réessayez.",
+      "RIGHTS_NOT_CONFIRMED": "Confirmez les droits de diffusion avant de passer en direct.",
+      "NO_STREAM": "Ajoutez l’URL du flux avant de passer en direct."
     },
     "dashboard": {
       "title": "Tableau de bord",
@@ -753,7 +764,8 @@
       "episodeTitle": "Titre de l’épisode",
       "rightsSummary": "Droits",
       "noRights": "Aucun enregistrement de droits.",
-      "manageRights": "Gérer les droits"
+      "manageRights": "Gérer les droits",
+      "drm": "Lecture protégée (DRM) : nécessite un serveur de licences ; pas de téléchargement"
     },
     "rights": {
       "title": "Droits",
@@ -955,6 +967,38 @@
       "openTitle": "Ouvrir le titre brouillon",
       "createTitle": "Créer le titre brouillon",
       "note": "Note au partenaire"
+    },
+    "live": {
+      "flagOff": "Les événements en direct sont désactivés pour les spectateurs. Activez features.live_events dans les Paramètres pour les afficher.",
+      "new": "Nouvel événement en direct",
+      "description": "Description",
+      "startsAt": "Début",
+      "endsAt": "Fin (facultatif)",
+      "requirement": "Accès",
+      "free": "Gratuit",
+      "plan": "Abonnement requis",
+      "age": "Classification d’âge",
+      "rightsHolder": "Titulaire des droits / organisateur",
+      "rightsConfirmed": "Je confirme que nous avons les droits de diffusion",
+      "demo": "Événement de démonstration (présenté comme fictif)",
+      "status": {
+        "scheduled": "Programmé",
+        "live": "En direct",
+        "ended": "Terminé",
+        "cancelled": "Annulé"
+      },
+      "to": {
+        "scheduled": "Repasser en programmé",
+        "live": "Passer en direct",
+        "ended": "Terminer l’événement",
+        "cancelled": "Annuler l’événement"
+      },
+      "rightsOk": "Droits confirmés",
+      "rightsMissing": "Droits non confirmés",
+      "streamUrl": "URL de lecture du flux (https, de votre fournisseur de direct)",
+      "streamSet": "défini",
+      "streamMissing": "non défini",
+      "replaySlug": "Slug du titre de replay (facultatif)"
     }
   },
   "Billing": {
@@ -1224,7 +1268,17 @@
     "musicAddQueue": "Ajouter à la file",
     "musicAdded": "Ajouté à la file",
     "musicPlayAll": "Tout lire",
-    "musicShuffleAll": "Aléatoire"
+    "musicShuffleAll": "Aléatoire",
+    "deniedDrm": "La lecture protégée n’est pas encore disponible. Réessayez plus tard.",
+    "dlErr_DRM_NO_OFFLINE": "Ce titre est protégé et ne peut pas être téléchargé.",
+    "cast": "Diffuser sur un écran",
+    "liveEvents": "Événements en direct",
+    "liveNow": "En direct",
+    "liveEmpty": "Aucun événement en direct pour le moment",
+    "liveEmptyBody": "Quand un événement en direct sera programmé, il apparaîtra ici.",
+    "liveKids": "Les événements en direct ne sont pas disponibles sur les profils Enfants.",
+    "liveNotLive": "Cet événement n’est pas en direct pour le moment.",
+    "liveEnded": "Cet événement en direct est terminé."
   },
   "Social": {
     "playlists": "Listes de lecture",
@@ -1334,5 +1388,41 @@
     "playAll": "Tout lire",
     "addToQueue": "Ajouter à la file",
     "added": "Ajouté à la file"
+  },
+  "Live": {
+    "title": "En direct",
+    "liveNow": "En direct maintenant",
+    "upcoming": "À venir",
+    "past": "Événements passés",
+    "empty": "Aucun événement en direct pour l’instant. Revenez bientôt.",
+    "kidsNone": "Les événements en direct ne sont pas disponibles sur les profils Enfants.",
+    "demo": "Démo",
+    "free": "Gratuit",
+    "plan": "Abonnement requis",
+    "signIn": "Connectez-vous pour regarder les événements en direct",
+    "notStarted": "Cet événement n’a pas encore commencé.",
+    "reminderOn": "Me le rappeler",
+    "reminderOff": "Rappel activé — désactiver",
+    "endedMessage": "Cet événement en direct est terminé.",
+    "watchReplay": "Voir le replay",
+    "loading": "Connexion au direct…",
+    "liveBadge": "DIRECT",
+    "testMode": "MODE TEST",
+    "retry": "Réessayer",
+    "player": "Lecteur en direct",
+    "errors": {
+      "generic": "Une erreur est survenue pendant le chargement du flux.",
+      "NETWORK": "Vous semblez hors ligne. Vérifiez votre connexion.",
+      "UNAUTHENTICATED": "Connectez-vous pour regarder.",
+      "NO_PROFILE": "Choisissez d’abord un profil.",
+      "REQUIRES_PLAN": "Un abonnement est nécessaire pour regarder cet événement.",
+      "STREAM_LIMIT_REACHED": "Vous regardez déjà sur le nombre maximal d’écrans.",
+      "KIDS_PROFILE": "Les événements en direct ne sont pas disponibles sur les profils Enfants.",
+      "AGE_RESTRICTED": "Cet événement ne convient pas à ce profil.",
+      "NOT_LIVE": "Cet événement n’est pas en direct pour le moment.",
+      "NO_STREAM": "Le flux n’est pas encore disponible.",
+      "UNSUPPORTED": "Ce navigateur ne peut pas lire le flux.",
+      "ACCOUNT_SUSPENDED": "Votre compte est suspendu."
+    }
   }
 }

@@ -15,7 +15,7 @@ import {
   type Quality,
   type RightsFacts,
 } from "@shomer/core";
-import { createVideoProvider } from "@shomer/providers";
+import { createDrmProvider, createVideoProvider, type DrmConfig } from "@shomer/providers";
 import { getEnv } from "@/env";
 import { adminClient } from "./supabase-server";
 import type { ViewerProfile } from "./session";
@@ -45,8 +45,20 @@ export type StartResult =
       subtitles: { locale: string; url: string }[];
       expiresInS: number;
       markers: { introStart: number | null; introEnd: number | null; creditsStart: number | null };
+      /** Present only for DRM titles. `testMode` configs protect nothing and must be labelled in the UI. */
+      drm: DrmConfig | null;
     }
-  | { ok: false; status: number; code: DenyReason | "NOT_FOUND" | "NO_VIDEO" | "UNCONFIGURED" };
+  | {
+      ok: false;
+      status: number;
+      code:
+        | DenyReason
+        | "NOT_FOUND"
+        | "NO_VIDEO"
+        | "UNCONFIGURED"
+        | "DRM_UNAVAILABLE"
+        | "DRM_NO_OFFLINE";
+    };
 
 const DENY_STATUS: Partial<Record<DenyReason, number>> = {
   REQUIRES_PLAN: 402,
@@ -103,7 +115,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   const { data: title } = await db
     .from("titles")
     .select(
-      "id,type,status,available_from,available_until,age_rating,is_kids_safe,kids_review_status,is_free,access_rules(requirement,plan_ids,rental_hours),rights_records(status,starts_at,ends_at,allow_stream,allow_download,allow_trailer,allow_audio_only,allow_kids,territories_mode,territories)",
+      "id,type,status,drm_required,available_from,available_until,age_rating,is_kids_safe,kids_review_status,is_free,access_rules(requirement,plan_ids,rental_hours),rights_records(status,starts_at,ends_at,allow_stream,allow_download,allow_trailer,allow_audio_only,allow_kids,territories_mode,territories)",
     )
     .eq("slug", input.slug)
     .is("deleted_at", null)
@@ -239,6 +251,22 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
     return { ok: false, status: DENY_STATUS[decision.reason] ?? 403, code: decision.reason };
   }
 
+  // Protected titles: no offline copies (offline DRM licences are not implemented) and never served without a DRM provider in production.
+  if (title.drm_required && input.action === "download")
+    return { ok: false, status: 403, code: "DRM_NO_OFFLINE" };
+  const drmProvider = title.drm_required
+    ? createDrmProvider({
+        appEnv: env.APP_ENV,
+        secret: env.DRM_TOKEN_SECRET,
+        widevineUrl: env.DRM_WIDEVINE_LICENSE_URL,
+        playreadyUrl: env.DRM_PLAYREADY_LICENSE_URL,
+        fairplayUrl: env.DRM_FAIRPLAY_LICENSE_URL,
+        fairplayCertUrl: env.DRM_FAIRPLAY_CERT_URL,
+      })
+    : null;
+  if (title.drm_required && !drmProvider)
+    return { ok: false, status: 503, code: "DRM_UNAVAILABLE" };
+
   if (input.action === "download") {
     return {
       ok: true,
@@ -308,6 +336,10 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
     },
     secret,
   );
+  const exp = Math.floor(now.getTime() / 1000) + TOKEN_TTL_S;
+  const drm = drmProvider
+    ? drmProvider.configFor({ sessionId: session.id, assetId: asset.id, expiresAt: exp })
+    : null;
   const provider = createVideoProvider({
     provider: asset.provider === "mock" ? "mock" : env.VIDEO_PROVIDER,
     workerUrl: env.MEDIA_WORKER_URL,
@@ -349,6 +381,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
       url: `${urls.baseUrl}/${t.locale}.vtt`,
     })),
     expiresInS: TOKEN_TTL_S,
+    drm,
     markers: {
       introStart: episode?.intro_start_s ?? null,
       introEnd: episode?.intro_end_s ?? null,

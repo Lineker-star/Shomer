@@ -215,3 +215,19 @@
 ## ADR-0048 — Mobile music queue is in-memory and uses one expo-video player
 
 - Decision: a root-level `MusicProvider` owns one audio-only `VideoPlayer` with `staysActiveInBackground` and the now-playing notification, so the queue survives navigation and the lock screen gets controls without extra native modules. Each track starts its own playback session. The queue is not persisted (a restart clears it) and is dropped on profile switch so one profile never inherits another’s queue.
+
+## ADR-0049 — DRM is a signed-token contract with an external licence server
+
+- Decision: Shomer does not run a licence server or packager. A title flagged `drm_required` gets a per-session DRM config (licence URLs + HS256 token the vendor verifies). Production fails closed without a provider; no offline copies of protected titles. Vendor packaging (CENC/CBCS) is an owner/vendor step.
+
+## ADR-0050 — Live events are separate from titles and use their own sessions
+
+- Decision: live events have their own tables and `live_sessions` (not `playback_sessions`, which are title/progress oriented) but share the concurrent-stream allowance. The stream URL lives in a staff-only table and is returned only by the authorised session API. Kids profiles are excluded (no live moderation). Going live is blocked by a trigger unless rights are confirmed and a stream exists.
+
+## ADR-0051 — Casting uses the default receiver and never carries DRM
+
+- Decision: web uses the Google Cast sender SDK (loaded on click, CSP allows gstatic) with the default media receiver; mobile uses react-native-google-cast and AirPlay. Casting is disabled for DRM titles because the default receiver cannot do licensing. While casting, the sender keeps the session alive.
+
+## ADR-0052 — "Viewers also watched" is k-anonymous in the database
+
+- Decision: a security-definer function aggregates co-viewing across non-kids profiles and returns a pair only when at least 5 distinct profiles share it (callers cannot lower the floor). No per-person data leaves the database.

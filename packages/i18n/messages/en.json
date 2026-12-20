@@ -94,7 +94,8 @@
     "myShomer": "My Shomer",
     "notifications": "Notifications",
     "profile": "Profile",
-    "plans": "Plans"
+    "plans": "Plans",
+    "live": "Live"
   },
   "Player": {
     "label": "Video player",
@@ -156,10 +157,15 @@
       "UNCONFIGURED": "Playback is not configured on this server.",
       "SESSION_ENDED": "Playback stopped because this stream was started elsewhere or timed out.",
       "FORBIDDEN": "This stream link is no longer valid.",
-      "UNSUPPORTED": "Your browser cannot play this video."
+      "UNSUPPORTED": "Your browser cannot play this video.",
+      "DRM_UNAVAILABLE": "Protected playback is not available yet. Please try again later."
     },
     "audioOnly": "Audio only",
-    "showVideo": "Show video"
+    "showVideo": "Show video",
+    "cast": "Cast",
+    "casting": "Playing on another screen",
+    "castFailed": "Could not start casting. Check that the device is on the same network.",
+    "drmTest": "DRM is simulated in TEST MODE"
   },
   "Pin": {
     "title": "Enter your parental PIN",
@@ -351,7 +357,8 @@
       "language": "language",
       "country": "country",
       "type": "format"
-    }
+    },
+    "alsoWatched": "Viewers also watched"
   },
   "Legal": {
     "draftNotice": "DRAFT — this text is a placeholder pending legal review. It is not final terms or advice.",
@@ -579,7 +586,8 @@
     "messages": {
       "welcome": "Welcome to Shomer. Your account is ready.",
       "renewal3d": "Your plan renews in 3 days. Pay with Mobile Money to keep access.",
-      "renewal1d": "Your plan ends tomorrow. Renew with Mobile Money to keep access."
+      "renewal1d": "Your plan ends tomorrow. Renew with Mobile Money to keep access.",
+      "liveSoon": "A live event you asked about is about to start. Open Shomer to join."
     },
     "unknown": "You have a new notification.",
     "ago": "{date}"
@@ -610,7 +618,8 @@
       "plans": "Plans and prices",
       "transactions": "Transactions",
       "vouchers": "Vouchers",
-      "partners": "Partners"
+      "partners": "Partners",
+      "live": "Live events"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -662,7 +671,9 @@
       "invalid": "Some fields are invalid.",
       "notFound": "Not found.",
       "upload": "The file could not be uploaded. Use a JPEG, PNG or WebP image under 10 MB.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "RIGHTS_NOT_CONFIRMED": "Confirm the broadcast rights before going live.",
+      "NO_STREAM": "Add the stream URL before going live."
     },
     "dashboard": {
       "title": "Dashboard",
@@ -753,7 +764,8 @@
       "episodeTitle": "Episode title",
       "rightsSummary": "Rights",
       "noRights": "No rights record yet.",
-      "manageRights": "Manage rights"
+      "manageRights": "Manage rights",
+      "drm": "Protected playback (DRM): needs a licence server; no downloads"
     },
     "rights": {
       "title": "Rights",
@@ -955,6 +967,38 @@
       "openTitle": "Open the draft title",
       "createTitle": "Create draft title",
       "note": "Note to the partner"
+    },
+    "live": {
+      "flagOff": "Live events are switched off for viewers. Turn on features.live_events in Settings to show them.",
+      "new": "New live event",
+      "description": "Description",
+      "startsAt": "Starts at",
+      "endsAt": "Ends at (optional)",
+      "requirement": "Access",
+      "free": "Free",
+      "plan": "Plan required",
+      "age": "Age rating",
+      "rightsHolder": "Rights holder / organiser",
+      "rightsConfirmed": "I confirm we have the rights to broadcast this",
+      "demo": "Demo event (shown as fictional)",
+      "status": {
+        "scheduled": "Scheduled",
+        "live": "Live",
+        "ended": "Ended",
+        "cancelled": "Cancelled"
+      },
+      "to": {
+        "scheduled": "Back to scheduled",
+        "live": "Go live",
+        "ended": "End event",
+        "cancelled": "Cancel event"
+      },
+      "rightsOk": "Rights confirmed",
+      "rightsMissing": "Rights not confirmed",
+      "streamUrl": "Stream playback URL (https, from your live provider)",
+      "streamSet": "set",
+      "streamMissing": "not set",
+      "replaySlug": "Replay title slug (optional)"
     }
   },
   "Billing": {
@@ -1224,7 +1268,17 @@
     "musicAddQueue": "Add to queue",
     "musicAdded": "Added to the queue",
     "musicPlayAll": "Play all",
-    "musicShuffleAll": "Shuffle"
+    "musicShuffleAll": "Shuffle",
+    "deniedDrm": "Protected playback is not available yet. Please try again later.",
+    "dlErr_DRM_NO_OFFLINE": "This title is protected and cannot be downloaded.",
+    "cast": "Cast to a screen",
+    "liveEvents": "Live events",
+    "liveNow": "Live now",
+    "liveEmpty": "No live events right now",
+    "liveEmptyBody": "When a live event is scheduled it will appear here.",
+    "liveKids": "Live events are not available on Kids profiles.",
+    "liveNotLive": "This event is not live right now.",
+    "liveEnded": "This live event has ended."
   },
   "Social": {
     "playlists": "Playlists",
@@ -1334,5 +1388,41 @@
     "playAll": "Play all",
     "addToQueue": "Add to queue",
     "added": "Added to the queue"
+  },
+  "Live": {
+    "title": "Live",
+    "liveNow": "Live now",
+    "upcoming": "Upcoming",
+    "past": "Past events",
+    "empty": "No live events yet. Check back soon.",
+    "kidsNone": "Live events are not available on Kids profiles.",
+    "demo": "Demo",
+    "free": "Free",
+    "plan": "Plan required",
+    "signIn": "Sign in to watch live events",
+    "notStarted": "This event has not started yet.",
+    "reminderOn": "Remind me",
+    "reminderOff": "Reminder on — turn off",
+    "endedMessage": "This live event has ended.",
+    "watchReplay": "Watch the replay",
+    "loading": "Connecting to the live stream…",
+    "liveBadge": "LIVE",
+    "testMode": "TEST MODE",
+    "retry": "Try again",
+    "player": "Live player",
+    "errors": {
+      "generic": "Something went wrong while loading the stream.",
+      "NETWORK": "You seem to be offline. Check your connection.",
+      "UNAUTHENTICATED": "Sign in to watch.",
+      "NO_PROFILE": "Choose a profile first.",
+      "REQUIRES_PLAN": "A plan is required to watch this event.",
+      "STREAM_LIMIT_REACHED": "You are already watching on the maximum number of screens.",
+      "KIDS_PROFILE": "Live events are not available on Kids profiles.",
+      "AGE_RESTRICTED": "This event is not suitable for this profile.",
+      "NOT_LIVE": "This event is not live right now.",
+      "NO_STREAM": "The stream is not available yet.",
+      "UNSUPPORTED": "This browser cannot play the stream.",
+      "ACCOUNT_SUSPENDED": "Your account is suspended."
+    }
   }
 }

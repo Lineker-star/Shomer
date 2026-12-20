@@ -154,6 +154,7 @@ export async function updateTitleAction(fd: FormData) {
         ? ("approved" as const)
         : ("pending" as const),
     is_free: free,
+    drm_required: fd.get("drm") === "on",
     featured_rank: optInt(fd, "featuredRank"),
     available_from: optDate(fd, "availableFrom"),
     available_until: optDate(fd, "availableUntil"),
@@ -777,4 +778,104 @@ export async function createTitleFromSubmissionAction(fd: FormData) {
   await ctx.db.from("access_rules").insert({ title_id: t.id, requirement: "plan" });
   await ctx.db.from("partner_submissions").update({ title_id: t.id }).eq("id", s.id);
   return ok(locale, `/titles/${t.id}`, "created");
+}
+
+// ------------------------------------------------------------------ live events (Release 3)
+
+const LIVE_ADMINS: Role[] = ["super_admin", "content_admin"];
+
+export async function createLiveEventAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, LIVE_ADMINS);
+  const schema = z.object({
+    slug: z.string().regex(SLUG).max(100),
+    title: z.string().min(1).max(200),
+    description: z.string().max(4000).nullable(),
+    startsAt: z.string().min(1),
+    requirement: z.enum(["free", "plan"]),
+    ageRating: z.enum(AGE_RATINGS),
+    rightsHolder: z.string().max(200).nullable(),
+  });
+  const p = schema.safeParse({
+    slug: str(fd, "slug").toLowerCase(),
+    title: str(fd, "title"),
+    description: optStr(fd, "description"),
+    startsAt: str(fd, "startsAt"),
+    requirement: fd.get("requirement"),
+    ageRating: fd.get("ageRating"),
+    rightsHolder: optStr(fd, "rightsHolder"),
+  });
+  const startsAt = optDate(fd, "startsAt");
+  const endsAt = optDate(fd, "endsAt");
+  if (!p.success || !startsAt) return fail(locale, "/live", "invalid");
+  const { data, error } = await ctx.db
+    .from("live_events")
+    .insert({
+      slug: p.data.slug,
+      title: p.data.title,
+      description: p.data.description,
+      starts_at: startsAt,
+      ends_at: endsAt,
+      requirement: p.data.requirement,
+      age_rating: p.data.ageRating,
+      rights_holder: p.data.rightsHolder,
+      rights_confirmed: fd.get("rightsConfirmed") === "on",
+      is_demo: fd.get("demo") === "on",
+      created_by: ctx.session.userId,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return fail(locale, "/live", errorCode(error?.message, error?.code));
+  return ok(locale, "/live", "saved");
+}
+
+export async function saveLiveStreamAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, LIVE_ADMINS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const url = str(fd, "url");
+  const mock = url === "mock";
+  if (!id.success || !(mock || /^https:\/\/\S+$/.test(url)))
+    return fail(locale, "/live", "invalid");
+  if (mock && getEnv().APP_ENV === "production") return fail(locale, "/live", "invalid");
+  const { error } = await ctx.db.from("live_event_streams").upsert({
+    event_id: id.data,
+    provider: mock ? "mock" : "external",
+    playback_url: url,
+    updated_at: new Date().toISOString(),
+  });
+  if (error) return fail(locale, "/live", errorCode(error.message, error.code));
+  return ok(locale, "/live", "saved");
+}
+
+export async function setLiveStatusAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, LIVE_ADMINS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const status = z.enum(["scheduled", "live", "ended", "cancelled"]).safeParse(fd.get("status"));
+  if (!id.success || !status.success) return fail(locale, "/live", "invalid");
+  const patch: { status: string; rights_confirmed?: boolean; ends_at?: string } = {
+    status: status.data,
+  };
+  if (fd.get("rightsConfirmed") === "on") patch.rights_confirmed = true;
+  if (status.data === "ended") patch.ends_at = new Date().toISOString();
+  const { error } = await ctx.db.from("live_events").update(patch).eq("id", id.data);
+  if (error) return fail(locale, "/live", errorCode(error.message, error.code));
+  return ok(locale, "/live", "saved");
+}
+
+export async function setLiveReplayAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, LIVE_ADMINS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const slug = str(fd, "slug");
+  if (!id.success || (slug && !SLUG.test(slug))) return fail(locale, "/live", "invalid");
+  let titleId: string | null = null;
+  if (slug) {
+    const { data } = await ctx.db.from("titles").select("id").eq("slug", slug).maybeSingle();
+    if (!data) return fail(locale, "/live", "notFound");
+    titleId = data.id;
+  }
+  const { error } = await ctx.db
+    .from("live_events")
+    .update({ replay_title_id: titleId })
+    .eq("id", id.data);
+  if (error) return fail(locale, "/live", errorCode(error.message, error.code));
+  return ok(locale, "/live", "saved");
 }

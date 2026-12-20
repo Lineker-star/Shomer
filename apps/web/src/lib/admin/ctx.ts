@@ -80,6 +80,7 @@ export const MODULE_ROLES: Record<string, Role[]> = {
   audit: ["super_admin"],
   settings: ["super_admin"],
   partners: ["super_admin", "content_admin"],
+  live: ["super_admin", "content_admin"],
   users: ["super_admin"],
   security: STAFF_ROLES,
 };

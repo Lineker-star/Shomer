@@ -1,19 +1,52 @@
 {
-  "cli": { "version": ">= 16.0.0", "appVersionSource": "remote" },
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
   "build": {
     "preview": {
       "distribution": "internal",
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_STORE_BUILD": "false" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_STORE_BUILD": "false"
+      },
+      "ios": {
+        "simulator": false
+      }
     },
     "production-apk": {
-      "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_STORE_BUILD": "false" }
+      "android": {
+        "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_STORE_BUILD": "false"
+      }
     },
     "production-store": {
-      "android": { "buildType": "app-bundle" },
-      "env": { "EXPO_PUBLIC_STORE_BUILD": "true" }
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_STORE_BUILD": "true"
+      }
+    },
+    "production-ios-store": {
+      "ios": {},
+      "env": {
+        "EXPO_PUBLIC_STORE_BUILD": "true"
+      }
     }
   },
-  "submit": { "production-store": { "android": { "track": "internal" } } }
+  "submit": {
+    "production-store": {
+      "android": {
+        "track": "internal"
+      }
+    },
+    "production-ios-store": {
+      "ios": {}
+    }
+  }
 }

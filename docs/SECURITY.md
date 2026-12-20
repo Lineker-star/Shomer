@@ -48,3 +48,7 @@ to this level of protection before `allow_download` is enabled for their titles.
 
 CodeQL, gitleaks and `pnpm audit --prod --audit-level high` run in `security.yml` (also weekly). Dependabot is configured. Enable
 GitHub secret scanning + push protection and branch protection in repo settings (owner action).
+
+## DRM (R3, unverified)
+
+Titles flagged `drm_required` use a vendor licence server (see ADR-0049). Without a configured provider they are refused in production. Offline copies of protected titles are not allowed. Casting is disabled for them. Live-event stream URLs are returned only to authorised sessions but are not individually token-protected once handed out; use the provider’s signed/expiring playback URLs for premium events.

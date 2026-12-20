@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { signOutAction } from "@/lib/actions/auth";
+import { liveEnabled } from "@/lib/live";
 import { getActiveProfile, getSession } from "@/lib/session";
 import { Avatar } from "./Avatar";
 import { LogoMark, Wordmark } from "./Logo";
@@ -53,6 +54,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
       </header>
     );
   }
+  const live = await liveEnabled();
   const links = [
     { href: "/", label: t("Nav.home") },
     { href: "/explore?type=films", label: t("Nav.films") },
@@ -60,8 +62,9 @@ export async function SiteHeader({ locale }: { locale: string }) {
     { href: "/explore?type=kids", label: t("Nav.kids") },
     { href: "/explore?type=music", label: t("Nav.music") },
     { href: "/explore", label: t("Nav.explore") },
+    ...(live ? [{ href: "/live", label: t("Nav.live") }] : []),
     { href: "/pricing", label: t("Nav.plans") },
-  ] as const;
+  ] as { href: string; label: string }[];
   return (
     <header className="border-b border-border bg-surface">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
@@ -90,7 +93,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
         <form
           action={`/${locale}/search`}
           role="search"
-          className="ms-auto flex min-w-0 flex-1 items-center gap-2 md:max-w-xs"
+          className="ms-auto flex min-w-56 flex-1 items-center gap-2 md:max-w-xs"
         >
           <label htmlFor="site-search" className="sr-only">
             {t("Search.label")}
@@ -106,7 +109,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
           />
           <button
             type="submit"
-            className="min-h-11 rounded-md border border-border bg-surface-2 px-4 text-sm text-text hover:border-primary"
+            className="min-h-11 shrink-0 rounded-md border border-border bg-surface-2 px-4 text-sm text-text hover:border-primary"
           >
             {t("Search.submit")}
           </button>

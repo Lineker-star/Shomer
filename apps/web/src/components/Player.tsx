@@ -30,6 +30,10 @@ export interface PlayerLabels {
   nextIn: string;
   cancel: string;
   testMode: string;
+  cast: string;
+  casting: string;
+  castFailed: string;
+  drmTest: string;
   retry: string;
   errorTitle: string;
   dataUse: string;
@@ -41,6 +45,15 @@ interface SessionInfo {
   sessionId: string;
   manifestUrl: string;
   testMode: boolean;
+  drm?: {
+    testMode: boolean;
+    systems: {
+      widevine?: { licenseUrl: string };
+      playready?: { licenseUrl: string };
+      fairplay?: { licenseUrl: string; certificateUrl: string };
+    };
+    token: string;
+  } | null;
   maxQuality: string;
   watermark: boolean;
   resumeAt: number;
@@ -51,6 +64,48 @@ interface SessionInfo {
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const HEARTBEAT_MS = 20_000;
+
+type DrmInfo = NonNullable<SessionInfo["drm"]>;
+/** hls.js EME configuration from the server-issued DRM config; the licence token travels as a Bearer header. */
+function drmSystemsFor(d: DrmInfo) {
+  const auth = (xhr: XMLHttpRequest) => xhr.setRequestHeader("Authorization", `Bearer ${d.token}`);
+  const out: Record<string, unknown> = {};
+  if (d.systems.widevine)
+    out["com.widevine.alpha"] = {
+      licenseUrl: d.systems.widevine.licenseUrl,
+      licenseXhrSetup: auth,
+    };
+  if (d.systems.playready)
+    out["com.microsoft.playready"] = {
+      licenseUrl: d.systems.playready.licenseUrl,
+      licenseXhrSetup: auth,
+    };
+  if (d.systems.fairplay)
+    out["com.apple.fps"] = {
+      licenseUrl: d.systems.fairplay.licenseUrl,
+      serverCertificateUrl: d.systems.fairplay.certificateUrl,
+      licenseXhrSetup: auth,
+    };
+  return out;
+}
+
+interface CastWindow {
+  __onGCastApiAvailable?: (ok: boolean) => void;
+  // The Cast SDK is untyped; only the calls used below are described.
+  cast?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  chrome?: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+}
+function loadCastSdk(): Promise<void> {
+  const w = window as unknown as CastWindow;
+  if (w.cast?.framework) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    w.__onGCastApiAvailable = (ok) => (ok ? resolve() : reject(new Error("cast")));
+    const el = document.createElement("script");
+    el.src = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
+    el.onerror = () => reject(new Error("cast"));
+    document.head.appendChild(el);
+  });
+}
 const btn =
   "inline-flex min-h-11 min-w-11 items-center justify-center rounded-md bg-surface-2 px-3 text-sm text-text hover:bg-border focus-visible:outline-2";
 
@@ -100,6 +155,7 @@ export function Player(props: {
   const [countdown, setCountdown] = useState<number | null>(null);
   const [wm, setWm] = useState({ x: 8, y: 8 });
   const [attempt, setAttempt] = useState(0);
+  const [castMsg, setCastMsg] = useState<string | null>(null);
 
   const send = useCallback((end: boolean) => {
     const v = video.current;
@@ -165,7 +221,12 @@ export function Player(props: {
         setState("ready");
       };
       if (HlsLib.isSupported()) {
-        const h = new HlsLib({ capLevelToPlayerSize: true, enableWorker: true });
+        const drmCfg = s.drm && !s.drm.testMode ? drmSystemsFor(s.drm) : null;
+        const h = new HlsLib({
+          capLevelToPlayerSize: true,
+          enableWorker: true,
+          ...(drmCfg ? { emeEnabled: true, drmSystems: drmCfg } : {}),
+        });
         hls.current = h;
         h.on(HlsLib.Events.MANIFEST_PARSED, (_e, m) => {
           setLevels(m.levels.map((l, index) => ({ index, height: l.height, bitrate: l.bitrate })));
@@ -263,6 +324,33 @@ export function Player(props: {
   function fullscreen() {
     if (document.fullscreenElement) void document.exitFullscreen();
     else void box.current?.requestFullscreen?.();
+  }
+  async function cast() {
+    const v = video.current as
+      (HTMLVideoElement & { webkitShowPlaybackTargetPicker?: () => void }) | null;
+    setCastMsg(null);
+    // Safari: native AirPlay picker.
+    if (v?.webkitShowPlaybackTargetPicker) return v.webkitShowPlaybackTargetPicker();
+    try {
+      await loadCastSdk();
+      const w = window as unknown as CastWindow;
+      const ctx = w.cast.framework.CastContext.getInstance();
+      ctx.setOptions({
+        receiverApplicationId: w.chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+        autoJoinPolicy: w.chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+      });
+      await ctx.requestSession();
+      const session = ctx.getCurrentSession();
+      const url = new URL(info.current?.manifestUrl ?? "", location.href).toString();
+      const mi = new w.chrome.cast.media.MediaInfo(url, "application/x-mpegurl");
+      mi.metadata = new w.chrome.cast.media.GenericMediaMetadata();
+      await session.loadMedia(new w.chrome.cast.media.LoadRequest(mi));
+      video.current?.pause();
+      setCastMsg(L.casting);
+    } catch (e) {
+      // Closing the device picker is not an error.
+      if ((e as { message?: string; code?: string })?.code !== "cancel") setCastMsg(L.castFailed);
+    }
   }
   function pip() {
     const v = video.current as
@@ -411,6 +499,16 @@ export function Player(props: {
               </button>
             ) : null}
           </div>
+        ) : null}
+        {castMsg ? (
+          <p role="status" className="absolute end-2 top-2 rounded-sm bg-surface px-2 py-1 text-xs">
+            {castMsg}
+          </p>
+        ) : null}
+        {meta?.drm?.testMode ? (
+          <p className="absolute start-2 top-10 rounded-sm bg-warning px-2 py-1 text-xs font-bold text-bg">
+            {L.drmTest}
+          </p>
         ) : null}
         {meta?.testMode ? (
           <p className="absolute start-2 top-2 rounded-sm bg-warning px-2 py-1 text-xs font-bold text-bg">
@@ -592,6 +690,11 @@ export function Player(props: {
                 ))}
               </select>
             </label>
+          ) : null}
+          {meta && !(meta.drm && !meta.drm.testMode) && !props.audioOnly ? (
+            <button type="button" className={btn} onClick={() => void cast()}>
+              {L.cast}
+            </button>
           ) : null}
           <button type="button" className={btn} onClick={pip}>
             {L.pip}

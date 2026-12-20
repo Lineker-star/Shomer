@@ -177,11 +177,19 @@
 - [x] Music queue and mini-player (web): persistent audio-only queue across navigation, shuffle, repeat off/all/one, Media Session lock-screen controls, "Play all"/"Shuffle"/"Add to queue" on playlists and music titles; each track starts a normal playback session so rights/plan/concurrency are enforced per track
 - [x] Mobile music queue and mini-player: in-memory queue (cleared when the profile changes), background audio and lock-screen controls via expo-video, shuffle/repeat, Play all on the Music tab, add-to-queue on music titles; opening a video pauses it. Type-checked, linted and bundled only; never run on a device.
 - Still not built or verified: push/offline/payment adapters verified against real services, any run of the Android app on a device, Phase 11
-- Phase 11 (R3: iOS, DRM, live events, casting) needs Apple/DRM-vendor accounts and cannot be built or verified here.
+
+## Phase 11 — R3: iOS, DRM, live events, casting, recommendations v2: BUILT, NOT VERIFIED ON REAL SERVICES
+
+- [x] DRM plumbing: `titles.drm_required` (admin toggle), vendor-neutral `GenericDrmProvider` (Widevine/PlayReady/FairPlay licence URLs + HS256 licence token, unit-tested), `MockDrmProvider` (TEST MODE, outside production only). Fails closed: a DRM title is never served in production without a configured provider (503 `DRM_UNAVAILABLE`); protected titles cannot be downloaded (`DRM_NO_OFFLINE`; offline DRM licences are not built). Web (hls.js EME) and mobile (expo-video `drm`) consume the config. NOT verified against any licence server or DRM-packaged content.
+- [x] Live events: `live_events` / `live_event_streams` (stream URL hidden from public RLS) / `live_event_reminders` / `live_sessions`; going live requires confirmed rights and a stream (DB trigger); access by status, kids (never), age, plan, shared concurrent-stream limit; web `/live` and `/live/[slug]` (hls.js live player, heartbeat, reminders, replay link), reminder notifications queued by the maintenance job (in-app and Web Push), admin module `/admin/live` (create, stream URL, go live/end/cancel, replay title), mobile Live screen; feature flag `features.live_events`; TEST MODE stream via the bundled clip. No live chat. NOT verified against a real live encoder/provider.
+- [x] Casting: web Cast button (Google Cast sender SDK with the default media receiver; native AirPlay picker on Safari), hidden for DRM and audio-only; mobile Chromecast (`react-native-google-cast`) and AirPlay (`VideoAirPlayButton`). Unverified on devices; the stream URL must be publicly reachable by the receiver.
+- [x] iOS: Expo iOS config (bundle id, background audio, universal links), EAS iOS profiles, `/.well-known/apple-app-site-association` and `assetlinks.json` routes driven by env; bundles for iOS and Android with `expo export`. No Apple sign-in because the app has no social logins (App Store rule 4.8 not triggered). Never built with Xcode/EAS or run on an iPhone.
+- [x] Recommendations v2: "Viewers also watched" from a k-anonymous co-viewing function (≥5 distinct non-kids profiles per pair; DB-tested).
+- Not built: offline DRM licences, live chat/moderation, smart-TV app, Apple/Google account setup and store submission (owner).
 
 ## Next step
 
-- Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining engineering: device verification of the app, then Phase 11 once Apple/DRM accounts exist.
+- Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining work is verification with real services and devices (see each section) and owner account setup.
 
 ## How to see it working
 

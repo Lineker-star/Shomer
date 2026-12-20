@@ -36,6 +36,8 @@ export function buildCsp(i: HeaderInput): string {
       "'unsafe-inline'",
       ...(i.isDev ? ["'unsafe-eval'"] : []),
       "https://challenges.cloudflare.com",
+      // Google Cast sender SDK, loaded only when a viewer presses Cast.
+      "https://www.gstatic.com",
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", ...(supa ? [supa] : []), ...(media ? [media] : [])],
