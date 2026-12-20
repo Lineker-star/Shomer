@@ -1,3 +1,4 @@
+import { QueueButtons } from "@/components/music/QueueButtons";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -256,6 +257,18 @@ export default async function TitlePage({ params }: Props) {
                 {tt("Common.addToList")}
               </Button>
             )}
+            {session && profile && !profile.isKids && d.type === "music_video" ? (
+              <QueueButtons
+                single
+                tracks={[{ slug: d.slug, title: d.title }]}
+                labels={{
+                  playAll: tt("Music.playAll"),
+                  shuffle: tt("Music.shuffle"),
+                  addToQueue: tt("Music.addToQueue"),
+                  added: tt("Music.added"),
+                }}
+              />
+            ) : null}
             {playlists.length > 0 ? (
               <form action={addToPlaylistAction} className="flex items-center gap-2">
                 <input type="hidden" name="locale" value={locale} />

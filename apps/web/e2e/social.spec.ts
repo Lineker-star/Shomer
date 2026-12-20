@@ -104,6 +104,18 @@ test.describe("follow, playlists, history-based rail, reset", () => {
     await page.getByRole("link", { name: /E2E Worship/ }).click();
     await expect(page.locator("#main")).toContainText("E2E Song A");
 
+    // Music queue: the mini-player appears, survives navigation, and exposes the queue.
+    await page.getByRole("button", { name: "Play all" }).click();
+    const player = page.getByRole("region", { name: "Music player" });
+    await expect(player).toContainText("E2E Song A");
+    await player.getByRole("button", { name: "Shuffle" }).click();
+    await player.getByRole("button", { name: "Queue" }).click();
+    await expect(player.getByRole("listitem")).toHaveCount(1);
+    await page.getByRole("link", { name: "Shomer" }).first().click();
+    await expect(player).toContainText("E2E Song A");
+    await page.goto("/en/playlists");
+    await page.getByRole("link", { name: /E2E Worship/ }).click();
+
     // A finished viewing of song A makes song B appear under "Because you watched".
     const { data: prof } = await svc()
       .from("viewer_profiles")

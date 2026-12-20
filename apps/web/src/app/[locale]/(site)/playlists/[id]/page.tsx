@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { QueueButtons } from "@/components/music/QueueButtons";
 import { CatalogCard } from "@/components/CatalogCard";
 import { SubmitButton } from "@/components/forms";
 import { deletePlaylistAction, removeFromPlaylistAction } from "@/lib/actions/social";
@@ -14,6 +15,7 @@ export default async function PlaylistPage({ params }: Props) {
   setRequestLocale(locale);
   const { profile } = await requireProfile(locale);
   const t = await getTranslations({ locale, namespace: "Social" });
+  const tm = await getTranslations({ locale, namespace: "Music" });
   const pl = await getPlaylist(locale, id, profile);
   if (!pl) notFound();
   return (
@@ -26,6 +28,19 @@ export default async function PlaylistPage({ params }: Props) {
           <SubmitButton>{t("deletePlaylist")}</SubmitButton>
         </form>
       </div>
+      {pl.cards.some((c) => c.type === "music_video") ? (
+        <QueueButtons
+          tracks={pl.cards
+            .filter((c) => c.type === "music_video")
+            .map((c) => ({ slug: c.slug, title: c.title }))}
+          labels={{
+            playAll: tm("playAll"),
+            shuffle: tm("shuffle"),
+            addToQueue: tm("addToQueue"),
+            added: tm("added"),
+          }}
+        />
+      ) : null}
       {pl.cards.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface p-6 text-text-2">
           {t("playlistEmpty")}

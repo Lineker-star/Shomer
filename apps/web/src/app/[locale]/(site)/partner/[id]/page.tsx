@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Field, inputClass, Notice, SubmitButton } from "@/components/forms";
+import { MasterUpload } from "@/components/MasterUpload";
 import { saveSubmissionAction, submitSubmissionAction } from "@/lib/actions/partner";
 import { first } from "@/lib/auth-errors";
 import { requirePartner } from "@/lib/partner";
@@ -182,6 +183,38 @@ export default async function SubmissionPage({ params, searchParams }: Props) {
           </div>
         ) : null}
       </form>
+
+      {!isNew && editable ? (
+        <section
+          aria-labelledby="m-up"
+          className="grid gap-2 rounded-lg border border-border bg-surface p-4"
+        >
+          <h2 id="m-up" className="text-fluid-base font-semibold">
+            {t("master.title")}
+          </h2>
+          <p className="text-sm text-text-2">
+            {s?.master_size ? t("master.have") : t("master.hint")}
+          </p>
+          <MasterUpload
+            submissionId={id}
+            supabaseUrl={process.env.NEXT_PUBLIC_SUPABASE_URL ?? ""}
+            anonKey={process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? ""}
+            hasMaster={Boolean(s?.master_path)}
+            labels={{
+              choose: t("master.choose"),
+              upload: t("master.upload"),
+              uploading: t("master.uploading"),
+              done: t("master.done"),
+              have: t("master.have"),
+              badType: t("master.badType"),
+              tooLarge: t("master.tooLarge"),
+              failed: t("master.failed"),
+              offline: t("master.offline"),
+            }}
+          />
+        </section>
+      ) : null}
+      {isNew ? <p className="text-sm text-text-2">{t("master.saveFirst")}</p> : null}
     </div>
   );
 }

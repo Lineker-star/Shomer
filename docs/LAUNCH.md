@@ -33,3 +33,5 @@ Legend: ✅ done in code · 🟡 needs owner/account · ⬜ not started
 - Regional cards: set `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH` and/or `PAYSTACK_SECRET_KEY`; test each in the provider sandbox before enabling.
 - Offline downloads in production need the media worker deployed with R2 and `offline.mp4` produced by the transcoder.
 - Partner portal: set `features.partner_portal` to true in Settings, then invite partners from Admin > Partners (they must sign up first).
+- CinetPay: set `CINETPAY_API_KEY`, `CINETPAY_SITE_ID`, `CINETPAY_SECRET_KEY` and add the notify URL `https://<domain>/api/webhooks/cinetpay` in its dashboard.
+- Partner masters: raise Supabase Storage global upload limit (Project settings > Storage) to match the 5 GB bucket cap, or masters above the global limit will be rejected.

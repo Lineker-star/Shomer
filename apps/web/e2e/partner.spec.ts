@@ -64,6 +64,28 @@ test.describe("partner portal", () => {
     await expect(page.getByRole("link", { name: /E2E Partner Film/ })).toBeVisible();
   });
 
+  test("partner uploads a master file straight to private storage", async ({ page }) => {
+    const db = svc();
+    const sub = await db
+      .from("partner_submissions")
+      .insert({ partner_id: partnerId, title: "E2E Master", rights_holder: "E2E Studio" })
+      .select("id")
+      .single();
+    await signIn(page, acc);
+    await page.goto(`/en/partner/${sub.data!.id}`);
+    await page.getByLabel("Choose a video file").setInputFiles("mock-media/offline.mp4");
+    await page.getByRole("button", { name: "Upload master" }).click();
+    await expect(page.getByText("Master uploaded.")).toBeVisible({ timeout: 60_000 });
+    const row = await db
+      .from("partner_submissions")
+      .select("master_path,master_size")
+      .eq("id", sub.data!.id)
+      .single();
+    expect(row.data!.master_path).toContain(`partners/${partnerId}/${sub.data!.id}/`);
+    expect(row.data!.master_size).toBeGreaterThan(0);
+    await db.storage.from("partner-masters").remove([row.data!.master_path!]);
+  });
+
   test("portal is hidden when the flag is off", async ({ page }) => {
     await svc()
       .from("app_config")

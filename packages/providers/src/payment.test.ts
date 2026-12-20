@@ -4,6 +4,7 @@ import {
   FlutterwaveProvider,
   MockPaymentProvider,
   NotchPayProvider,
+  CinetPayProvider,
   PaystackProvider,
 } from "./payment";
 
@@ -191,5 +192,105 @@ describe("paystack provider", () => {
     });
     expect(sent).toMatchObject({ amount: 2000, currency: "NGN", reference: "ours-1" });
     expect((await prov.fetchPayment("ours-1")).status).toBe("cancelled");
+  });
+});
+
+describe("cinetpay provider", () => {
+  const cfg = { apiKey: "ak", siteId: "123", secretKey: "sk" };
+  const ref = "0b1c2d3e-1111-4222-8333-444455556666";
+  const fields: Record<string, string> = {
+    cpm_site_id: "123",
+    cpm_trans_id: ref.replace(/-/g, ""),
+    cpm_trans_date: "2026-12-20",
+    cpm_amount: "1000",
+    cpm_currency: "XOF",
+    signature: "s",
+    payment_method: "OM",
+    cel_phone_num: "",
+    cpm_phone_prefixe: "225",
+    cpm_language: "fr",
+    cpm_version: "V2",
+    cpm_payment_config: "SINGLE",
+    cpm_page_action: "PAYMENT",
+    cpm_custom: "",
+    cpm_designation: "Shomer",
+    cpm_error_message: "SUCCES",
+    cpm_result: "00",
+    cpm_payid: "P1",
+  };
+  const token = (f: Record<string, string>) =>
+    createHmac("sha256", "sk")
+      .update(
+        [
+          "cpm_site_id",
+          "cpm_trans_id",
+          "cpm_trans_date",
+          "cpm_amount",
+          "cpm_currency",
+          "signature",
+          "payment_method",
+          "cel_phone_num",
+          "cpm_phone_prefixe",
+          "cpm_language",
+          "cpm_version",
+          "cpm_payment_config",
+          "cpm_page_action",
+          "cpm_custom",
+          "cpm_designation",
+          "cpm_error_message",
+        ]
+          .map((k) => f[k] ?? "")
+          .join(""),
+      )
+      .digest("hex");
+  const p = new CinetPayProvider(cfg);
+  it("verifies x-token and restores our UUID reference", () => {
+    const body = new URLSearchParams(fields).toString();
+    const ev = p.verifyWebhook(body, new Headers({ "x-token": token(fields) }));
+    expect(ev).toMatchObject({
+      status: "succeeded",
+      reference: ref,
+      amountMinor: 1000,
+      currency: "XOF",
+    });
+    expect(() => p.verifyWebhook(body, new Headers({ "x-token": "00" }))).toThrow("BAD_SIGNATURE");
+    const tampered = new URLSearchParams({ ...fields, cpm_amount: "1" }).toString();
+    expect(() => p.verifyWebhook(tampered, new Headers({ "x-token": token(fields) }))).toThrow(
+      "BAD_SIGNATURE",
+    );
+    const other = { ...fields, cpm_site_id: "999" };
+    expect(() =>
+      p.verifyWebhook(
+        new URLSearchParams(other).toString(),
+        new Headers({ "x-token": token(other) }),
+      ),
+    ).toThrow("BAD_SIGNATURE");
+  });
+  it("creates a hosted payment and checks status", async () => {
+    let sent: Record<string, unknown> = {};
+    const http = (async (u: string, init?: RequestInit) => {
+      sent = JSON.parse(String(init?.body));
+      if (u.endsWith("/v2/payment"))
+        return new Response(
+          JSON.stringify({ code: "201", data: { payment_url: "https://pay.test/c" } }),
+        );
+      return new Response(JSON.stringify({ code: "00", data: { status: "ACCEPTED" } }));
+    }) as unknown as typeof fetch;
+    const prov = new CinetPayProvider(cfg, http);
+    const r = await prov.createCheckout({
+      ...input,
+      reference: ref,
+      currency: "XOF",
+      amountMinor: 1000,
+      callbackUrl: "https://x.test/en/checkout/pending/abc",
+    });
+    expect(r.redirectUrl).toBe("https://pay.test/c");
+    expect(sent).toMatchObject({
+      transaction_id: ref.replace(/-/g, ""),
+      amount: 1000,
+      site_id: "123",
+      notify_url: "https://x.test/api/webhooks/cinetpay",
+    });
+    expect((await prov.fetchPayment(ref)).status).toBe("succeeded");
   });
 });

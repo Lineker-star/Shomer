@@ -51,6 +51,9 @@ const schema = z.object({
   FLUTTERWAVE_SECRET_KEY: str(),
   FLUTTERWAVE_WEBHOOK_HASH: str(),
   PAYSTACK_SECRET_KEY: str(),
+  CINETPAY_API_KEY: str(),
+  CINETPAY_SITE_ID: str(),
+  CINETPAY_SECRET_KEY: str(),
 
   RESEND_API_KEY: str(),
   EMAIL_FROM: str(),
@@ -159,6 +162,13 @@ export function parseEnv(source: Record<string, string | undefined>): Env {
       "FLUTTERWAVE_SECRET_KEY",
       "FLUTTERWAVE_WEBHOOK_HASH",
     ], "when PAYMENT_PROVIDERS includes flutterwave");
+  }
+  if (providers.includes("cinetpay")) {
+    require([
+      "CINETPAY_API_KEY",
+      "CINETPAY_SITE_ID",
+      "CINETPAY_SECRET_KEY",
+    ], "when PAYMENT_PROVIDERS includes cinetpay");
   }
   if (providers.includes("paystack")) {
     require(["PAYSTACK_SECRET_KEY"], "when PAYMENT_PROVIDERS includes paystack");

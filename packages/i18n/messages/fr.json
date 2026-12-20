@@ -1260,7 +1260,7 @@
     "fHolder": "Titulaire des droits",
     "fRightsNotes": "Notes sur les droits",
     "fMaster": "Lien du fichier master (https)",
-    "fMasterHint": "Un lien de téléchargement privé vers la vidéo master. L’envoi des masters ici n’est pas encore disponible.",
+    "fMasterHint": "Un lien de téléchargement privé vers la vidéo master, si vous préférez un lien à un envoi.",
     "fEvidence": "Justificatif de droits (PDF, PNG ou JPEG)",
     "evidenceHave": "Justificatif déjà envoyé. Choisissez un fichier pour le remplacer.",
     "evidenceHint": "Un contrat ou une licence, 10 Mo maximum.",
@@ -1277,6 +1277,42 @@
       "teaching": "Enseignement",
       "short": "Court métrage",
       "trailer": "Bande-annonce"
+    },
+    "master": {
+      "title": "Envoyer le fichier master",
+      "hint": "MP4, MOV ou MKV, jusqu’à 5 Go. Il va directement dans un stockage privé et n’est visible que par l’équipe Shomer.",
+      "saveFirst": "Enregistrez d’abord le brouillon, puis vous pourrez envoyer le fichier master ici.",
+      "choose": "Choisir un fichier vidéo",
+      "upload": "Envoyer le master",
+      "uploading": "Envoi en cours… gardez cette page ouverte.",
+      "done": "Master envoyé.",
+      "have": "Un fichier master est déjà envoyé. Choisissez un fichier pour le remplacer.",
+      "badType": "Utilisez un fichier vidéo MP4, MOV ou MKV.",
+      "tooLarge": "Le fichier dépasse 5 Go.",
+      "failed": "L’envoi a échoué. Vérifiez votre connexion et réessayez.",
+      "offline": "Vous êtes hors ligne. Reconnectez-vous et réessayez."
     }
+  },
+  "Music": {
+    "region": "Lecteur de musique",
+    "play": "Lecture",
+    "pause": "Pause",
+    "next": "Piste suivante",
+    "prev": "Piste précédente",
+    "shuffle": "Aléatoire",
+    "repeatOff": "Répétition : désactivée",
+    "repeatAll": "Répétition : tout",
+    "repeatOne": "Répétition : cette piste",
+    "queue": "File d’attente",
+    "closeQueue": "Fermer la file",
+    "clear": "Vider la file",
+    "remove": "Retirer de la file",
+    "empty": "Rien en lecture",
+    "loading": "Chargement…",
+    "error": "Impossible de lire cette piste. Touchez lecture pour réessayer.",
+    "nowPlaying": "En cours de lecture",
+    "playAll": "Tout lire",
+    "addToQueue": "Ajouter à la file",
+    "added": "Ajouté à la file"
   }
 }

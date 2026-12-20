@@ -10,6 +10,7 @@ import {
 } from "@shomer/core";
 import {
   MockPaymentProvider,
+  CinetPayProvider,
   FlutterwaveProvider,
   NotchPayProvider,
   PaystackProvider,
@@ -55,6 +56,18 @@ export function getPaymentProvider(id?: string): PaymentProvider {
   }
   if (want === "paystack" && env.PAYSTACK_SECRET_KEY) {
     return new PaystackProvider({ secretKey: env.PAYSTACK_SECRET_KEY });
+  }
+  if (
+    want === "cinetpay" &&
+    env.CINETPAY_API_KEY &&
+    env.CINETPAY_SITE_ID &&
+    env.CINETPAY_SECRET_KEY
+  ) {
+    return new CinetPayProvider({
+      apiKey: env.CINETPAY_API_KEY,
+      siteId: env.CINETPAY_SITE_ID,
+      secretKey: env.CINETPAY_SECRET_KEY,
+    });
   }
   if (want === "mock" && env.APP_ENV !== "production") return new MockPaymentProvider(mockSecret());
   throw new BillingError("PROVIDER_UNAVAILABLE");
@@ -328,11 +341,11 @@ export async function reconcilePending(): Promise<{
   return { checked: data?.length ?? 0, fulfilled, expired };
 }
 
-/** Card checkout needs a provider with a hosted card page (Flutterwave/Paystack); NotchPay and the mock only do mobile money here. */
+/** Card checkout needs a provider with a hosted card page (Flutterwave/Paystack/CinetPay); NotchPay and the mock only do mobile money here. */
 export function cardCheckoutAvailable(): boolean {
   try {
     const id = getPaymentProvider().id;
-    return id === "flutterwave" || id === "paystack";
+    return id === "flutterwave" || id === "paystack" || id === "cinetpay";
   } catch {
     return false;
   }

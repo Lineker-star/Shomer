@@ -38,8 +38,14 @@ export default async function PartnersAdmin({ params, searchParams }: Props) {
   // Short-lived links to the private evidence files (service role, after the role gate above).
   const svc = adminClient();
   const links = new Map<string, string>();
+  const masters = new Map<string, string>();
   for (const s of subs ?? []) {
-    if (!s.evidence_path || !svc) continue;
+    if (!svc) continue;
+    if (s.master_path) {
+      const m = await svc.storage.from("partner-masters").createSignedUrl(s.master_path, 600);
+      if (m.data?.signedUrl) masters.set(s.id, m.data.signedUrl);
+    }
+    if (!s.evidence_path) continue;
     const { data } = await svc.storage
       .from("rights-evidence")
       .createSignedUrl(s.evidence_path, 120);
@@ -143,6 +149,18 @@ export default async function PartnersAdmin({ params, searchParams }: Props) {
                     target="_blank"
                   >
                     {tp("fMaster")}
+                  </a>
+                </p>
+              ) : null}
+              {masters.get(s.id) ? (
+                <p className="text-sm">
+                  <a
+                    className="underline"
+                    href={masters.get(s.id)}
+                    rel="noopener noreferrer"
+                    target="_blank"
+                  >
+                    {tp("master.title")} ({Math.round(Number(s.master_size ?? 0) / 1048576)} MB)
                   </a>
                 </p>
               ) : null}

@@ -36,7 +36,7 @@ export interface ProviderPaymentStatus {
 }
 
 export interface PaymentProvider {
-  readonly id: "mock" | "notchpay" | "flutterwave" | "paystack";
+  readonly id: "mock" | "notchpay" | "flutterwave" | "paystack" | "cinetpay";
   readonly testMode: boolean;
   createCheckout(input: CheckoutInput): Promise<CheckoutResult>;
   /** Throws when the signature is wrong. Never trusts the body before the signature check. */
@@ -391,5 +391,127 @@ export class PaystackProvider implements PaymentProvider {
       status: PaystackProvider.map(j.data?.status),
       providerReference: j.data?.reference ?? null,
     };
+  }
+}
+
+/**
+ * CinetPay (hosted checkout; XOF, XAF, CDF, GNF; mobile money and cards). Written from CinetPay's public v2 documentation,
+ * NOT yet run against its sandbox. Its transaction ids must be alphanumeric, so our UUID reference is sent without hyphens
+ * and restored on the way back. The webhook is form-encoded with an "x-token" header: HMAC-SHA256 (secret key) over the
+ * concatenated notification fields. The body is never trusted for the outcome: the caller re-checks with fetchPayment.
+ */
+export class CinetPayProvider implements PaymentProvider {
+  readonly id = "cinetpay" as const;
+  readonly testMode: boolean;
+  constructor(
+    private readonly cfg: { apiKey: string; siteId: string; secretKey: string; baseUrl?: string },
+    private readonly http: Fetch = fetch,
+  ) {
+    // CinetPay has no key prefix for sandbox; sandbox accounts are separate sites, so we cannot detect it. Be conservative.
+    this.testMode = false;
+  }
+  private get base() {
+    return this.cfg.baseUrl ?? "https://api-checkout.cinetpay.com";
+  }
+  private static toTx = (ref: string) => ref.replace(/-/g, "");
+  private static fromTx = (tx: string) =>
+    /^[0-9a-f]{32}$/i.test(tx)
+      ? `${tx.slice(0, 8)}-${tx.slice(8, 12)}-${tx.slice(12, 16)}-${tx.slice(16, 20)}-${tx.slice(20)}`
+      : tx;
+  async createCheckout(i: CheckoutInput): Promise<CheckoutResult> {
+    const tx = CinetPayProvider.toTx(i.reference);
+    const r = await this.http(`${this.base}/v2/payment`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        apikey: this.cfg.apiKey,
+        site_id: this.cfg.siteId,
+        transaction_id: tx,
+        amount: fromMinorUnits(i.amountMinor, i.currency),
+        currency: i.currency,
+        description: i.description.slice(0, 120),
+        notify_url: `${new URL(i.callbackUrl).origin}/api/webhooks/cinetpay`,
+        return_url: i.callbackUrl,
+        channels: i.method === "card" ? "CREDIT_CARD" : "MOBILE_MONEY",
+        lang: "fr",
+        customer_id: tx.slice(0, 12),
+        customer_name: "Shomer",
+        customer_surname: "Viewer",
+        customer_email: i.email,
+        ...(i.phone ? { customer_phone_number: i.phone } : {}),
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    const j = (await r.json()) as { code?: string; data?: { payment_url?: string } };
+    if (!r.ok || j.code !== "201" || !j.data?.payment_url) throw new Error("PROVIDER_ERROR");
+    return { providerReference: tx, redirectUrl: j.data.payment_url };
+  }
+  private static map(s: string | undefined): ProviderStatus {
+    switch ((s ?? "").toUpperCase()) {
+      case "ACCEPTED":
+      case "00":
+        return "succeeded";
+      case "REFUSED":
+        return "failed";
+      case "CANCELED":
+      case "CANCELLED":
+        return "cancelled";
+      default:
+        return "pending";
+    }
+  }
+  verifyWebhook(rawBody: string, headers: Headers): VerifiedEvent {
+    const p = new URLSearchParams(rawBody);
+    const g = (k: string) => p.get(k) ?? "";
+    const concat = [
+      "cpm_site_id",
+      "cpm_trans_id",
+      "cpm_trans_date",
+      "cpm_amount",
+      "cpm_currency",
+      "signature",
+      "payment_method",
+      "cel_phone_num",
+      "cpm_phone_prefixe",
+      "cpm_language",
+      "cpm_version",
+      "cpm_payment_config",
+      "cpm_page_action",
+      "cpm_custom",
+      "cpm_designation",
+      "cpm_error_message",
+    ]
+      .map(g)
+      .join("");
+    const expected = createHmac("sha256", this.cfg.secretKey).update(concat).digest("hex");
+    if (!safeEqual(headers.get("x-token") ?? "", expected)) throw new Error("BAD_SIGNATURE");
+    if (g("cpm_site_id") !== this.cfg.siteId) throw new Error("BAD_SIGNATURE");
+    const status = p.has("cpm_result") ? CinetPayProvider.map(g("cpm_result")) : "pending";
+    const amount = Number(g("cpm_amount"));
+    const currency = g("cpm_currency") || null;
+    return {
+      eventId: `${g("cpm_trans_id")}:${g("cpm_payid") || status}`,
+      status,
+      reference: CinetPayProvider.fromTx(g("cpm_trans_id")),
+      providerReference: g("cpm_payid") || g("cpm_trans_id") || null,
+      amountMinor: Number.isFinite(amount) && currency ? toMinorUnits(amount, currency) : null,
+      currency,
+    };
+  }
+  async fetchPayment(reference: string): Promise<ProviderPaymentStatus> {
+    const tx = CinetPayProvider.toTx(reference);
+    const r = await this.http(`${this.base}/v2/payment/check`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        apikey: this.cfg.apiKey,
+        site_id: this.cfg.siteId,
+        transaction_id: tx,
+      }),
+      signal: AbortSignal.timeout(15_000),
+    });
+    if (!r.ok) throw new Error("PROVIDER_ERROR");
+    const j = (await r.json()) as { data?: { status?: string; payment_method?: string } };
+    return { status: CinetPayProvider.map(j.data?.status), providerReference: tx };
   }
 }

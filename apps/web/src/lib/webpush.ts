@@ -1,5 +1,4 @@
 import "server-only";
-import webpush from "web-push";
 import { DEFAULT_LOCALE, isLocale, rawMessages } from "@shomer/i18n";
 import { adminClient } from "./supabase-server";
 
@@ -9,6 +8,14 @@ export interface PushPayload {
   /** Same-origin path opened on click. */
   url?: string;
   tag?: string;
+}
+
+/** web-push is CommonJS: take module.exports whether the bundler exposes it as default or as the namespace. */
+async function loadWebPush() {
+  const m = (await import("web-push")) as unknown as {
+    default?: typeof import("web-push");
+  } & typeof import("web-push");
+  return typeof m.default?.sendNotification === "function" ? m.default : m;
 }
 
 export const pushConfigured = () =>
@@ -31,6 +38,7 @@ export async function sendPushToAccount(accountId: string, payload: PushPayload)
     .select("id,endpoint,p256dh,auth")
     .eq("account_id", accountId);
   let ok = 0;
+  const webpush = await loadWebPush();
   for (const s of subs ?? []) {
     try {
       await webpush.sendNotification(

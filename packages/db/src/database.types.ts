@@ -874,6 +874,8 @@ export type Database = {
           evidence_path: string | null;
           id: string;
           master_link: string | null;
+          master_path: string | null;
+          master_size: number | null;
           original_locale: string;
           partner_id: string;
           review_note: string | null;
@@ -893,6 +895,8 @@ export type Database = {
           evidence_path?: string | null;
           id?: string;
           master_link?: string | null;
+          master_path?: string | null;
+          master_size?: number | null;
           original_locale?: string;
           partner_id: string;
           review_note?: string | null;
@@ -911,6 +915,8 @@ export type Database = {
           evidence_path?: string | null;
           id?: string;
           master_link?: string | null;
+          master_path?: string | null;
+          master_size?: number | null;
           original_locale?: string;
           partner_id?: string;
           review_note?: string | null;

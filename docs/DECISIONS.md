@@ -199,3 +199,15 @@
 ## ADR-0044 — Partners submit, staff publish
 
 - Decision: partners get no write access to titles. Submissions are rows guarded by RLS and a trigger (review note, title link and partner are staff-only); approval creates a draft title with `partner_id`, which still needs approved rights, a ready video and (kids) review before publishing. Stats are an aggregated security-definer function scoped to the caller. Evidence is uploaded server-side to the private `rights-evidence` bucket under `partners/<id>/`; masters are delivered as a link. Service-role maintenance bypasses the guard trigger (no JWT).
+
+## ADR-0045 — CinetPay ids and webhook trust
+
+- Decision: our UUID reference is sent to CinetPay without hyphens (its ids must be alphanumeric) and restored on return. The `x-token` HMAC and the site id are checked, and the outcome is re-fetched with `/v2/payment/check` before crediting, as for every provider.
+
+## ADR-0046 — Partner masters go browser-to-storage with signed upload URLs
+
+- Decision: large files never pass through the Next.js server. `/api/partner/master/start` proves the caller owns an editable submission and issues a one-object signed upload URL under `partners/<partner>/<submission>/`; `/complete` checks the object exists under that prefix before recording it (DB check constraint also enforces the prefix). The bucket has no storage policies, so only the service role can read it. R2 multipart upload is the better long-term path for multi-GB masters and replaces this when R2 is provisioned.
+
+## ADR-0047 — The web music player is one persistent audio element per tab
+
+- Decision: `MusicProvider` is mounted in the site layout so playback survives navigation. Every track gets its own audio-only playback session (`startPlayback({audioOnly})`); the queue in localStorage stores only slugs and titles and never auto-plays on restore.

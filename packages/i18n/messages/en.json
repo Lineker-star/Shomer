@@ -1260,7 +1260,7 @@
     "fHolder": "Rights holder",
     "fRightsNotes": "Rights notes",
     "fMaster": "Master file link (https)",
-    "fMasterHint": "A private download link to the master video. Uploading masters here is not available yet.",
+    "fMasterHint": "A private download link to the master video, if you prefer a link to an upload.",
     "fEvidence": "Rights evidence (PDF, PNG or JPEG)",
     "evidenceHave": "Evidence already uploaded. Choose a file to replace it.",
     "evidenceHint": "A contract or licence, up to 10 MB.",
@@ -1277,6 +1277,42 @@
       "teaching": "Teaching",
       "short": "Short",
       "trailer": "Trailer"
+    },
+    "master": {
+      "title": "Upload the master file",
+      "hint": "MP4, MOV or MKV, up to 5 GB. It goes straight to private storage and is only visible to Shomer staff.",
+      "saveFirst": "Save the draft first, then you can upload the master file here.",
+      "choose": "Choose a video file",
+      "upload": "Upload master",
+      "uploading": "Uploading… keep this page open.",
+      "done": "Master uploaded.",
+      "have": "A master file is already uploaded. Choose a file to replace it.",
+      "badType": "Use an MP4, MOV or MKV video file.",
+      "tooLarge": "The file is larger than 5 GB.",
+      "failed": "The upload failed. Check your connection and try again.",
+      "offline": "You are offline. Reconnect and try again."
     }
+  },
+  "Music": {
+    "region": "Music player",
+    "play": "Play",
+    "pause": "Pause",
+    "next": "Next track",
+    "prev": "Previous track",
+    "shuffle": "Shuffle",
+    "repeatOff": "Repeat: off",
+    "repeatAll": "Repeat: all",
+    "repeatOne": "Repeat: this track",
+    "queue": "Queue",
+    "closeQueue": "Close queue",
+    "clear": "Clear queue",
+    "remove": "Remove from queue",
+    "empty": "Nothing playing",
+    "loading": "Loading…",
+    "error": "Could not play this track. Tap play to try again.",
+    "nowPlaying": "Now playing",
+    "playAll": "Play all",
+    "addToQueue": "Add to queue",
+    "added": "Added to the queue"
   }
 }
