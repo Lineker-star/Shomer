@@ -460,7 +460,7 @@ const facts = (r: RecRow): RecFacts => ({
  */
 export async function getRelated(
   locale: string,
-  detail: TitleDetail,
+  detail: { slug: string },
 ): Promise<{ cards: CardModel[]; reasons: RecReason[] }> {
   const db = publicClient();
   if (!db) return { cards: [], reasons: [] };
@@ -701,4 +701,93 @@ export async function getContinueWatching(
       },
     ];
   });
+}
+
+/** History-based rail (SPEC 9.14): similar to the most recently watched title, with its name for the "Because you watched…" label. */
+export async function getBecauseYouWatched(
+  rawLocale: string,
+  profile: ViewerProfile,
+): Promise<{ title: string; cards: CardModel[] } | null> {
+  const locale = safe(rawLocale);
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return null;
+  const { data } = await db
+    .from("watch_history")
+    .select(`titles(${CARD_SELECT})`)
+    .eq("profile_id", profile.id)
+    .order("watched_at", { ascending: false })
+    .limit(1);
+  const seed = (data as unknown as { titles: TitleRow | null }[] | null)?.[0]?.titles;
+  if (!seed) return null;
+  const related = await getRelated(locale, { slug: seed.slug });
+  if (related.cards.length === 0) return null;
+  return { title: toCard(seed, locale).title, cards: related.cards };
+}
+
+export async function isFollowingArtist(profileId: string, artistSlug: string): Promise<boolean> {
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return false;
+  const { data: a } = await db.from("artists").select("id").eq("slug", artistSlug).maybeSingle();
+  if (!a) return false;
+  const { data } = await db
+    .from("follows")
+    .select("profile_id")
+    .eq("profile_id", profileId)
+    .eq("artist_id", a.id)
+    .maybeSingle();
+  return Boolean(data);
+}
+
+export interface PlaylistSummary {
+  id: string;
+  name: string;
+  count: number;
+}
+
+export async function listPlaylists(): Promise<PlaylistSummary[]> {
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("playlists")
+    .select("id,name,playlist_items(title_id)")
+    .order("created_at", { ascending: false });
+  return (
+    (data ?? []) as unknown as {
+      id: string;
+      name: string;
+      playlist_items: { title_id: string }[];
+    }[]
+  ).map((r) => ({ id: r.id, name: r.name, count: r.playlist_items.length }));
+}
+
+export async function getPlaylist(
+  rawLocale: string,
+  id: string,
+  profile: ViewerProfile | null,
+): Promise<{ name: string; cards: CardModel[] } | null> {
+  const locale = safe(rawLocale);
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db || !/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const { data } = await db
+    .from("playlists")
+    .select(`name,playlist_items(position,titles(${CARD_SELECT}))`)
+    .eq("id", id)
+    .maybeSingle();
+  if (!data) return null;
+  const items = data as unknown as {
+    name: string;
+    playlist_items: { position: number; titles: TitleRow | null }[];
+  };
+  const demo = showDemoContent();
+  return {
+    name: items.name,
+    cards: items.playlist_items
+      .sort((a, b) => a.position - b.position)
+      .flatMap((i) => (i.titles && (demo || !i.titles.is_demo) ? [toCard(i.titles, locale)] : []))
+      .filter((c) => allowedForProfile(c, profile)),
+  };
 }

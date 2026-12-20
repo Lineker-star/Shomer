@@ -5,13 +5,20 @@ import { Badge, Button, EpisodeList } from "@shomer/ui";
 import { decideAccess } from "@shomer/core";
 import { getLocaleMeta } from "@shomer/i18n";
 import { toggleListAction } from "@/lib/actions/mylist";
+import { addToPlaylistAction } from "@/lib/actions/social";
 import { getActiveProfile, getSession } from "@/lib/session";
 import { userClient } from "@/lib/supabase-server";
 import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogRail } from "@/components/CatalogRail";
 import { ShareButton } from "@/components/ShareButton";
 import { Link } from "@/i18n/navigation";
-import { getRelated, getTitleDetail, isInMyList, type TitleDetail } from "@/lib/catalog";
+import {
+  getRelated,
+  getTitleDetail,
+  isInMyList,
+  listPlaylists,
+  type TitleDetail,
+} from "@/lib/catalog";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -127,6 +134,8 @@ export default async function TitlePage({ params }: Props) {
   }
   const inList = profile ? await isInMyList(profile.id, d.slug) : false;
   const related = await getRelated(locale, d);
+  const playlists =
+    profile && !profile.isKids && d.type === "music_video" ? await listPlaylists() : [];
   const tb = await getTranslations({ locale, namespace: "Billing" });
   let owned = false;
   if (session && profile && (d.requirement === "rental" || d.requirement === "purchase")) {
@@ -247,6 +256,26 @@ export default async function TitlePage({ params }: Props) {
                 {tt("Common.addToList")}
               </Button>
             )}
+            {playlists.length > 0 ? (
+              <form action={addToPlaylistAction} className="flex items-center gap-2">
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="slug" value={d.slug} />
+                <select
+                  name="playlistId"
+                  aria-label={tt("Social.choosePlaylist")}
+                  className="min-h-11 rounded-md border border-border bg-surface px-2"
+                >
+                  {playlists.map((pl) => (
+                    <option key={pl.id} value={pl.id}>
+                      {pl.name}
+                    </option>
+                  ))}
+                </select>
+                <Button type="submit" variant="secondary">
+                  {tt("Social.addToPlaylist")}
+                </Button>
+              </form>
+            ) : null}
             {profile?.isKids ? null : (
               <ShareButton label={t("share")} copiedLabel={t("linkCopied")} title={d.title} />
             )}

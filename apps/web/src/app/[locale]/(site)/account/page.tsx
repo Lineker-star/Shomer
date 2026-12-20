@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cookies } from "next/headers";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Field, inputClass, Notice, SubmitButton } from "@/components/forms";
+import { resetRecommendationsAction } from "@/lib/actions/social";
 import {
   cancelDeletionAction,
   changePasswordAction,
@@ -65,6 +66,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
       )}
       {first(sp.password) ? <Notice tone="success">{t("passwordDone")}</Notice> : null}
       {first(sp.others) ? <Notice tone="success">{t("signedOutOthers")}</Notice> : null}
+      {first(sp.recs) ? <Notice tone="success">{t("recsReset")}</Notice> : null}
       {first(sp.prefs) ? <Notice tone="success">{t("prefsSaved")}</Notice> : null}
       {first(sp.cancelled) ? <Notice tone="success">{t("deleteCancelled")}</Notice> : null}
       {first(sp.error) ? (
@@ -82,8 +84,26 @@ export default async function AccountPage({ params, searchParams }: Props) {
           <ButtonLink href="/profiles/manage" variant="secondary">
             {t("profilesLink")}
           </ButtonLink>
+          {kids ? null : (
+            <ButtonLink href="/playlists" variant="secondary">
+              {t("playlistsLink")}
+            </ButtonLink>
+          )}
         </div>
       </section>
+
+      {active ? (
+        <section aria-labelledby="acc-recs" className="grid max-w-prose gap-2">
+          <h2 id="acc-recs" className="text-fluid-lg font-semibold">
+            {t("recsTitle")}
+          </h2>
+          <p className="text-text-2">{t("recsBody")}</p>
+          <form action={resetRecommendationsAction}>
+            <input type="hidden" name="locale" value={locale} />
+            <SubmitButton variant="secondary">{t("recsReset")}</SubmitButton>
+          </form>
+        </section>
+      ) : null}
 
       <section aria-labelledby="acc-pw" className="grid gap-3">
         <h2 id="acc-pw" className="text-fluid-lg font-semibold">

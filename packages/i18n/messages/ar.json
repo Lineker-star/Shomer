@@ -419,7 +419,9 @@
       "choir": "جوقة",
       "ministry": "خدمة",
       "band": "فرقة"
-    }
+    },
+    "follow": "متابعة",
+    "unfollow": "تتابعه"
   },
   "Auth": {
     "signInTitle": "تسجيل الدخول",
@@ -545,7 +547,11 @@
     "deleteRequested": "تم طلب الحذف. سيُحذف حسابك في {date} ما لم تلغِ الطلب.",
     "deleteCancel": "إلغاء الحذف",
     "deleteCancelled": "أُلغي الحذف.",
-    "billingLink": "الفوترة والخطة"
+    "billingLink": "الفوترة والخطة",
+    "playlistsLink": "قوائم التشغيل",
+    "recsTitle": "التوصيات",
+    "recsBody": "«لأنك شاهدت…» يعتمد على سجل مشاهدة هذا الملف. إعادة الضبط تمسح السجل ولا يمكن التراجع.",
+    "recsReset": "إعادة ضبط التوصيات"
   },
   "MyList": {
     "title": "قائمتي",
@@ -1163,5 +1169,21 @@
     "reason_ACCOUNT_SUSPENDED": "الحساب موقوف",
     "reason_KIDS_PROFILE_BLOCKED": "غير مسموح في ملف الأطفال",
     "reason_AGE_RESTRICTED": "أعلى من الحد العمري للملف"
+  },
+  "Social": {
+    "playlists": "قوائم التشغيل",
+    "newPlaylist": "اسم القائمة الجديدة",
+    "create": "إنشاء",
+    "playlistsEmpty": "لا توجد قوائم بعد. أنشئ قائمة ثم أضف مقاطع موسيقية من صفحاتها.",
+    "playlistEmpty": "هذه القائمة فارغة.",
+    "itemCount": "{count, plural, one {# عنصر} other {# عناصر}}",
+    "deletePlaylist": "حذف القائمة",
+    "removeFromPlaylist": "إزالة",
+    "errName": "أعطِ القائمة اسمًا.",
+    "errFailed": "تعذّر إنشاء القائمة. حاول مرة أخرى.",
+    "kidsNoPlaylists": "قوائم التشغيل غير متاحة في ملفات الأطفال.",
+    "choosePlaylist": "اختر قائمة",
+    "addToPlaylist": "أضف إلى القائمة",
+    "becauseYouWatched": "لأنك شاهدت {title}"
   }
 }

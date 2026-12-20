@@ -419,7 +419,9 @@
       "choir": "Chorale",
       "ministry": "Ministère",
       "band": "Groupe"
-    }
+    },
+    "follow": "Suivre",
+    "unfollow": "Suivi"
   },
   "Auth": {
     "signInTitle": "Se connecter",
@@ -545,7 +547,11 @@
     "deleteRequested": "Suppression demandée. Votre compte sera supprimé le {date} sauf annulation.",
     "deleteCancel": "Annuler la suppression",
     "deleteCancelled": "Suppression annulée.",
-    "billingLink": "Facturation et offre"
+    "billingLink": "Facturation et offre",
+    "playlistsLink": "Listes de lecture",
+    "recsTitle": "Recommandations",
+    "recsBody": "« Parce que vous avez regardé… » utilise l'historique de ce profil. La réinitialisation l'efface ; c'est définitif.",
+    "recsReset": "Réinitialiser les recommandations"
   },
   "MyList": {
     "title": "Ma liste",
@@ -1163,5 +1169,21 @@
     "reason_ACCOUNT_SUSPENDED": "compte suspendu",
     "reason_KIDS_PROFILE_BLOCKED": "non autorisé sur un profil enfant",
     "reason_AGE_RESTRICTED": "au-dessus de la limite d'âge du profil"
+  },
+  "Social": {
+    "playlists": "Listes de lecture",
+    "newPlaylist": "Nom de la nouvelle liste",
+    "create": "Créer",
+    "playlistsEmpty": "Aucune liste pour l'instant. Créez-en une, puis ajoutez des clips depuis leur page.",
+    "playlistEmpty": "Cette liste est vide.",
+    "itemCount": "{count, plural, one {# élément} other {# éléments}}",
+    "deletePlaylist": "Supprimer la liste",
+    "removeFromPlaylist": "Retirer",
+    "errName": "Donnez un nom à la liste.",
+    "errFailed": "Impossible de créer la liste. Réessayez.",
+    "kidsNoPlaylists": "Les listes de lecture ne sont pas disponibles sur les profils enfants.",
+    "choosePlaylist": "Choisir une liste",
+    "addToPlaylist": "Ajouter à la liste",
+    "becauseYouWatched": "Parce que vous avez regardé {title}"
   }
 }

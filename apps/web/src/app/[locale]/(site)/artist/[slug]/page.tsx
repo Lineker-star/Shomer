@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogCard } from "@/components/CatalogCard";
-import { getArtist } from "@/lib/catalog";
+import { SubmitButton } from "@/components/forms";
+import { toggleFollowAction } from "@/lib/actions/social";
+import { getArtist, isFollowingArtist } from "@/lib/catalog";
+import { getActiveProfile } from "@/lib/session";
 import { pageMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -41,12 +44,22 @@ export default async function ArtistPage({ params }: Props) {
   }
   if (!res.data) notFound();
   const a = res.data;
+  const profile = await getActiveProfile();
+  const following = profile ? await isFollowingArtist(profile.id, slug) : false;
   return (
     <div className="grid gap-6">
       <header className="grid gap-2">
         <p className="text-sm text-accent">{t(`kind.${a.kind}`)}</p>
         <h1 className="text-fluid-xl font-semibold">{a.name}</h1>
         {a.bio ? <p className="max-w-prose text-text-2">{a.bio}</p> : null}
+        {profile && !profile.isKids ? (
+          <form action={toggleFollowAction}>
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="slug" value={slug} />
+            <input type="hidden" name="intent" value={following ? "unfollow" : "follow"} />
+            <SubmitButton variant="secondary">{t(following ? "unfollow" : "follow")}</SubmitButton>
+          </form>
+        ) : null}
       </header>
       <section aria-labelledby="works" className="grid gap-3">
         <h2 id="works" className="text-fluid-lg font-semibold">

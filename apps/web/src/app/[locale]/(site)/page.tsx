@@ -5,7 +5,12 @@ import { ContinueRail } from "@/components/ContinueRail";
 import { CatalogRail } from "@/components/CatalogRail";
 import { InstallSection } from "@/components/InstallSection";
 import { Link } from "@/i18n/navigation";
-import { getContinueWatching, getHomeRails, listCollections } from "@/lib/catalog";
+import {
+  getBecauseYouWatched,
+  getContinueWatching,
+  getHomeRails,
+  listCollections,
+} from "@/lib/catalog";
 import { getActiveProfile } from "@/lib/session";
 import { pageMetadata } from "@/lib/seo";
 
@@ -29,6 +34,7 @@ export default async function HomePage({ params }: Props) {
     getActiveProfile(),
   ]);
   const continueItems = profile ? await getContinueWatching(locale, profile) : [];
+  const because = profile ? await getBecauseYouWatched(locale, profile) : null;
 
   const benefits = [1, 2, 3, 4, 5] as const;
   const faqs = [1, 2, 3, 4] as const;
@@ -65,6 +71,13 @@ export default async function HomePage({ params }: Props) {
       ) : (
         <div className="grid gap-10">
           <ContinueRail items={continueItems} locale={locale} />
+          {because ? (
+            <CatalogRail
+              title={t("Social.becauseYouWatched", { title: because.title })}
+              cards={because.cards}
+              locale={locale}
+            />
+          ) : null}
           <CatalogRail title={t("Rails.featured")} cards={rails.data.featured} locale={locale} />
           <CatalogRail
             title={t("Rails.films")}

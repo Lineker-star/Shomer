@@ -419,7 +419,9 @@
       "choir": "Choir",
       "ministry": "Ministry",
       "band": "Band"
-    }
+    },
+    "follow": "Follow",
+    "unfollow": "Following"
   },
   "Auth": {
     "signInTitle": "Sign in",
@@ -545,7 +547,11 @@
     "deleteRequested": "Deletion requested. Your account will be deleted on {date} unless you cancel.",
     "deleteCancel": "Cancel deletion",
     "deleteCancelled": "Deletion cancelled.",
-    "billingLink": "Billing and plan"
+    "billingLink": "Billing and plan",
+    "playlistsLink": "Playlists",
+    "recsTitle": "Recommendations",
+    "recsBody": "“Because you watched…” uses this profile's watch history. Resetting clears that history; it cannot be undone.",
+    "recsReset": "Reset recommendations"
   },
   "MyList": {
     "title": "My List",
@@ -1163,5 +1169,21 @@
     "reason_ACCOUNT_SUSPENDED": "account suspended",
     "reason_KIDS_PROFILE_BLOCKED": "not allowed on a kids profile",
     "reason_AGE_RESTRICTED": "above this profile's age limit"
+  },
+  "Social": {
+    "playlists": "Playlists",
+    "newPlaylist": "New playlist name",
+    "create": "Create",
+    "playlistsEmpty": "No playlists yet. Create one, then add music videos from their page.",
+    "playlistEmpty": "This playlist is empty.",
+    "itemCount": "{count, plural, one {# item} other {# items}}",
+    "deletePlaylist": "Delete playlist",
+    "removeFromPlaylist": "Remove",
+    "errName": "Give the playlist a name.",
+    "errFailed": "Could not create the playlist. Try again.",
+    "kidsNoPlaylists": "Playlists are not available on Kids profiles.",
+    "choosePlaylist": "Choose a playlist",
+    "addToPlaylist": "Add to playlist",
+    "becauseYouWatched": "Because you watched {title}"
   }
 }
