@@ -1,0 +1,33 @@
+{
+  "name": "shomer",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@11.5.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev --filter=@shomer/web",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:e2e": "echo \"E2E tests arrive in Phase 3\"",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:push": "supabase db push",
+    "db:types": "supabase gen types typescript --linked > packages/db/src/database.types.ts",
+    "db:reset:dev": "node scripts/db-reset-dev.mjs",
+    "db:test": "node scripts/db-test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "eslint": "^9.39.5",
+    "prettier": "^3.10.3",
+    "supabase": "^3.7.0",
+    "turbo": "^2.11.17",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

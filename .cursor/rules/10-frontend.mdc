@@ -1,0 +1,11 @@
+---
+description: Frontend rules
+globs: apps/web/**/*.tsx,packages/ui/**
+alwaysApply: false
+---
+
+- Server components by default; client components only where interactive.
+- No hard-coded UI strings: every string goes through next-intl (en + fr required).
+- Logical CSS only (ms-/me-/ps-/pe-/start-/end-/text-start); never ml-/mr-/left-/right- for layout.
+- Accessibility: semantic HTML, labels, visible focus, touch targets >= 44px, WCAG 2.2 AA contrast, reduced motion.
+- Every screen has loading (skeleton), empty, error with retry, success and offline states.

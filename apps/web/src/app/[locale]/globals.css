@@ -1,0 +1,9 @@
+@import "tailwindcss";
+@import "@shomer/config/tailwind/theme.css";
+@source "../../../../../packages/ui/src";
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100dvh;
+}

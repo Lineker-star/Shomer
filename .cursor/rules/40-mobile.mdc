@@ -1,0 +1,8 @@
+---
+description: Mobile (Expo) rules
+globs: apps/mobile/**
+alwaysApply: false
+---
+
+- Expo + expo-router conventions; share logic via packages/core, schemas, i18n.
+- Tokens in expo-secure-store only. Store builds set EXPO_PUBLIC_STORE_BUILD=true and hide purchase UI.

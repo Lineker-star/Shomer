@@ -1,0 +1,10 @@
+---
+description: Database rules
+globs: supabase/**
+alwaysApply: false
+---
+
+- Migration files: YYYYMMDDHHMMSS_description.sql, created with `pnpm supabase migration new <name>`. Never edit an applied migration.
+- RLS is required on every table; never USING (true) on sensitive tables.
+- Every policy has a Vitest DB test (runs against hosted shomer-dev, unique random test users, cleans up).
+- NO DOCKER: never run `supabase start`, `supabase db diff` or `supabase test db`.

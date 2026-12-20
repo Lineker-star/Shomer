@@ -1,0 +1,9 @@
+---
+description: Security rules for API, workers, services
+globs: apps/web/src/app/api/**,apps/media-worker/**,services/**
+alwaysApply: false
+---
+
+- Validate every input with Zod. Check authentication and authorisation on the server.
+- Rate limit sensitive endpoints. Write an audit log entry for privileged actions.
+- Never return secrets; never log personal data. Clients never decide access (use decideAccess()).

@@ -1,0 +1,12 @@
+packages:
+  - "apps/*"
+  - "services/*"
+  - "packages/*"
+
+# pnpm blocks dependency build scripts by default. Explicit allow-list (docs/DECISIONS.md ADR-0004).
+allowBuilds:
+  esbuild: true
+  sharp: true
+  supabase: true
+  "@parcel/watcher": false
+  "@swc/core": false

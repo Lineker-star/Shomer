@@ -1,0 +1,31 @@
+# dependencies / build
+node_modules/
+.pnpm-store/
+.next/
+.turbo/
+dist/
+out/
+coverage/
+.open-next/
+.wrangler/
+*.tsbuildinfo
+next-env.d.ts
+
+# env: block every env file except the example
+.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+
+# supabase local artefacts (no Docker, but the CLI may create these)
+supabase/.temp/
+supabase/.branches/
+
+# misc
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*
+!.vscode/extensions.json

@@ -1,0 +1,73 @@
+/* Shomer design tokens — Tailwind v4 CSS-first theme (SPEC 1.3 + 7.2). Dark-first. */
+@theme {
+  --color-bg: #0b1020;
+  --color-surface: #121a2e;
+  --color-surface-2: #1a2440;
+  --color-border: #26314f;
+  --color-primary: #f2a93b;
+  --color-primary-hover: #ffbe5c;
+  --color-accent: #e8c77a;
+  --color-accent-2: #7fa36b;
+  --color-text: #f4f1ea;
+  --color-text-2: #b9bcc9;
+  --color-muted: #7e849a;
+  --color-success: #3fb97f;
+  --color-warning: #e9b44c;
+  --color-danger: #e5484d;
+  --color-focus: #8ab4ff;
+
+  --color-kids-bg: #14203a;
+  --color-kids-sky: #6ec1ff;
+  --color-kids-sun: #ffd45c;
+  --color-kids-leaf: #7ed28e;
+
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-md: 0 6px 18px rgb(0 0 0 / 0.4);
+  --shadow-lg: 0 18px 48px rgb(0 0 0 / 0.5);
+
+  --spacing: 0.25rem; /* 4px base */
+
+  --text-fluid-sm: clamp(0.875rem, 0.84rem + 0.15vw, 0.95rem);
+  --text-fluid-base: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-fluid-lg: clamp(1.25rem, 1.1rem + 0.7vw, 1.75rem);
+  --text-fluid-xl: clamp(1.75rem, 1.4rem + 1.6vw, 3rem);
+  --text-fluid-hero: clamp(2.5rem, 1.8rem + 3.5vw, 5rem);
+
+  --z-base: 0;
+  --z-nav: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 400ms;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
