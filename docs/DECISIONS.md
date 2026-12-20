@@ -211,3 +211,7 @@
 ## ADR-0047 — The web music player is one persistent audio element per tab
 
 - Decision: `MusicProvider` is mounted in the site layout so playback survives navigation. Every track gets its own audio-only playback session (`startPlayback({audioOnly})`); the queue in localStorage stores only slugs and titles and never auto-plays on restore.
+
+## ADR-0048 — Mobile music queue is in-memory and uses one expo-video player
+
+- Decision: a root-level `MusicProvider` owns one audio-only `VideoPlayer` with `staysActiveInBackground` and the now-playing notification, so the queue survives navigation and the lock screen gets controls without extra native modules. Each track starts its own playback session. The queue is not persisted (a restart clears it) and is dropped on profile switch so one profile never inherits another’s queue.

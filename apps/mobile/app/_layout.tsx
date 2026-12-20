@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { I18nManager } from "react-native";
 import { AuthProvider } from "../src/lib/auth";
+import { MusicProvider } from "../src/lib/music";
 import { isRtl, t } from "../src/lib/i18n";
 import { c } from "../src/lib/theme";
 
@@ -14,22 +15,24 @@ if (I18nManager.isRTL !== isRtl) {
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <StatusBar style="light" />
-      <Stack
-        screenOptions={{
-          headerStyle: { backgroundColor: c.bg },
-          headerTintColor: c.text,
-          contentStyle: { backgroundColor: c.bg },
-        }}
-      >
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="sign-in" options={{ title: t("signIn") }} />
-        <Stack.Screen name="profiles" options={{ title: t("whoIsWatching") }} />
-        <Stack.Screen name="downloads" options={{ title: t("downloads") }} />
-        <Stack.Screen name="offline/[id]" options={{ headerShown: false }} />
-        <Stack.Screen name="title/[slug]" options={{ title: "" }} />
-        <Stack.Screen name="watch/[slug]" options={{ headerShown: false, orientation: "all" }} />
-      </Stack>
+      <MusicProvider>
+        <StatusBar style="light" />
+        <Stack
+          screenOptions={{
+            headerStyle: { backgroundColor: c.bg },
+            headerTintColor: c.text,
+            contentStyle: { backgroundColor: c.bg },
+          }}
+        >
+          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="sign-in" options={{ title: t("signIn") }} />
+          <Stack.Screen name="profiles" options={{ title: t("whoIsWatching") }} />
+          <Stack.Screen name="downloads" options={{ title: t("downloads") }} />
+          <Stack.Screen name="offline/[id]" options={{ headerShown: false }} />
+          <Stack.Screen name="title/[slug]" options={{ title: "" }} />
+          <Stack.Screen name="watch/[slug]" options={{ headerShown: false, orientation: "all" }} />
+        </Stack>
+      </MusicProvider>
     </AuthProvider>
   );
 }

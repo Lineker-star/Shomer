@@ -5,6 +5,7 @@ import { Text, View } from "react-native";
 import { Button, Loading, Message } from "../../src/components/ui";
 import { absolute, api, ApiError } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
+import { useMusic } from "../../src/lib/music";
 import { STORE_BUILD } from "../../src/lib/config";
 import { t } from "../../src/lib/i18n";
 import { c } from "../../src/lib/theme";
@@ -33,6 +34,9 @@ export default function Watch() {
     audio?: string;
   }>();
   const router = useRouter();
+  const music_ = useMusic();
+  // Only one thing plays at a time: opening a video pauses the music queue.
+  useEffect(() => music_?.pause(), [music_]);
   const [phase, setPhase] = useState<Phase>({ k: "loading" });
   const [attempt, setAttempt] = useState(0);
 

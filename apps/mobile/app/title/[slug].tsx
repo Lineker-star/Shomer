@@ -6,11 +6,13 @@ import { useCatalog } from "../../src/components/useCatalog";
 import { API_URL } from "../../src/lib/config";
 import { getDetail } from "../../src/lib/catalog";
 import { locale, t } from "../../src/lib/i18n";
+import { useMusic } from "../../src/lib/music";
 import { c } from "../../src/lib/theme";
 
 export default function TitleScreen() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
+  const music = useMusic();
   const { state, retry } = useCatalog((v) => getDetail(String(slug), v), [slug]);
   if (state.status === "loading") return <Loading />;
   if (state.status === "error")
@@ -71,7 +73,22 @@ export default function TitleScreen() {
       {synopsis ? <Text style={s.text}>{synopsis}</Text> : null}
       {episodes.length === 0 ? <Button label={t("play")} onPress={() => play()} /> : null}
       {card.type === "music_video" ? (
-        <Button label={t("audioOnly")} kind="ghost" onPress={() => play(undefined, true)} />
+        <>
+          <Button label={t("audioOnly")} kind="ghost" onPress={() => play(undefined, true)} />
+          <Button
+            label={t("musicPlayQueue")}
+            kind="ghost"
+            onPress={() => music?.play([{ slug: card.slug, title: card.title }])}
+          />
+          <Button
+            label={t("musicAddQueue")}
+            kind="ghost"
+            onPress={() => {
+              music?.enqueue([{ slug: card.slug, title: card.title }]);
+              Alert.alert(t("musicAdded"));
+            }}
+          />
+        </>
       ) : null}
       {episodes.length === 0 ? (
         <Button label={t("download")} kind="ghost" onPress={() => void download()} />

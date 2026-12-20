@@ -175,12 +175,13 @@
 - [x] CinetPay adapter (hosted checkout, x-token HMAC webhook, status re-check; unit-tested only, never run against its sandbox)
 - [x] Partner master upload: browser-to-storage via server-issued signed upload URL into the private `partner-masters` bucket (MP4/MOV/MKV, 5 GB cap in the bucket; the project-wide Supabase upload limit may be lower), ownership checked server-side, staff download via short-lived signed URL; e2e uploads a real file
 - [x] Music queue and mini-player (web): persistent audio-only queue across navigation, shuffle, repeat off/all/one, Media Session lock-screen controls, "Play all"/"Shuffle"/"Add to queue" on playlists and music titles; each track starts a normal playback session so rights/plan/concurrency are enforced per track
-- Still not built or verified: mobile mini-player/queue (the app has single-track audio-only playback), push/offline/payment adapters verified against real services, any run of the Android app on a device, Phase 11
+- [x] Mobile music queue and mini-player: in-memory queue (cleared when the profile changes), background audio and lock-screen controls via expo-video, shuffle/repeat, Play all on the Music tab, add-to-queue on music titles; opening a video pauses it. Type-checked, linted and bundled only; never run on a device.
+- Still not built or verified: push/offline/payment adapters verified against real services, any run of the Android app on a device, Phase 11
 - Phase 11 (R3: iOS, DRM, live events, casting) needs Apple/DRM-vendor accounts and cannot be built or verified here.
 
 ## Next step
 
-- Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining engineering: mobile music queue, then Phase 11 once Apple/DRM accounts exist.
+- Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining engineering: device verification of the app, then Phase 11 once Apple/DRM accounts exist.
 
 ## How to see it working
 
