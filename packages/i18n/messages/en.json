@@ -1180,7 +1180,10 @@
     "reason_ACCOUNT_SUSPENDED": "account suspended",
     "reason_KIDS_PROFILE_BLOCKED": "not allowed on a kids profile",
     "reason_AGE_RESTRICTED": "above this profile's age limit",
-    "audioOnly": "Play audio only (saves data)"
+    "audioOnly": "Play audio only (saves data)",
+    "downloadTonight": "Download tonight",
+    "scheduledTonight": "Scheduled for tonight",
+    "scheduledBody": "It starts between 1 and 6 AM on Wi-Fi while the app is open."
   },
   "Social": {
     "playlists": "Playlists",

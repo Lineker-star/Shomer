@@ -2,7 +2,7 @@ import * as FileSystem from "expo-file-system/legacy";
 import * as Network from "expo-network";
 import * as SecureStore from "expo-secure-store";
 import { useEffect, useState } from "react";
-import { licenceState, type LicenceState } from "@shomer/core";
+import { inNightWindow, licenceState, type LicenceState } from "@shomer/core";
 import { API_URL } from "./config";
 import { api, ApiError, authHeaders } from "./api";
 
@@ -18,7 +18,7 @@ export interface DownloadItem {
   subtitle: string | null;
   fileUri: string;
   sizeBytes: number;
-  status: "downloading" | "paused" | "done" | "failed";
+  status: "scheduled" | "downloading" | "paused" | "done" | "failed";
   progress: number;
   expiresAt: string;
   lastSyncedAt: string;
@@ -80,6 +80,55 @@ export const getWifiOnly = async () => (await SecureStore.getItemAsync(WIFI_KEY)
 export const setWifiOnly = (v: boolean) => SecureStore.setItemAsync(WIFI_KEY, String(v));
 
 export type DownloadError = "WIFI_ONLY" | "OFFLINE" | "DENIED" | "FAILED";
+
+/** Queue a download for tonight (01:00-06:00 local, Wi-Fi). The licence is only requested when it actually starts. */
+export async function scheduleDownload(opts: {
+  slug: string;
+  episodeId?: string;
+  title: string;
+  subtitle?: string;
+}) {
+  await load();
+  const id = `sched-${opts.slug}-${opts.episodeId ?? "main"}`;
+  if (items.some((i) => i.licenceId === id)) return;
+  items = [
+    ...items,
+    {
+      licenceId: id,
+      slug: opts.slug,
+      episodeId: opts.episodeId ?? null,
+      title: opts.title,
+      subtitle: opts.subtitle ?? null,
+      fileUri: "",
+      sizeBytes: 0,
+      status: "scheduled",
+      progress: 0,
+      expiresAt: new Date(0).toISOString(),
+      lastSyncedAt: new Date().toISOString(),
+      played: false,
+    },
+  ];
+  await save();
+}
+
+/** Starts queued downloads when inside the night window. Runs while the app is open (no background task is registered). */
+export async function processScheduled(now = new Date()): Promise<void> {
+  await load();
+  if (!inNightWindow(now)) return;
+  for (const it of items.filter((i) => i.status === "scheduled")) {
+    const r = await startDownload({
+      slug: it.slug,
+      episodeId: it.episodeId ?? undefined,
+      title: it.title,
+      subtitle: it.subtitle ?? undefined,
+    });
+    // Whatever happened, the placeholder is replaced by the real item (or dropped when denied/offline will retry tomorrow).
+    if (r.ok || r.error === "DENIED") {
+      items = items.filter((i) => i.licenceId !== it.licenceId);
+      await save();
+    }
+  }
+}
 
 export async function startDownload(opts: {
   slug: string;
@@ -221,7 +270,7 @@ export interface SyncNotice {
 /** Renews or revokes every licence on this device. Revoked/expired files are deleted and reported so the user is told why. */
 export async function syncDownloads(): Promise<SyncNotice[]> {
   await load();
-  const done = items.filter((i) => i.status === "done");
+  const done = items.filter((i) => i.status === "done" && i.fileUri);
   if (done.length === 0) return [];
   const notices: SyncNotice[] = [];
   try {

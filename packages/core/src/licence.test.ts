@@ -57,3 +57,27 @@ describe("expiryAfterFirstPlay", () => {
     expect(expiryAfterFirstPlay(d(1), now)).toEqual(d(1));
   });
 });
+
+describe("inNightWindow", () => {
+  const at = (h: number) => new Date(2026, 5, 1, h, 30);
+  it("is open from 01:00 until 06:00 local time", async () => {
+    const { inNightWindow } = await import("./licence");
+    expect([0, 1, 5, 6, 12].map((h) => inNightWindow(at(h)))).toEqual([
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+  it("supports windows that wrap midnight", async () => {
+    const { inNightWindow } = await import("./licence");
+    expect([22, 23, 2, 3, 12].map((h) => inNightWindow(at(h), 23, 3))).toEqual([
+      false,
+      true,
+      true,
+      false,
+      false,
+    ]);
+  });
+});

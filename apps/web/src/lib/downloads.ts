@@ -45,6 +45,18 @@ async function offlineAvailable(titleId: string, episodeId: string | null): Prom
     episodeId ? q.eq("episode_id", episodeId) : q.eq("title_id", titleId)
   ).maybeSingle();
   if (data) return true;
+  // The transcoder writes offline.mp4 beside the main HLS files, so a ready r2hls main asset counts.
+  const r2 = db
+    .from("video_assets")
+    .select("id")
+    .eq("kind", "main")
+    .eq("status", "ready")
+    .eq("provider", "r2hls")
+    .limit(1);
+  const { data: hls } = await (
+    episodeId ? r2.eq("episode_id", episodeId) : r2.eq("title_id", titleId)
+  ).maybeSingle();
+  if (hls) return true;
   // TEST MODE: a playable mock main asset implies the bundled offline clip.
   if (getEnv().APP_ENV === "production") return false;
   const main = db

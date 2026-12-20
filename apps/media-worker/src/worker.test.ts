@@ -19,7 +19,11 @@ const bucket = (files: Record<string, string>) => ({
   },
 });
 const env: Env = {
-  MEDIA: bucket({ [`assets/${AID}/master.m3u8`]: master, [`assets/${AID}/v0/seg000.ts`]: "x" }),
+  MEDIA: bucket({
+    [`assets/${AID}/master.m3u8`]: master,
+    [`assets/${AID}/v0/seg000.ts`]: "x",
+    [`assets/${AID}/offline.mp4`]: "mp4data",
+  }),
   KEYS: bucket({ [`keys/${AID}.bin`]: "k" }),
   PLAYBACK_JWT_SECRET: SECRET,
   ALLOWED_ORIGIN: "https://app.example",
@@ -52,5 +56,12 @@ describe("media worker", () => {
     expect((await get(`/v/${await tok()}/key`)).status).toBe(200);
     expect((await get(`/key`)).status).toBe(404);
     expect((await get(`/v/${await tok()}/secret.exe`)).status).toBe(404);
+  });
+  it("serves the offline rendition behind a short-lived download token", async () => {
+    const r = await get(`/v/${await tok()}/offline.mp4`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("Content-Type")).toBe("video/mp4");
+    expect((await get(`/v/${await tok({ exp: 1 })}/offline.mp4`)).status).toBe(410);
+    expect((await get(`/v/bad.token/offline.mp4`)).status).toBe(403);
   });
 });

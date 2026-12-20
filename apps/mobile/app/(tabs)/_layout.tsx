@@ -1,7 +1,8 @@
 import { Redirect, Tabs } from "expo-router";
 import { useEffect } from "react";
 import { Alert } from "react-native";
-import { syncDownloads } from "../../src/lib/downloads";
+import { AppState } from "react-native";
+import { processScheduled, syncDownloads } from "../../src/lib/downloads";
 import { Loading } from "../../src/components/ui";
 import { useAuth } from "../../src/lib/auth";
 import { t } from "../../src/lib/i18n";
@@ -20,6 +21,11 @@ export default function TabsLayout() {
           notices.map((n) => `${n.title} — ${t("reason_" + n.reason)}`).join("\n"),
         );
     });
+    void processScheduled();
+    const sub = AppState.addEventListener("change", (st) => {
+      if (st === "active") void processScheduled();
+    });
+    return () => sub.remove();
   }, [profileId]);
   if (!ready) return <Loading />;
   if (!session) return <Redirect href="/sign-in" />;

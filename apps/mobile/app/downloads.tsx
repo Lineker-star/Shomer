@@ -18,6 +18,7 @@ import { c } from "../src/lib/theme";
 const mb = (n: number) => `${(n / 1_048_576).toFixed(1)} MB`;
 
 function statusText(i: DownloadItem): string {
+  if (i.status === "scheduled") return t("scheduledTonight");
   if (i.status === "downloading") return `${t("downloading")} ${Math.round(i.progress * 100)}%`;
   if (i.status === "paused") return `${t("paused")} ${Math.round(i.progress * 100)}%`;
   if (i.status === "failed") return t("downloadFailed");

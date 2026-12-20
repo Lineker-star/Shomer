@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { Alert, Image, Pressable, ScrollView, Share, Text, View } from "react-native";
-import { startDownload } from "../../src/lib/downloads";
+import { scheduleDownload, startDownload } from "../../src/lib/downloads";
 import { Button, Loading, Message, s } from "../../src/components/ui";
 import { useCatalog } from "../../src/components/useCatalog";
 import { API_URL } from "../../src/lib/config";
@@ -75,6 +75,16 @@ export default function TitleScreen() {
       ) : null}
       {episodes.length === 0 ? (
         <Button label={t("download")} kind="ghost" onPress={() => void download()} />
+      ) : null}
+      {episodes.length === 0 ? (
+        <Button
+          label={t("downloadTonight")}
+          kind="ghost"
+          onPress={() => {
+            void scheduleDownload({ slug: card.slug, title: card.title });
+            Alert.alert(t("scheduledTonight"), t("scheduledBody"));
+          }}
+        />
       ) : null}
       <Button
         label={t("share")}

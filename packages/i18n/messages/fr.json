@@ -1180,7 +1180,10 @@
     "reason_ACCOUNT_SUSPENDED": "compte suspendu",
     "reason_KIDS_PROFILE_BLOCKED": "non autorisé sur un profil enfant",
     "reason_AGE_RESTRICTED": "au-dessus de la limite d'âge du profil",
-    "audioOnly": "Écouter l'audio seul (économise des données)"
+    "audioOnly": "Écouter l'audio seul (économise des données)",
+    "downloadTonight": "Télécharger cette nuit",
+    "scheduledTonight": "Planifié pour cette nuit",
+    "scheduledBody": "Il démarre entre 1 h et 6 h en Wi-Fi, l'application étant ouverte."
   },
   "Social": {
     "playlists": "Listes de lecture",

@@ -48,3 +48,9 @@ export function expiryAfterFirstPlay(current: Date, now: Date): Date {
   const limit = new Date(now.getTime() + AFTER_FIRST_PLAY_HOURS * 3_600_000);
   return limit < current ? limit : current;
 }
+
+/** Night download window (local time, [startHour, endHour)): scheduled downloads start only inside it. */
+export function inNightWindow(now: Date, startHour = 1, endHour = 6): boolean {
+  const h = now.getHours();
+  return startHour <= endHour ? h >= startHour && h < endHour : h >= startHour || h < endHour;
+}

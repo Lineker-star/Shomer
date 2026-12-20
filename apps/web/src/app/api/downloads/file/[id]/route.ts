@@ -1,16 +1,18 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { NextResponse, type NextRequest } from "next/server";
+import { signPlaybackToken } from "@shomer/core";
 import { getEnv } from "@/env";
 import { apiError } from "@/lib/api";
 import { ownedDevice } from "@/lib/downloads";
+import { playbackSecret } from "@/lib/playback";
 import { getSession } from "@/lib/session";
 import { adminClient } from "@/lib/supabase-server";
 
 /**
  * Serves the offline file for an ACTIVE licence of the signed-in account on its registered device.
- * TEST MODE serves the bundled clip. The real provider (signed R2 offline_mp4 URL via the media worker) is not wired yet,
- * so production answers 503 rather than pretending.
+ * TEST MODE serves the bundled clip. With VIDEO_PROVIDER=r2hls (and always in production) it redirects to the media worker
+ * with a short-lived token (code written against the worker tests; not yet run against real R2).
  */
 export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
   const { id } = await ctx.params;
@@ -20,7 +22,7 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
   if (!session || !db) return apiError(401, "UNAUTHENTICATED");
   const { data: lic } = await db
     .from("download_licences")
-    .select("status,expires_at,device_id")
+    .select("status,expires_at,device_id,title_id,episode_id")
     .eq("id", id)
     .eq("account_id", session.userId)
     .maybeSingle();
@@ -28,7 +30,33 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     return apiError(410, "LICENCE_INVALID");
   if (lic.device_id !== (await ownedDevice(session.userId, req.headers.get("x-shomer-device"))))
     return apiError(403, "WRONG_DEVICE");
-  if (getEnv().APP_ENV === "production") return apiError(503, "NO_OFFLINE_PROVIDER");
+  const env = getEnv();
+  if (env.APP_ENV === "production" || env.VIDEO_PROVIDER === "r2hls") {
+    // Real delivery: redirect to the media worker with a 30-minute token for the offline rendition (R2 range requests).
+    const secret = playbackSecret();
+    if (!secret || !env.MEDIA_WORKER_URL) return apiError(503, "NO_OFFLINE_PROVIDER");
+    const q = db
+      .from("video_assets")
+      .select("id,kind")
+      .in("kind", ["offline_mp4", "main"])
+      .eq("status", "ready")
+      .eq("provider", "r2hls");
+    const { data: assets } = await (lic.episode_id
+      ? q.eq("episode_id", lic.episode_id)
+      : q.eq("title_id", lic.title_id));
+    // An explicit offline_mp4 asset wins; otherwise the transcoder's offline.mp4 sits next to the main HLS files.
+    const asset =
+      assets?.find((a) => a.kind === "offline_mp4") ?? assets?.find((a) => a.kind === "main");
+    if (!asset) return apiError(404, "NO_OFFLINE_FILE");
+    const token = await signPlaybackToken(
+      { sid: id, aid: asset.id, exp: Math.floor(Date.now() / 1000) + 1800, maxh: 480 },
+      secret,
+    );
+    return NextResponse.redirect(
+      `${env.MEDIA_WORKER_URL.replace(/\/$/, "")}/v/${token}/offline.mp4`,
+      302,
+    );
+  }
 
   const file = await readFile(join(process.cwd(), "mock-media", "offline.mp4"));
   const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("range") ?? "");

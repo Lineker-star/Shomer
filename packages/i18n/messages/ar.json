@@ -1180,7 +1180,10 @@
     "reason_ACCOUNT_SUSPENDED": "الحساب موقوف",
     "reason_KIDS_PROFILE_BLOCKED": "غير مسموح في ملف الأطفال",
     "reason_AGE_RESTRICTED": "أعلى من الحد العمري للملف",
-    "audioOnly": "تشغيل الصوت فقط (يوفّر البيانات)"
+    "audioOnly": "تشغيل الصوت فقط (يوفّر البيانات)",
+    "downloadTonight": "نزّل الليلة",
+    "scheduledTonight": "مجدول لهذه الليلة",
+    "scheduledBody": "يبدأ بين الساعة 1 و6 صباحًا عبر Wi-Fi أثناء فتح التطبيق."
   },
   "Social": {
     "playlists": "قوائم التشغيل",
