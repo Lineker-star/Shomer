@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { getActiveProfile } from "@/lib/session";
 import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogCard } from "@/components/CatalogCard";
 import { searchTitles } from "@/lib/catalog";
@@ -22,6 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SearchPage({ params, searchParams }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
+  // Kids profiles never search the catalogue (SPEC 9.7).
+  if ((await getActiveProfile())?.isKids) redirect(`/${locale}/explore?type=kids`);
   const sp = await searchParams;
   const raw = Array.isArray(sp.q) ? sp.q[0] : sp.q;
   const q = (raw ?? "").trim().slice(0, 80);

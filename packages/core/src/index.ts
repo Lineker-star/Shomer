@@ -7,3 +7,4 @@ export * from "./vouchers";
 export * from "./progress";
 export * from "./locale";
 export * from "./contrast";
+export * from "./pin";

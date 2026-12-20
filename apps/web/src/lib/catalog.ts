@@ -2,6 +2,7 @@ import "server-only";
 import { fallbackChain, pickTranslation } from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
 import { getEnv } from "@/env";
+import { getActiveProfile, type ViewerProfile } from "./session";
 import { publicClient } from "./supabase";
 
 /** Public catalogue reads. Everything here runs as the anonymous role, so RLS guarantees drafts never appear. */
@@ -30,6 +31,8 @@ export interface CardModel {
   isFree: boolean;
   isKids: boolean;
   isDemo: boolean;
+  /** Kids-safe flag AND an approved kids review (the only titles a kids profile may see). */
+  kidsApproved: boolean;
 }
 
 export type CatalogResult<T> =
@@ -55,6 +58,7 @@ interface TitleRow {
   age_rating: AgeRating;
   is_free: boolean;
   is_kids_safe: boolean;
+  kids_review_status: string;
   is_demo: boolean;
   featured_rank: number | null;
   published_at: string | null;
@@ -62,7 +66,7 @@ interface TitleRow {
 }
 
 const CARD_SELECT =
-  "slug,type,original_title,original_locale,year,age_rating,is_free,is_kids_safe,is_demo,featured_rank,published_at,title_translations(locale,title,tagline)";
+  "slug,type,original_title,original_locale,year,age_rating,is_free,is_kids_safe,kids_review_status,is_demo,featured_rank,published_at,title_translations(locale,title,tagline)";
 
 /** Pages render in parallel with the layout's locale check, so never trust the raw route param. */
 const safe = (locale: string) => (isLocale(locale) ? locale : DEFAULT_LOCALE);
@@ -79,7 +83,15 @@ function toCard(row: TitleRow, locale: string): CardModel {
     isFree: row.is_free,
     isKids: row.is_kids_safe,
     isDemo: row.is_demo,
+    kidsApproved: row.is_kids_safe && row.kids_review_status === "approved",
   };
+}
+
+/** Query-layer enforcement of the active profile (SPEC 9.7). decideAccess() repeats this on detail/playback. */
+export function allowedForProfile(card: CardModel, profile: ViewerProfile | null): boolean {
+  if (!profile) return true;
+  if (profile.isKids && !card.kidsApproved) return false;
+  return AGE_ORDER.indexOf(card.ageRating) <= AGE_ORDER.indexOf(profile.maxAgeRating);
 }
 
 export type SortKey = "newest" | "az" | "featured";
@@ -106,6 +118,7 @@ export async function exploreTitles(
   const locale = safe(rawLocale);
   const db = publicClient();
   if (!db) return { ok: false, reason: "unconfigured" };
+  const profile = await getActiveProfile();
 
   const needsGenre = Boolean(q.genre);
   const needsRegion = Boolean(q.region);
@@ -124,7 +137,12 @@ export async function exploreTitles(
   if (q.region === "africa") query = query.like("title_countries.countries.region", "%Africa");
   if (q.region === "world")
     query = query.not("title_countries.countries.region", "like", "%Africa");
-  if (q.maxAge) query = query.in("age_rating", AGE_ORDER.slice(0, AGE_ORDER.indexOf(q.maxAge) + 1));
+  if (profile?.isKids) query = query.eq("is_kids_safe", true).eq("kids_review_status", "approved");
+  const limits = [q.maxAge, profile?.maxAgeRating].filter((a): a is AgeRating => a !== undefined);
+  if (limits.length > 0) {
+    const cap = Math.min(...limits.map((a) => AGE_ORDER.indexOf(a)));
+    query = query.in("age_rating", AGE_ORDER.slice(0, cap + 1));
+  }
   if (q.access) query = query.eq("is_free", q.access === "free");
   if (q.year) query = query.eq("year", q.year);
 
@@ -204,10 +222,12 @@ export async function searchTitles(
 ): Promise<CatalogResult<CardModel[]>> {
   const db = publicClient();
   if (!db) return { ok: false, reason: "unconfigured" };
+  const profile = await getActiveProfile();
+  const cap = Math.min(AGE_ORDER.indexOf(maxAge), AGE_ORDER.indexOf(profile?.maxAgeRating ?? "16"));
   const { data, error } = await db.rpc("search_catalog", {
     q: term.slice(0, 80),
     loc: locale,
-    max_age: maxAge,
+    max_age: AGE_ORDER[cap]!,
     lim: limit,
   });
   if (error || !data) return { ok: false, reason: "error" };
@@ -216,6 +236,7 @@ export async function searchTitles(
     ok: true,
     data: data
       .filter((r) => demo || !r.is_demo)
+      .filter((r) => !profile?.isKids || r.is_kids_safe)
       .map((r) => ({
         slug: r.slug,
         type: r.type as ContentType,
@@ -226,6 +247,7 @@ export async function searchTitles(
         isFree: r.is_free,
         isKids: r.is_kids_safe,
         isDemo: r.is_demo,
+        kidsApproved: r.is_kids_safe,
       })),
   };
 }
@@ -306,7 +328,7 @@ interface DetailRow extends TitleRow {
   }[];
 }
 
-const DETAIL_SELECT = `slug,type,original_title,original_locale,year,duration_s,age_rating,advisories,is_free,is_kids_safe,is_demo,featured_rank,published_at,
+const DETAIL_SELECT = `slug,type,original_title,original_locale,year,duration_s,age_rating,advisories,is_free,is_kids_safe,kids_review_status,is_demo,featured_rank,published_at,
 title_translations(locale,title,tagline,synopsis),
 title_genres(genres(slug,genre_translations(locale,name))),
 title_themes(themes(slug,theme_translations(locale,name))),
@@ -457,6 +479,7 @@ export async function getCollection(
   if (!data || (data.is_demo && !showDemoContent())) return { ok: true, data: null };
   const tr = pickTranslation(data.collection_translations, fallbackChain(locale, "en"));
   const demo = showDemoContent();
+  const profile = await getActiveProfile();
   const items = (data.collection_items as unknown as { sort: number; titles: TitleEmbed }[])
     .filter((i) => i.titles && (demo || !i.titles.is_demo))
     .sort((a, b) => a.sort - b.sort);
@@ -467,7 +490,9 @@ export async function getCollection(
       isDemo: data.is_demo,
       name: tr?.name ?? data.slug,
       description: tr?.description ?? null,
-      cards: items.map((i) => toCard(i.titles!, locale)),
+      cards: items
+        .map((i) => toCard(i.titles!, locale))
+        .filter((c) => allowedForProfile(c, profile)),
     },
   };
 }
@@ -499,11 +524,13 @@ export async function getArtist(
   if (!data || (data.is_demo && !showDemoContent())) return { ok: true, data: null };
   const tr = pickTranslation(data.artist_translations, fallbackChain(locale, "en"));
   const demo = showDemoContent();
+  const profile = await getActiveProfile();
   const seen = new Set<string>();
   const cards = (data.title_credits as unknown as { titles: TitleEmbed }[])
     .flatMap((c) => (c.titles && (demo || !c.titles.is_demo) ? [c.titles] : []))
     .filter((t) => !seen.has(t.slug) && seen.add(t.slug))
-    .map((t) => toCard(t, locale));
+    .map((t) => toCard(t, locale))
+    .filter((c) => allowedForProfile(c, profile));
   return {
     ok: true,
     data: {
@@ -532,4 +559,34 @@ export async function listCollectionAndArtistSlugs(): Promise<{
     collections: (c.data ?? []).filter((x) => demo || !x.is_demo).map((x) => x.slug),
     artists: (a.data ?? []).filter((x) => demo || !x.is_demo).map((x) => x.slug),
   };
+}
+
+/** The active profile's My List (RLS: only the owner of the profile can read its rows). */
+export async function getMyList(rawLocale: string, profileId: string): Promise<CardModel[]> {
+  const locale = safe(rawLocale);
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("list_items")
+    .select(`added_at,titles(${CARD_SELECT})`)
+    .eq("profile_id", profileId)
+    .order("added_at", { ascending: false });
+  const demo = showDemoContent();
+  return ((data ?? []) as unknown as { titles: TitleEmbed }[])
+    .flatMap((r) => (r.titles && (demo || !r.titles.is_demo) ? [r.titles] : []))
+    .map((t) => toCard(t, locale));
+}
+
+export async function isInMyList(profileId: string, slug: string): Promise<boolean> {
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return false;
+  const { data } = await db
+    .from("list_items")
+    .select("title_id,titles!inner(slug)")
+    .eq("profile_id", profileId)
+    .eq("titles.slug", slug)
+    .maybeSingle();
+  return data !== null;
 }

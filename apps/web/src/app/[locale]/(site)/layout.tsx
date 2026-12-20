@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
+import { getActiveProfile } from "@/lib/session";
 import { PwaClient } from "@/components/PwaClient";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -14,6 +15,7 @@ export default async function SiteLayout({
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Site" });
+  const kids = (await getActiveProfile())?.isKids ?? false;
   return (
     <>
       <a
@@ -23,10 +25,14 @@ export default async function SiteLayout({
         {t("skipToContent")}
       </a>
       <SiteHeader locale={locale} />
-      <main id="main" className="mx-auto w-full max-w-7xl px-4 py-8">
+      <main
+        id="main"
+        data-kids={kids || undefined}
+        className={`mx-auto w-full max-w-7xl px-4 py-8 ${kids ? "text-fluid-base" : ""}`}
+      >
         {children}
       </main>
-      <SiteFooter locale={locale} />
+      {kids ? null : <SiteFooter locale={locale} />}
       <PwaClient />
     </>
   );

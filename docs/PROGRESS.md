@@ -58,9 +58,30 @@
 - Featured **trailer** on landing: needs playback (Phase 6). Pricing section: needs plans/payments (Phase 7). Real artwork: R2 + upload (Phase 5); cards use an initial-letter placeholder, never fake posters.
 - 9 of 12 locales (es, pt, de, ru, zh-Hans, zh-Hant, sw, hi, it) only have the Phase 2 strings; new public-site strings fall back to English per key until translated (see docs/I18N.md).
 
+## Phase 4 — Accounts, profiles, Kids, personalisation (done)
+
+- [x] Auth: email+password sign-up/sign-in, email confirmation, magic link, password reset, sign-out (server actions, works without JS); `/auth/callback`; session refresh in middleware; Turnstile wired (active once keys are set); rate limits (in-memory, Upstash in Phase 8)
+- [x] Up to 5 viewer profiles with avatar, UI/audio/subtitle language, age limit, autoplay, Data Saver; profile picker; first profile auto-selected
+- [x] Kids: guardian consent recorded (DB constraint), parental PIN (scrypt, 5 failures -> 15 min lock), PIN needed to leave Kids / change a kids profile, no search/footer/share in Kids, catalogue limited in the query layer AND by `decideAccess()` on detail pages
+- [x] My List, notifications inbox (+ welcome), account page (password, devices + remote sign-out, notification preferences, JSON data export, deletion request with 30-day grace)
+- [x] Tests: 8 browser tests for the whole flow, 65 core unit tests (100% on pin.ts), 77 DB tests
+
+### Owner actions for Phase 4
+
+- Supabase dashboard -> Authentication -> URL configuration: Site URL = your app URL; add `<APP_URL>/auth/callback` to Redirect URLs.
+- Resend: add SMTP in Supabase (Authentication -> SMTP) once your sending domain is verified; the built-in mailer is rate-limited (a few emails per hour).
+- Cloudflare Turnstile: create a widget, set `NEXT_PUBLIC_TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY`.
+- Real verification email flow must be checked manually once (tests create pre-confirmed users).
+- GitHub secret for CI e2e: `SUPABASE_SERVICE_ROLE_KEY` (already listed for the database job).
+
+### Not done in Phase 4 (deliberately)
+
+- Social sign-in (Google): needs OAuth credentials. Phone OTP: needs an SMS provider. Realtime inbox, push, quiet hours and avatar uploads: later phases. Actual account deletion job (executes after the grace period): Phase 8 maintenance.
+- Rules-based recommendations ("Because you watched…") need watch history from Phase 6.
+
 ## Next step
 
-- Phase 4 — Accounts, profiles, Kids, personalisation (needs Resend + Turnstile accounts for the real email flow; test users are created pre-confirmed).
+- Phase 5 — Admin CMS + rights + translations.
 
 ## How to see it working
 

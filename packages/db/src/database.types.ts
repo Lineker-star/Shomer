@@ -1077,6 +1077,7 @@ export type Database = {
           country: string | null;
           created_at: string;
           default_locale: string;
+          deletion_requested_at: string | null;
           display_name: string | null;
           id: string;
           status: Database["public"]["Enums"]["account_status"];
@@ -1088,6 +1089,7 @@ export type Database = {
           country?: string | null;
           created_at?: string;
           default_locale?: string;
+          deletion_requested_at?: string | null;
           display_name?: string | null;
           id: string;
           status?: Database["public"]["Enums"]["account_status"];
@@ -1098,6 +1100,7 @@ export type Database = {
           country?: string | null;
           created_at?: string;
           default_locale?: string;
+          deletion_requested_at?: string | null;
           display_name?: string | null;
           id?: string;
           status?: Database["public"]["Enums"]["account_status"];
@@ -2053,6 +2056,7 @@ export type Database = {
           avatar: string | null;
           created_at: string;
           data_saver: boolean;
+          guardian_confirmed_at: string | null;
           id: string;
           is_kids: boolean;
           max_age_rating: Database["public"]["Enums"]["age_rating"];
@@ -2069,6 +2073,7 @@ export type Database = {
           avatar?: string | null;
           created_at?: string;
           data_saver?: boolean;
+          guardian_confirmed_at?: string | null;
           id?: string;
           is_kids?: boolean;
           max_age_rating?: Database["public"]["Enums"]["age_rating"];
@@ -2084,6 +2089,7 @@ export type Database = {
           avatar?: string | null;
           created_at?: string;
           data_saver?: boolean;
+          guardian_confirmed_at?: string | null;
           id?: string;
           is_kids?: boolean;
           max_age_rating?: Database["public"]["Enums"]["age_rating"];

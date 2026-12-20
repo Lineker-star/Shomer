@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Badge, Button, EpisodeList } from "@shomer/ui";
+import { decideAccess } from "@shomer/core";
 import { getLocaleMeta } from "@shomer/i18n";
+import { toggleListAction } from "@/lib/actions/mylist";
+import { getActiveProfile, getSession } from "@/lib/session";
 import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogRail } from "@/components/CatalogRail";
 import { ShareButton } from "@/components/ShareButton";
 import { Link } from "@/i18n/navigation";
-import { getRelated, getTitleDetail, type TitleDetail } from "@/lib/catalog";
+import { getRelated, getTitleDetail, isInMyList, type TitleDetail } from "@/lib/catalog";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string; slug: string }> };
@@ -78,6 +81,50 @@ export default async function TitlePage({ params }: Props) {
   const d = res.data;
   const t = await getTranslations({ locale, namespace: "Title" });
   const tt = await getTranslations({ locale });
+
+  // The same engine that guards playback also guards the page: kids / age limits of the active profile.
+  const [session, profile] = await Promise.all([getSession(), getActiveProfile()]);
+  const decision = decideAccess({
+    action: "view_metadata",
+    now: new Date(),
+    country: "ZZ",
+    title: {
+      status: "published",
+      availableFrom: null,
+      availableUntil: null,
+      ageRating: d.ageRating,
+      isKidsSafe: d.isKids,
+      kidsReviewApproved: d.kidsApproved,
+      requirement: d.requirement,
+      planIds: [],
+      rights: [],
+    },
+    viewer: profile
+      ? {
+          accountActive: !session?.suspended,
+          profile: { isKids: profile.isKids, maxAgeRating: profile.maxAgeRating },
+          subscription: null,
+          hasActiveRental: false,
+          hasPurchase: false,
+          deviceRegistered: false,
+        }
+      : null,
+    usage: { activeStreams: 0, downloadsOnAccount: 0, downloadsOnDevice: 0 },
+    planLimits: { maxStreams: 1, maxDownloads: 0, maxDownloadsPerDevice: 0, maxQuality: "360p" },
+  });
+  if (!decision.allowed) {
+    return (
+      <div
+        role="alert"
+        className="mx-auto grid max-w-prose gap-2 rounded-lg border border-border bg-surface p-6 text-center"
+      >
+        <h1 className="text-fluid-lg font-semibold">{tt("Kids.blockedTitle")}</h1>
+        <p className="text-text-2">{tt("Kids.blockedBody")}</p>
+        {profile?.isKids ? <p className="text-sm text-text-2">{tt("Kids.switchHint")}</p> : null}
+      </div>
+    );
+  }
+  const inList = profile ? await isInMyList(profile.id, d.slug) : false;
   const related = await getRelated(locale, d);
   const langName = (code: string) =>
     new Intl.DisplayNames([locale], { type: "language" }).of(code) ?? code;
@@ -135,10 +182,23 @@ export default async function TitlePage({ params }: Props) {
             <Button disabled reason={t("playDisabled")}>
               {tt("Common.play")}
             </Button>
-            <Button variant="secondary" disabled reason={t("listDisabled")}>
-              {tt("Common.addToList")}
-            </Button>
-            <ShareButton label={t("share")} copiedLabel={t("linkCopied")} title={d.title} />
+            {session && profile ? (
+              <form action={toggleListAction}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="slug" value={d.slug} />
+                <input type="hidden" name="intent" value={inList ? "remove" : "add"} />
+                <Button type="submit" variant="secondary">
+                  {inList ? tt("Common.removeFromList") : tt("Common.addToList")}
+                </Button>
+              </form>
+            ) : (
+              <Button variant="secondary" disabled reason={tt("MyList.signInToUse")}>
+                {tt("Common.addToList")}
+              </Button>
+            )}
+            {profile?.isKids ? null : (
+              <ShareButton label={t("share")} copiedLabel={t("linkCopied")} title={d.title} />
+            )}
           </div>
           {d.synopsis ? <p className="max-w-prose text-text-2">{d.synopsis}</p> : null}
         </div>

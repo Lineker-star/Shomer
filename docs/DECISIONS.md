@@ -91,3 +91,16 @@
 ## ADR-0019 — Demo content and indexing
 
 - Decision: demo titles/collections/artists are visible outside production (or when ALLOW_DEMO_CONTENT=true), are always `noindex`, and are excluded from the sitemap. Non-production environments serve `Disallow: /`. Search RPC returns `is_demo` so the app can filter it.
+
+## ADR-0020 — Auth and mutations via server actions
+
+- Decision: forms use Next server actions (progressive enhancement, built-in origin check) and `redirect` with an `?error=code` that maps to an i18n message. Route handlers are used only where a file/JSON response is needed (`/auth/callback`, `/api/me/export`, which checks Origin itself). Sign-up never reveals whether an email is registered.
+- The active profile is a pointer cookie; ownership is re-validated against RLS on every request.
+
+## ADR-0021 — Parental PIN
+
+- Decision: PIN hashed with scrypt (Node built-in, memory-hard, no native dependency; SPEC allowed Argon2 or bcrypt). Lock-out state lives in `parental_controls` (service role only): 5 wrong attempts lock for 15 minutes and a correct PIN is refused while locked. Weak PINs (repeated/sequential) are refused. Kids profiles cap at age 10+, require recorded guardian consent, and cannot be edited, deleted or created from inside Kids mode.
+
+## ADR-0022 — Kids data boundary
+
+- Decision: Kids profiles see only `is_kids_safe` titles with an approved kids review (query layer) and `decideAccess()` repeats the check on the detail page and will on playback. Kids sessions have no search, footer, share button or external links, and no analytics identifiers are added to them (none exist yet; Phase 8 must keep it that way).

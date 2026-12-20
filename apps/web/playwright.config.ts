@@ -21,6 +21,6 @@ export default defineConfig({
     url: `http://localhost:${port}/en`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
-    env: { APP_ENV: "development" },
+    env: { APP_ENV: "development", E2E_NO_RATELIMIT: "1" },
   },
 });

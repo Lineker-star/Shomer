@@ -1,9 +1,58 @@
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { signOutAction } from "@/lib/actions/auth";
+import { getActiveProfile, getSession } from "@/lib/session";
+import { Avatar } from "./Avatar";
 import { LogoMark, Wordmark } from "./Logo";
 
 export async function SiteHeader({ locale }: { locale: string }) {
   const t = await getTranslations({ locale });
+  const [session, profile] = await Promise.all([getSession(), getActiveProfile()]);
+
+  if (profile?.isKids) {
+    return (
+      <header className="border-b border-border bg-kids-bg">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3">
+          <Link
+            href="/explore?type=kids"
+            className="flex min-h-11 items-center gap-2"
+            aria-label={t("Kids.label")}
+          >
+            <LogoMark size={36} />
+            <span className="text-fluid-base font-semibold">{t("Kids.label")}</span>
+          </Link>
+          <nav aria-label={t("Site.primaryNav")} className="ms-auto">
+            <ul className="flex flex-wrap items-center gap-2">
+              <li>
+                <Link
+                  href="/explore?type=kids"
+                  className="inline-flex min-h-11 items-center rounded-md px-4 text-fluid-base hover:bg-surface-2"
+                >
+                  {t("Nav.home")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/my-list"
+                  className="inline-flex min-h-11 items-center rounded-md px-4 text-fluid-base hover:bg-surface-2"
+                >
+                  {t("Nav.myList")}
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/profiles"
+                  className="inline-flex min-h-11 items-center rounded-md border border-border px-4 text-sm hover:border-primary"
+                >
+                  {t("Kids.exit")}
+                </Link>
+              </li>
+            </ul>
+          </nav>
+        </div>
+      </header>
+    );
+  }
   const links = [
     { href: "/", label: t("Nav.home") },
     { href: "/explore?type=films", label: t("Nav.films") },
@@ -61,6 +110,61 @@ export async function SiteHeader({ locale }: { locale: string }) {
             {t("Search.submit")}
           </button>
         </form>
+        <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+          {session ? (
+            <>
+              <Link
+                href="/my-list"
+                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+              >
+                {t("Nav.myList")}
+              </Link>
+              <Link
+                href="/notifications"
+                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+              >
+                {t("Nav.notifications")}
+              </Link>
+              <Link
+                href="/profiles"
+                className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm hover:bg-surface-2"
+              >
+                {profile ? <Avatar avatar={profile.avatar} name={profile.name} size={28} /> : null}
+                <span>{profile?.name ?? t("Profiles.switchProfile")}</span>
+              </Link>
+              <Link
+                href="/account"
+                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+              >
+                {t("Nav.myShomer")}
+              </Link>
+              <form action={signOutAction}>
+                <input type="hidden" name="locale" value={locale} />
+                <button
+                  type="submit"
+                  className="min-h-11 rounded-md px-3 text-sm text-text-2 hover:text-text"
+                >
+                  {t("Auth.signOut")}
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+              >
+                {t("Site.signIn")}
+              </Link>
+              <Link
+                href="/sign-up"
+                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-bg hover:brightness-110"
+              >
+                {t("Auth.signUpSubmit")}
+              </Link>
+            </>
+          )}
+        </div>
       </div>
     </header>
   );
