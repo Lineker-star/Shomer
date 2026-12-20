@@ -1,10 +1,12 @@
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
+import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, ScrollView, Share, Text, View } from "react-native";
 import { scheduleDownload, startDownload } from "../../src/lib/downloads";
 import { Button, Loading, Message, s } from "../../src/components/ui";
 import { useCatalog } from "../../src/components/useCatalog";
 import { API_URL } from "../../src/lib/config";
-import { getDetail } from "../../src/lib/catalog";
+import { useAuth } from "../../src/lib/auth";
+import { getDetail, isInMyList, setInMyList } from "../../src/lib/catalog";
 import { locale, t } from "../../src/lib/i18n";
 import { useMusic } from "../../src/lib/music";
 import { c } from "../../src/lib/theme";
@@ -14,6 +16,21 @@ export default function TitleScreen() {
   const router = useRouter();
   const music = useMusic();
   const { state, retry } = useCatalog((v) => getDetail(String(slug), v), [slug]);
+  const { profile } = useAuth();
+  const [inList, setInList] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!profile) return;
+    isInMyList(profile.id, String(slug)).then(setInList, () => setInList(null));
+  }, [profile?.id, slug]);
+  const toggleList = async () => {
+    if (!profile || inList === null) return;
+    try {
+      await setInMyList(profile.id, String(slug), !inList);
+      setInList(!inList);
+    } catch {
+      Alert.alert(t("myListError"));
+    }
+  };
   if (state.status === "loading") return <Loading />;
   if (state.status === "error")
     return (
@@ -101,6 +118,13 @@ export default function TitleScreen() {
             void scheduleDownload({ slug: card.slug, title: card.title });
             Alert.alert(t("scheduledTonight"), t("scheduledBody"));
           }}
+        />
+      ) : null}
+      {inList !== null ? (
+        <Button
+          label={inList ? t("removeFromMyList") : t("addToMyList")}
+          kind="ghost"
+          onPress={() => void toggleList()}
         />
       ) : null}
       <Button

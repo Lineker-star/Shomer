@@ -1278,7 +1278,13 @@
     "liveEmptyBody": "Quand un événement en direct sera programmé, il apparaîtra ici.",
     "liveKids": "Les événements en direct ne sont pas disponibles sur les profils Enfants.",
     "liveNotLive": "Cet événement n’est pas en direct pour le moment.",
-    "liveEnded": "Cet événement en direct est terminé."
+    "liveEnded": "Cet événement en direct est terminé.",
+    "continueWatching": "Reprendre la lecture",
+    "progressPercent": "{n} % regardé",
+    "myList": "Ma liste",
+    "addToMyList": "Ajouter à Ma liste",
+    "removeFromMyList": "Retirer de Ma liste",
+    "myListError": "Impossible de mettre à jour Ma liste. Réessayez."
   },
   "Social": {
     "playlists": "Listes de lecture",

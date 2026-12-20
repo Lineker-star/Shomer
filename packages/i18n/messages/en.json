@@ -1278,7 +1278,13 @@
     "liveEmptyBody": "When a live event is scheduled it will appear here.",
     "liveKids": "Live events are not available on Kids profiles.",
     "liveNotLive": "This event is not live right now.",
-    "liveEnded": "This live event has ended."
+    "liveEnded": "This live event has ended.",
+    "continueWatching": "Continue watching",
+    "progressPercent": "{n}% watched",
+    "myList": "My List",
+    "addToMyList": "Add to My List",
+    "removeFromMyList": "Remove from My List",
+    "myListError": "Could not update My List. Try again."
   },
   "Social": {
     "playlists": "Playlists",

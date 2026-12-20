@@ -1,6 +1,7 @@
 import { useRouter } from "expo-router";
 import * as Linking from "expo-linking";
-import { Text, View } from "react-native";
+import { ScrollView, Text } from "react-native";
+import { MyListRail } from "../../src/components/MyListRail";
 import { Button, s } from "../../src/components/ui";
 import { API_URL, STORE_BUILD } from "../../src/lib/config";
 import { useAuth } from "../../src/lib/auth";
@@ -10,7 +11,7 @@ export default function Me() {
   const { session, profile, signOut } = useAuth();
   const router = useRouter();
   return (
-    <View style={[s.screen, s.pad, { gap: 12 }]}>
+    <ScrollView style={s.screen} contentContainerStyle={[s.pad, { gap: 12 }]}>
       <Text style={s.h1}>{profile?.name}</Text>
       <Text style={s.muted}>{session?.user.email}</Text>
       <Button label={t("liveEvents")} kind="ghost" onPress={() => router.push("/live")} />
@@ -23,6 +24,7 @@ export default function Me() {
         onPress={() => void Linking.openURL(`${API_URL}/${locale}/account/billing`)}
       />
       <Button label={t("signOut")} kind="ghost" onPress={() => void signOut()} />
-    </View>
+      <MyListRail />
+    </ScrollView>
   );
 }

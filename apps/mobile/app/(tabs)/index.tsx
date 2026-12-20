@@ -1,4 +1,7 @@
+import { View } from "react-native";
 import { CatalogRails } from "../../src/components/CatalogRails";
+import { ContinueRail } from "../../src/components/ContinueRail";
+import { s } from "../../src/components/ui";
 import { t } from "../../src/lib/i18n";
 
 const RAILS = [
@@ -14,5 +17,12 @@ const RAILS = [
 ].map((r) => ({ ...r, types: r.types ? [...r.types] : undefined }));
 
 export default function Home() {
-  return <CatalogRails rails={RAILS} />;
+  return (
+    <View style={s.screen}>
+      <ContinueRail />
+      <View style={{ flex: 1 }}>
+        <CatalogRails rails={RAILS} />
+      </View>
+    </View>
+  );
 }

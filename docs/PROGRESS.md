@@ -191,7 +191,8 @@
 
 - [x] Account deletion job: accounts whose 30-day grace has passed are deleted by the maintenance cron (`lib/account-deletion.ts`). Staff accounts are skipped. Transactions are kept for accounting with `account_id` set to null; an audit row stores only a hash of the id. E2E: `deletion.spec.ts`.
 - [x] Seek-preview thumbnails on the web player (WebVTT sprite via `thumbnailsUrl`; the R2 transcoder already produces them).
-- Not built: mobile Continue Watching/My List, gifts, promo codes, group seats, Google sign-in, phone OTP, live chat.
+- [x] Mobile: Continue watching rail on Home (with progress bar) and My List on the Me tab, plus an add/remove button on the title screen (all via RLS, owner only). Typecheck, lint and Android bundle pass; not run on a device.
+- Not built: mobile subtitle picker, gifts, promo codes, group seats, Google sign-in, phone OTP, live chat.
 
 ## Next step
 
