@@ -2,6 +2,7 @@ import "server-only";
 import { fallbackChain, pickTranslation } from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
 import { getEnv } from "@/env";
+import { publicArtworkUrl } from "./artwork-url";
 import { getActiveProfile, type ViewerProfile } from "./session";
 import { publicClient } from "./supabase";
 
@@ -33,6 +34,8 @@ export interface CardModel {
   isDemo: boolean;
   /** Kids-safe flag AND an approved kids review (the only titles a kids profile may see). */
   kidsApproved: boolean;
+  /** Public URL of the card image (poster, else thumbnail), when artwork was uploaded. */
+  imageSrc?: string;
 }
 
 export type CatalogResult<T> =
@@ -63,13 +66,22 @@ interface TitleRow {
   featured_rank: number | null;
   published_at: string | null;
   title_translations: { locale: string; title: string; tagline: string | null }[];
+  artwork?: { kind: string; variants: unknown }[] | null;
 }
 
 const CARD_SELECT =
-  "slug,type,original_title,original_locale,year,age_rating,is_free,is_kids_safe,kids_review_status,is_demo,featured_rank,published_at,title_translations(locale,title,tagline)";
+  "slug,type,original_title,original_locale,year,age_rating,is_free,is_kids_safe,kids_review_status,is_demo,featured_rank,published_at,title_translations(locale,title,tagline),artwork(kind,variants)";
 
 /** Pages render in parallel with the layout's locale check, so never trust the raw route param. */
 const safe = (locale: string) => (isLocale(locale) ? locale : DEFAULT_LOCALE);
+
+function cardImage(row: TitleRow): string | undefined {
+  const art =
+    row.artwork?.find((a) => a.kind === "poster") ?? row.artwork?.find((a) => a.kind === "thumb");
+  const variants = (art?.variants ?? {}) as Record<string, string>;
+  const key = variants["320"] ?? Object.values(variants)[0];
+  return key ? (publicArtworkUrl(getEnv().NEXT_PUBLIC_SUPABASE_URL, key) ?? undefined) : undefined;
+}
 
 function toCard(row: TitleRow, locale: string): CardModel {
   const tr = pickTranslation(row.title_translations, fallbackChain(locale, row.original_locale));
@@ -84,6 +96,7 @@ function toCard(row: TitleRow, locale: string): CardModel {
     isKids: row.is_kids_safe,
     isDemo: row.is_demo,
     kidsApproved: row.is_kids_safe && row.kids_review_status === "approved",
+    imageSrc: cardImage(row),
   };
 }
 

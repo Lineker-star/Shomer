@@ -1,0 +1,578 @@
+"use server";
+import { randomUUID } from "node:crypto";
+import { redirect } from "next/navigation";
+import { z } from "zod";
+import type { Json } from "@shomer/db";
+import { AGE_RATINGS } from "@shomer/core";
+import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
+import { adminClient } from "../supabase-server";
+import { processArtwork } from "./artwork";
+import { requireAdmin, type AdminCtx, type Role } from "./ctx";
+import { errorCode } from "./errors";
+
+const WRITERS: Role[] = ["super_admin", "content_admin"];
+const TRANSLATORS: Role[] = ["super_admin", "content_admin", "translator"];
+const RIGHTS: Role[] = ["super_admin", "rights_manager"];
+const KIDS: Role[] = ["super_admin", "kids_reviewer"];
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+const TYPES = [
+  "film",
+  "series",
+  "music_video",
+  "kids_film",
+  "kids_series",
+  "documentary",
+  "teaching",
+  "short",
+  "trailer",
+] as const;
+
+const localeOf = (fd: FormData) => {
+  const l = String(fd.get("locale") ?? "");
+  return isLocale(l) ? l : DEFAULT_LOCALE;
+};
+
+function done(locale: string, path: string, q: Record<string, string> = {}): never {
+  const qs = new URLSearchParams(q).toString();
+  return redirect(`/${locale}/admin${path}${qs ? `?${qs}` : ""}`);
+}
+const ok = (locale: string, path: string, what = "ok"): never => done(locale, path, { ok: what });
+const fail = (locale: string, path: string, code: string): never =>
+  done(locale, path, { err: code });
+
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+const optStr = (fd: FormData, k: string) => str(fd, k) || null;
+const optInt = (fd: FormData, k: string) => {
+  const v = str(fd, k);
+  return v === "" ? null : Number.parseInt(v, 10);
+};
+const optDate = (fd: FormData, k: string) => {
+  const v = str(fd, k);
+  if (!v) return null;
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? null : d.toISOString();
+};
+
+async function gate(fd: FormData, roles: Role[]): Promise<{ locale: string; ctx: AdminCtx }> {
+  const locale = localeOf(fd);
+  return { locale, ctx: await requireAdmin(locale, roles) };
+}
+
+// ------------------------------------------------------------------ titles
+
+const createSchema = z.object({
+  type: z.enum(TYPES),
+  slug: z.string().regex(SLUG).max(120),
+  originalTitle: z.string().trim().min(1).max(200),
+  originalLocale: z.string().regex(/^[a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?$/),
+  year: z.number().int().min(1900).max(2100).nullable(),
+  ageRating: z.enum(AGE_RATINGS),
+  free: z.boolean(),
+});
+
+export async function createTitleAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const parsed = createSchema.safeParse({
+    type: fd.get("type"),
+    slug: str(fd, "slug").toLowerCase(),
+    originalTitle: str(fd, "originalTitle"),
+    originalLocale: str(fd, "originalLocale") || "en",
+    year: optInt(fd, "year"),
+    ageRating: fd.get("ageRating") ?? "all",
+    free: fd.get("free") === "on",
+  });
+  if (!parsed.success) return fail(locale, "/titles/new", "invalid");
+  const v = parsed.data;
+  const kids = v.type === "kids_film" || v.type === "kids_series";
+  const { data, error } = await ctx.db
+    .from("titles")
+    .insert({
+      type: v.type,
+      slug: v.slug,
+      original_title: v.originalTitle,
+      original_locale: v.originalLocale,
+      year: v.year,
+      age_rating: kids && !["all", "7", "10"].includes(v.ageRating) ? "10" : v.ageRating,
+      is_kids_safe: kids,
+      kids_review_status: kids ? "pending" : "none",
+      is_free: v.free,
+      created_by: ctx.session.userId,
+    })
+    .select("id")
+    .single();
+  if (error || !data) return fail(locale, "/titles/new", errorCode(error?.message, error?.code));
+  await ctx.db.from("title_translations").insert({
+    title_id: data.id,
+    locale: v.originalLocale,
+    title: v.originalTitle,
+    source: "original",
+  });
+  await ctx.db.from("access_rules").insert({
+    title_id: data.id,
+    requirement: v.free ? "free" : "plan",
+  });
+  return ok(locale, `/titles/${data.id}`, "created");
+}
+
+export async function updateTitleAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/titles", "notFound");
+  const back = `/titles/${id.data}`;
+  const age = z.enum(AGE_RATINGS).safeParse(fd.get("ageRating"));
+  const original = str(fd, "originalTitle");
+  if (!age.success || !original) return fail(locale, back, "invalid");
+
+  const { data: current } = await ctx.db
+    .from("titles")
+    .select("type,is_kids_safe,kids_review_status,is_free")
+    .eq("id", id.data)
+    .single();
+  if (!current) return fail(locale, "/titles", "notFound");
+
+  const kidsType = current.type === "kids_film" || current.type === "kids_series";
+  const kidsSafe = kidsType || fd.get("kidsSafe") === "on";
+  const free = fd.get("free") === "on";
+  const minutes = optInt(fd, "duration");
+  const row = {
+    original_title: original,
+    year: optInt(fd, "year"),
+    duration_s: minutes ? minutes * 60 : null,
+    age_rating: kidsSafe && !["all", "7", "10"].includes(age.data) ? ("10" as const) : age.data,
+    advisories: str(fd, "advisories")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .slice(0, 12),
+    is_kids_safe: kidsSafe,
+    // Turning "kids" on always starts (or restarts) a review; turning it off clears it.
+    kids_review_status: !kidsSafe
+      ? ("none" as const)
+      : current.is_kids_safe && current.kids_review_status === "approved"
+        ? ("approved" as const)
+        : ("pending" as const),
+    is_free: free,
+    featured_rank: optInt(fd, "featuredRank"),
+    available_from: optDate(fd, "availableFrom"),
+    available_until: optDate(fd, "availableUntil"),
+  };
+  const { error } = await ctx.db.from("titles").update(row).eq("id", id.data);
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  if (free !== current.is_free) {
+    await ctx.db
+      .from("access_rules")
+      .update({ requirement: free ? "free" : "plan" })
+      .eq("title_id", id.data);
+  }
+  return ok(locale, back, "saved");
+}
+
+const STATUS_BY_INTENT = {
+  review: "in_review",
+  publish: "published",
+  unpublish: "unpublished",
+  archive: "archived",
+} as const;
+
+export async function setStatusAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const intent = String(fd.get("intent") ?? "") as keyof typeof STATUS_BY_INTENT;
+  if (!id.success || !(intent in STATUS_BY_INTENT)) return fail(locale, "/titles", "notFound");
+  const back = `/titles/${id.data}`;
+  // The database publishing guard decides (rights, video, kids review, dual control); we only translate its answer.
+  const { error } = await ctx.db
+    .from("titles")
+    .update({ status: STATUS_BY_INTENT[intent] })
+    .eq("id", id.data);
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  return ok(
+    locale,
+    back,
+    intent === "publish" ? "published" : intent === "unpublish" ? "unpublished" : "saved",
+  );
+}
+
+export async function overrideDualControlAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, ["super_admin"]);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/titles", "notFound");
+  const { error } = await ctx.db.rpc("override_dual_control", {
+    p_title_id: id.data,
+    p_reason: str(fd, "reason"),
+  });
+  if (error) return fail(locale, `/titles/${id.data}`, errorCode(error.message, error.code));
+  return ok(locale, `/titles/${id.data}`, "override");
+}
+
+// ------------------------------------------------------------------ translations / taxonomy
+
+export async function saveTranslationAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, TRANSLATORS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const tl = str(fd, "tlocale");
+  const title = str(fd, "title");
+  if (!id.success || !isLocale(tl) || !title) return fail(locale, "/titles", "invalid");
+  const source = z.enum(["original", "human", "machine"]).safeParse(fd.get("source"));
+  const reviewed = fd.get("reviewed") === "on";
+  const { error } = await ctx.db.from("title_translations").upsert(
+    {
+      title_id: id.data,
+      locale: tl,
+      title,
+      tagline: optStr(fd, "tagline"),
+      synopsis: optStr(fd, "synopsis"),
+      source: source.success ? source.data : "machine",
+      reviewed_by: reviewed ? ctx.session.userId : null,
+      reviewed_at: reviewed ? new Date().toISOString() : null,
+    },
+    { onConflict: "title_id,locale" },
+  );
+  if (error) return fail(locale, `/titles/${id.data}`, errorCode(error.message, error.code));
+  return ok(locale, `/titles/${id.data}`, "saved");
+}
+
+export async function saveTaxonomyAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/titles", "notFound");
+  const ids = (k: string) =>
+    fd
+      .getAll(k)
+      .map(String)
+      .filter((v) => z.uuid().safeParse(v).success);
+  const countries = fd
+    .getAll("country")
+    .map(String)
+    .filter((c) => /^[A-Z]{2}$/.test(c));
+  const t = id.data;
+  const steps = [
+    ctx.db.from("title_genres").delete().eq("title_id", t),
+    ctx.db.from("title_themes").delete().eq("title_id", t),
+    ctx.db.from("title_countries").delete().eq("title_id", t),
+  ];
+  for (const s of steps) {
+    const { error } = await s;
+    if (error) return fail(locale, `/titles/${t}`, errorCode(error.message, error.code));
+  }
+  const g = ids("genre").map((genre_id) => ({ title_id: t, genre_id }));
+  const th = ids("theme").map((theme_id) => ({ title_id: t, theme_id }));
+  const c = countries.map((country_code) => ({ title_id: t, country_code }));
+  const results = await Promise.all([
+    g.length ? ctx.db.from("title_genres").insert(g) : null,
+    th.length ? ctx.db.from("title_themes").insert(th) : null,
+    c.length ? ctx.db.from("title_countries").insert(c) : null,
+  ]);
+  const bad = results.find((r) => r?.error);
+  if (bad?.error) return fail(locale, `/titles/${t}`, errorCode(bad.error.message, bad.error.code));
+  return ok(locale, `/titles/${t}`, "saved");
+}
+
+// ------------------------------------------------------------------ artwork
+
+export async function uploadArtworkAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const kind = z.enum(["poster", "backdrop", "thumb"]).safeParse(fd.get("kind"));
+  const file = fd.get("file");
+  if (!id.success || !kind.success) return fail(locale, "/titles", "invalid");
+  const back = `/titles/${id.data}`;
+  if (!(file instanceof File) || file.size === 0) return fail(locale, back, "upload");
+  try {
+    const buffer = Buffer.from(await file.arrayBuffer());
+    const prefix = `${id.data}/${kind.data}-${randomUUID().slice(0, 8)}`;
+    const art = await processArtwork(ctx.db, buffer, prefix);
+    await ctx.db.from("artwork").delete().eq("title_id", id.data).eq("kind", kind.data);
+    const { error } = await ctx.db.from("artwork").insert({
+      title_id: id.data,
+      kind: kind.data,
+      r2_key: art.keys[art.keys.length - 1] ?? null,
+      variants: art.variants,
+      blurhash: art.blurhash,
+    });
+    if (error) return fail(locale, back, errorCode(error.message, error.code));
+  } catch {
+    return fail(locale, back, "upload");
+  }
+  return ok(locale, back, "saved");
+}
+
+// ------------------------------------------------------------------ seasons / episodes
+
+export async function addSeasonAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/titles", "notFound");
+  const { data: last } = await ctx.db
+    .from("series_seasons")
+    .select("number")
+    .eq("series_title_id", id.data)
+    .order("number", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  const { error } = await ctx.db
+    .from("series_seasons")
+    .insert({ series_title_id: id.data, number: (last?.number ?? 0) + 1 });
+  if (error) return fail(locale, `/titles/${id.data}`, errorCode(error.message, error.code));
+  return ok(locale, `/titles/${id.data}`, "saved");
+}
+
+export async function addEpisodeAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const season = z.uuid().safeParse(fd.get("seasonId"));
+  const number = optInt(fd, "number");
+  const title = str(fd, "title");
+  const minutes = optInt(fd, "duration");
+  if (!id.success || !season.success || !number || number < 1 || !title) {
+    return fail(locale, id.success ? `/titles/${id.data}` : "/titles", "invalid");
+  }
+  const back = `/titles/${id.data}`;
+  const { data, error } = await ctx.db
+    .from("episodes")
+    .insert({ season_id: season.data, number, duration_s: minutes ? minutes * 60 : null })
+    .select("id")
+    .single();
+  if (error || !data) return fail(locale, back, errorCode(error?.message, error?.code));
+  await ctx.db
+    .from("episode_translations")
+    .insert({ episode_id: data.id, locale, title, source: "original" });
+  return ok(locale, back, "saved");
+}
+
+// ------------------------------------------------------------------ rights
+
+const EVIDENCE_TYPES: Record<string, string> = {
+  "application/pdf": "pdf",
+  "image/png": "png",
+  "image/jpeg": "jpg",
+};
+
+export async function addRightsAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, RIGHTS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/rights", "notFound");
+  const back = `/titles/${id.data}`;
+  const holder = str(fd, "holder");
+  const mode = z.enum(["allow_list", "worldwide_except"]).safeParse(fd.get("territoriesMode"));
+  if (!holder || !mode.success) return fail(locale, back, "invalid");
+  const territories = str(fd, "territories")
+    .split(",")
+    .map((c) => c.trim().toUpperCase())
+    .filter(Boolean);
+  if (territories.some((c) => !/^[A-Z]{2}$/.test(c))) return fail(locale, back, "invalid");
+
+  let evidencePath: string | null = null;
+  const file = fd.get("evidence");
+  if (file instanceof File && file.size > 0) {
+    const ext = EVIDENCE_TYPES[file.type];
+    if (!ext || file.size > 10 * 1024 * 1024) return fail(locale, back, "upload");
+    evidencePath = `${id.data}/${randomUUID()}.${ext}`;
+    const { error } = await ctx.db.storage
+      .from("rights-evidence")
+      .upload(evidencePath, Buffer.from(await file.arrayBuffer()), { contentType: file.type });
+    if (error) return fail(locale, back, "upload");
+  }
+  const { error } = await ctx.db.from("rights_records").insert({
+    title_id: id.data,
+    holder,
+    contract_ref: optStr(fd, "contractRef"),
+    evidence_path: evidencePath,
+    allow_stream: fd.get("allowStream") === "on",
+    allow_download: fd.get("allowDownload") === "on",
+    allow_trailer: fd.get("allowTrailer") === "on",
+    allow_audio_only: fd.get("allowAudioOnly") === "on",
+    allow_kids: fd.get("allowKids") === "on",
+    territories_mode: mode.data,
+    territories,
+    starts_at: optDate(fd, "startsAt") ?? new Date().toISOString(),
+    ends_at: optDate(fd, "endsAt"),
+    notes: optStr(fd, "notes"),
+    created_by: ctx.session.userId,
+  });
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  return ok(locale, back, "saved");
+}
+
+export async function reviewRightsAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, RIGHTS);
+  const id = z.uuid().safeParse(fd.get("rightsId"));
+  const decision = z.enum(["approved", "blocked"]).safeParse(fd.get("decision"));
+  const back = String(fd.get("back") ?? "/rights");
+  const safeBack = back.startsWith("/") && !back.startsWith("//") ? back : "/rights";
+  if (!id.success || !decision.success) return fail(locale, safeBack, "invalid");
+  // The trigger stamps reviewed_by and refuses approval without evidence (EVIDENCE_REQUIRED).
+  const { error } = await ctx.db
+    .from("rights_records")
+    .update({ status: decision.data })
+    .eq("id", id.data);
+  if (error) return fail(locale, safeBack, errorCode(error.message, error.code));
+  return ok(locale, safeBack, decision.data);
+}
+
+// ------------------------------------------------------------------ kids review
+
+export async function kidsReviewAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, KIDS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const decision = z.enum(["approved", "rejected"]).safeParse(fd.get("decision"));
+  if (!id.success || !decision.success) return fail(locale, "/kids-review", "invalid");
+  const { error } = await ctx.db.rpc("review_kids_title", {
+    p_title_id: id.data,
+    p_decision: decision.data,
+    p_notes: optStr(fd, "notes") ?? undefined,
+  });
+  if (error) return fail(locale, "/kids-review", errorCode(error.message, error.code));
+  return ok(locale, "/kids-review", "approved");
+}
+
+// ------------------------------------------------------------------ editorial
+
+export async function createCollectionAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const slug = str(fd, "slug").toLowerCase();
+  const kind = z.enum(["editorial", "playlist", "hero"]).safeParse(fd.get("kind"));
+  const name = str(fd, "name");
+  if (!SLUG.test(slug) || !kind.success || !name) return fail(locale, "/editorial", "invalid");
+  const { data, error } = await ctx.db
+    .from("collections")
+    .insert({ slug, kind: kind.data, sort: optInt(fd, "sort") ?? 0 })
+    .select("id")
+    .single();
+  if (error || !data) return fail(locale, "/editorial", errorCode(error?.message, error?.code));
+  await ctx.db.from("collection_translations").insert({ collection_id: data.id, locale, name });
+  return ok(locale, `/editorial/${data.id}`, "created");
+}
+
+export async function togglePublishCollectionAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/editorial", "notFound");
+  const publish = fd.get("publish") === "1";
+  const { error } = await ctx.db
+    .from("collections")
+    .update({ is_published: publish })
+    .eq("id", id.data);
+  if (error) return fail(locale, `/editorial/${id.data}`, errorCode(error.message, error.code));
+  return ok(locale, `/editorial/${id.data}`, "saved");
+}
+
+export async function addCollectionItemAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const slug = str(fd, "slug").toLowerCase();
+  if (!id.success) return fail(locale, "/editorial", "notFound");
+  const back = `/editorial/${id.data}`;
+  const { data: title } = await ctx.db.from("titles").select("id").eq("slug", slug).maybeSingle();
+  if (!title) return fail(locale, back, "notFound");
+  const { count } = await ctx.db
+    .from("collection_items")
+    .select("title_id", { count: "exact", head: true })
+    .eq("collection_id", id.data);
+  const { error } = await ctx.db
+    .from("collection_items")
+    .upsert(
+      { collection_id: id.data, title_id: title.id, sort: (count ?? 0) + 1 },
+      { onConflict: "collection_id,title_id", ignoreDuplicates: true },
+    );
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  return ok(locale, back, "saved");
+}
+
+export async function removeCollectionItemAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const titleId = z.uuid().safeParse(fd.get("titleId"));
+  if (!id.success || !titleId.success) return fail(locale, "/editorial", "notFound");
+  await ctx.db
+    .from("collection_items")
+    .delete()
+    .eq("collection_id", id.data)
+    .eq("title_id", titleId.data);
+  return ok(locale, `/editorial/${id.data}`, "saved");
+}
+
+// ------------------------------------------------------------------ settings / users
+
+export async function saveConfigAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, ["super_admin"]);
+  const key = str(fd, "key");
+  if (!/^[a-z0-9_.]{3,80}$/.test(key)) return fail(locale, "/settings", "invalid");
+  let value: unknown;
+  try {
+    value = JSON.parse(str(fd, "value"));
+  } catch {
+    return fail(locale, "/settings", "invalid");
+  }
+  const { error } = await ctx.db
+    .from("app_config")
+    .upsert(
+      { key, value: value as NonNullable<Json>, is_public: fd.get("public") === "on" },
+      { onConflict: "key" },
+    );
+  if (error) return fail(locale, "/settings", errorCode(error.message, error.code));
+  return ok(locale, "/settings", "saved");
+}
+
+export async function grantRoleAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, ["super_admin"]);
+  const email = z.email().safeParse(str(fd, "email").toLowerCase());
+  const role = z
+    .enum([
+      "super_admin",
+      "content_admin",
+      "rights_manager",
+      "kids_reviewer",
+      "translator",
+      "support_agent",
+      "finance",
+      "analyst",
+      "partner",
+    ])
+    .safeParse(fd.get("role"));
+  if (!email.success || !role.success) return fail(locale, "/users", "invalid");
+  const admin = adminClient();
+  if (!admin) return fail(locale, "/users", "generic");
+  // Look the user up by email with the service role (never exposed to the browser).
+  let userId: string | undefined;
+  for (let page = 1; page <= 10 && !userId; page++) {
+    const { data } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    userId = data.users.find((u) => u.email?.toLowerCase() === email.data)?.id;
+    if (!data.users.length || data.users.length < 200) break;
+  }
+  if (!userId) return fail(locale, "/users", "notFound");
+  const { error } = await ctx.db
+    .from("user_roles")
+    .insert({ user_id: userId, role: role.data, granted_by: ctx.session.userId });
+  if (error && !/duplicate|user_roles_active_uq/.test(error.message)) {
+    return fail(locale, "/users", errorCode(error.message, error.code));
+  }
+  return ok(locale, "/users", "granted");
+}
+
+export async function revokeRoleAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, ["super_admin"]);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/users", "notFound");
+  const { error } = await ctx.db
+    .from("user_roles")
+    .update({ revoked_at: new Date().toISOString() })
+    .eq("id", id.data);
+  if (error) return fail(locale, "/users", errorCode(error.message, error.code));
+  return ok(locale, "/users", "revoked");
+}
+
+// ------------------------------------------------------------------ MFA (TOTP)
+
+export async function verifyMfaAction(fd: FormData) {
+  const locale = localeOf(fd);
+  const ctx = await requireAdmin(locale, undefined, { skipMfa: true });
+  const factorId = str(fd, "factorId");
+  const code = str(fd, "code");
+  if (!/^[0-9a-f-]{36}$/i.test(factorId) || !/^\d{6}$/.test(code))
+    return fail(locale, "/security", "invalid");
+  const { error } = await ctx.db.auth.mfa.challengeAndVerify({ factorId, code });
+  if (error) return done(locale, "/security", { err: "wrongCode" });
+  return done(locale, "/security", { ok: "verified" });
+}

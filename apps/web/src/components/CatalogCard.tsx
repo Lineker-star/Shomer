@@ -12,6 +12,7 @@ export async function CatalogCard({ card, locale }: { card: CardModel; locale: s
       title={card.title}
       subtitle={meta}
       href={`/${locale}/title/${card.slug}`}
+      imageSrc={card.imageSrc}
       badges={
         <>
           {card.isKids ? <Badge tone="kids">{t("Badges.kids")}</Badge> : null}

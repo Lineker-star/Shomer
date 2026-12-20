@@ -198,7 +198,13 @@ describe("user isolation", () => {
     expect(r.error).not.toBeNull();
     const ok = await b.client
       .from("viewer_profiles")
-      .insert({ account_id: b.id, name: "Kid", is_kids: true, max_age_rating: "7" });
+      .insert({
+        account_id: b.id,
+        name: "Kid",
+        is_kids: true,
+        max_age_rating: "7",
+        guardian_confirmed_at: new Date().toISOString(),
+      });
     expect(ok.error).toBeNull();
   });
 });

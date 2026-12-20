@@ -104,3 +104,15 @@
 ## ADR-0022 — Kids data boundary
 
 - Decision: Kids profiles see only `is_kids_safe` titles with an approved kids review (query layer) and `decideAccess()` repeats the check on the detail page and will on playback. Kids sessions have no search, footer, share button or external links, and no analytics identifiers are added to them (none exist yet; Phase 8 must keep it that way).
+
+## ADR-0023 — Admin runs as the signed-in user
+
+- Decision: every admin server action calls `requireAdmin` (role check + MFA in production) and then writes through the user's own RLS-bound client, so the database stays the authority (publish guards, dual control, audit triggers). The service role is used only to look up users by email and to seed server-only data. DB error codes are mapped to friendly i18n messages without leaking SQL text.
+
+## ADR-0024 — Artwork pipeline
+
+- Decision: images are decoded and re-encoded with sharp (pixel limit, format whitelist), stored as WebP variants in a public Supabase Storage bucket with a BlurHash. The interface (`processArtwork` + `publicArtworkUrl`) is the seam to move to Cloudflare R2 later.
+
+## ADR-0025 — Role and module map
+
+- Decision: super_admin everything; content_admin titles/editorial; rights_manager rights; kids_reviewer kids queue; audit, settings, users are super_admin only; security (MFA) is open to all staff.

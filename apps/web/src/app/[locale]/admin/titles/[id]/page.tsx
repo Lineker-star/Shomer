@@ -1,0 +1,644 @@
+import { notFound } from "next/navigation";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { LOCALES } from "@shomer/i18n";
+import { first, Flash, input, Label, Panel, fmtDate, toLocalInput } from "@/components/admin/ui";
+import { SubmitButton } from "@/components/forms";
+import {
+  addEpisodeAction,
+  addRightsAction,
+  addSeasonAction,
+  overrideDualControlAction,
+  reviewRightsAction,
+  saveTaxonomyAction,
+  saveTranslationAction,
+  setStatusAction,
+  updateTitleAction,
+  uploadArtworkAction,
+} from "@/lib/admin/actions";
+import { requireAdmin } from "@/lib/admin/ctx";
+import { publicArtworkUrl } from "@/lib/admin/artwork";
+import { getEnv } from "@/env";
+import { Link } from "@/i18n/navigation";
+
+export const dynamic = "force-dynamic";
+type Props = {
+  params: Promise<{ locale: string; id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export default async function AdminTitle({ params, searchParams }: Props) {
+  const { locale, id } = await params;
+  setRequestLocale(locale);
+  const ctx = await requireAdmin(locale, [
+    "super_admin",
+    "content_admin",
+    "rights_manager",
+    "kids_reviewer",
+    "translator",
+  ]);
+  if (!UUID.test(id)) notFound();
+  const sp = await searchParams;
+  const t = await getTranslations({ locale, namespace: "Admin" });
+  const { db } = ctx;
+
+  const { data: title } = await db
+    .from("titles")
+    .select("*")
+    .eq("id", id)
+    .is("deleted_at", null)
+    .maybeSingle();
+  if (!title) notFound();
+
+  const [translations, genres, themes, countries, tg, tt, tc, artwork, rights, seasons] =
+    await Promise.all([
+      db.from("title_translations").select("*").eq("title_id", id),
+      db.from("genres").select("id,slug,genre_translations(locale,name)").order("sort"),
+      db.from("themes").select("id,slug,theme_translations(locale,name)").order("sort"),
+      db.from("countries").select("code,name").order("name"),
+      db.from("title_genres").select("genre_id").eq("title_id", id),
+      db.from("title_themes").select("theme_id").eq("title_id", id),
+      db.from("title_countries").select("country_code").eq("title_id", id),
+      db.from("artwork").select("id,kind,variants,blurhash").eq("title_id", id),
+      db
+        .from("rights_records")
+        .select("*")
+        .eq("title_id", id)
+        .order("created_at", { ascending: false }),
+      db
+        .from("series_seasons")
+        .select("id,number,episodes(id,number,episode_translations(locale,title))")
+        .eq("series_title_id", id)
+        .order("number"),
+    ]);
+
+  const canWrite = ctx.has("super_admin", "content_admin");
+  const canTranslate = ctx.has("super_admin", "content_admin", "translator");
+  const canRights = ctx.has("super_admin", "rights_manager");
+  const isSeries = title.type === "series" || title.type === "kids_series";
+  const nameOf = (rows: { locale: string; name: string }[] | null, fallback: string) =>
+    rows?.find((r) => r.locale === locale)?.name ??
+    rows?.find((r) => r.locale === "en")?.name ??
+    fallback;
+  const selected = (set: (string | null)[]) => new Set(set);
+  const gSel = selected((tg.data ?? []).map((r) => r.genre_id));
+  const tSel = selected((tt.data ?? []).map((r) => r.theme_id));
+  const cSel = selected((tc.data ?? []).map((r) => r.country_code));
+  const supabaseUrl = getEnv().NEXT_PUBLIC_SUPABASE_URL;
+  const checkRow = "flex min-h-11 items-center gap-2 text-sm";
+
+  return (
+    <div className="grid max-w-4xl gap-6">
+      <div>
+        <Link href="/admin/titles" className="text-sm text-primary underline underline-offset-4">
+          {t("common.back")}
+        </Link>
+        <h1 className="mt-1 text-fluid-xl font-semibold">{title.original_title}</h1>
+        <p className="text-sm text-text-2">
+          {t(`titles.typeLabels.${title.type}`)} · {t(`titles.statusLabels.${title.status}`)} ·{" "}
+          {title.slug}
+        </p>
+      </div>
+      <Flash locale={locale} ok={first(sp.ok)} err={first(sp.err)} />
+
+      {canWrite ? (
+        <Panel id="publishing" title={t("titles.publishing")}>
+          <p className="text-sm text-text-2">{t("titles.publishHelp")}</p>
+          <div className="flex flex-wrap gap-3">
+            {(["review", "publish", "unpublish", "archive"] as const).map((intent) => (
+              <form key={intent} action={setStatusAction}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="id" value={id} />
+                <input type="hidden" name="intent" value={intent} />
+                <SubmitButton variant={intent === "publish" ? "primary" : "secondary"}>
+                  {t(`titles.${intent === "review" ? "submitReview" : intent}`)}
+                </SubmitButton>
+              </form>
+            ))}
+          </div>
+          {ctx.has("super_admin") ? (
+            <form
+              action={overrideDualControlAction}
+              className="grid gap-2 border-t border-border pt-3"
+            >
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="id" value={id} />
+              <Label htmlFor="override-reason">{t("titles.override")}</Label>
+              <input
+                id="override-reason"
+                name="reason"
+                required
+                minLength={10}
+                placeholder={t("titles.overrideReason")}
+                className={input}
+              />
+              <div>
+                <SubmitButton variant="secondary">{t("titles.overrideButton")}</SubmitButton>
+              </div>
+            </form>
+          ) : null}
+        </Panel>
+      ) : null}
+
+      {canWrite ? (
+        <Panel id="details" title={t("titles.details")}>
+          <form action={updateTitleAction} className="grid gap-4 sm:grid-cols-2">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="id" value={id} />
+            <div className="sm:col-span-2">
+              <Label htmlFor="originalTitle">{t("titles.originalTitle")}</Label>
+              <input
+                id="originalTitle"
+                name="originalTitle"
+                required
+                defaultValue={title.original_title}
+                className={input}
+              />
+            </div>
+            <div>
+              <Label htmlFor="year">{t("common.year")}</Label>
+              <input
+                id="year"
+                name="year"
+                type="number"
+                min={1900}
+                max={2100}
+                defaultValue={title.year ?? ""}
+                className={input}
+              />
+            </div>
+            <div>
+              <Label htmlFor="duration">{t("titles.duration")}</Label>
+              <input
+                id="duration"
+                name="duration"
+                type="number"
+                min={1}
+                defaultValue={title.duration_s ? Math.round(title.duration_s / 60) : ""}
+                className={input}
+              />
+            </div>
+            <div>
+              <Label htmlFor="ageRating">{t("titles.ageRating")}</Label>
+              <select
+                id="ageRating"
+                name="ageRating"
+                defaultValue={title.age_rating}
+                className={input}
+              >
+                {["all", "7", "10", "13", "16"].map((a) => (
+                  <option key={a} value={a}>
+                    {a}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="featuredRank">{t("titles.featuredRank")}</Label>
+              <input
+                id="featuredRank"
+                name="featuredRank"
+                type="number"
+                min={0}
+                defaultValue={title.featured_rank ?? ""}
+                className={input}
+              />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="advisories">{t("titles.advisories")}</Label>
+              <input
+                id="advisories"
+                name="advisories"
+                defaultValue={title.advisories.join(", ")}
+                className={input}
+              />
+            </div>
+            <div>
+              <Label htmlFor="availableFrom">{t("titles.availableFrom")}</Label>
+              <input
+                id="availableFrom"
+                name="availableFrom"
+                type="datetime-local"
+                defaultValue={toLocalInput(title.available_from)}
+                className={input}
+              />
+            </div>
+            <div>
+              <Label htmlFor="availableUntil">{t("titles.availableUntil")}</Label>
+              <input
+                id="availableUntil"
+                name="availableUntil"
+                type="datetime-local"
+                defaultValue={toLocalInput(title.available_until)}
+                className={input}
+              />
+            </div>
+            <label className={checkRow}>
+              <input
+                type="checkbox"
+                name="kidsSafe"
+                defaultChecked={title.is_kids_safe}
+                className="size-5"
+              />
+              {t("titles.kidsSafe")}
+            </label>
+            <label className={checkRow}>
+              <input
+                type="checkbox"
+                name="free"
+                defaultChecked={title.is_free}
+                className="size-5"
+              />
+              {t("titles.free")}
+            </label>
+            <div className="sm:col-span-2">
+              <SubmitButton>{t("common.save")}</SubmitButton>
+            </div>
+          </form>
+        </Panel>
+      ) : null}
+
+      <Panel id="translations" title={t("titles.translations")}>
+        <div className="grid gap-4">
+          {LOCALES.map((l) => {
+            const tr = translations.data?.find((x) => x.locale === l.code);
+            return (
+              <details
+                key={l.code}
+                open={l.code === "en" || l.code === "fr" || Boolean(tr)}
+                className="rounded-md border border-border p-3"
+              >
+                <summary className="min-h-11 cursor-pointer font-medium" lang={l.code}>
+                  {l.nativeName} ({l.code}){tr ? ` — ${t(`titles.sourceLabels.${tr.source}`)}` : ""}
+                </summary>
+                {canTranslate ? (
+                  <form action={saveTranslationAction} className="mt-3 grid gap-3">
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="id" value={id} />
+                    <input type="hidden" name="tlocale" value={l.code} />
+                    <div>
+                      <Label htmlFor={`t-${l.code}`}>{t("common.title")}</Label>
+                      <input
+                        id={`t-${l.code}`}
+                        name="title"
+                        required
+                        defaultValue={tr?.title ?? ""}
+                        lang={l.code}
+                        dir={l.dir}
+                        className={input}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor={`g-${l.code}`}>{t("titles.tagline")}</Label>
+                      <input
+                        id={`g-${l.code}`}
+                        name="tagline"
+                        defaultValue={tr?.tagline ?? ""}
+                        lang={l.code}
+                        dir={l.dir}
+                        className={input}
+                      />
+                    </div>
+                    <div>
+                      <Label htmlFor={`s-${l.code}`}>{t("titles.synopsis")}</Label>
+                      <textarea
+                        id={`s-${l.code}`}
+                        name="synopsis"
+                        rows={3}
+                        defaultValue={tr?.synopsis ?? ""}
+                        lang={l.code}
+                        dir={l.dir}
+                        className={`${input} py-2`}
+                      />
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <Label htmlFor={`o-${l.code}`}>{t("titles.source")}</Label>
+                        <select
+                          id={`o-${l.code}`}
+                          name="source"
+                          defaultValue={tr?.source ?? "machine"}
+                          className={input}
+                        >
+                          {(["original", "human", "machine"] as const).map((s) => (
+                            <option key={s} value={s}>
+                              {t(`titles.sourceLabels.${s}`)}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <label className={`${checkRow} self-end`}>
+                        <input
+                          type="checkbox"
+                          name="reviewed"
+                          defaultChecked={Boolean(tr?.reviewed_at)}
+                          className="size-5"
+                        />
+                        {t("titles.markReviewed")}
+                      </label>
+                    </div>
+                    <div>
+                      <SubmitButton variant="secondary">{t("common.save")}</SubmitButton>
+                    </div>
+                  </form>
+                ) : (
+                  <p className="mt-2 text-sm">{tr?.title ?? "—"}</p>
+                )}
+              </details>
+            );
+          })}
+        </div>
+      </Panel>
+
+      {canWrite ? (
+        <Panel id="taxonomy" title={t("titles.taxonomy")}>
+          <form action={saveTaxonomyAction} className="grid gap-4">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="id" value={id} />
+            <fieldset className="grid gap-1">
+              <legend className="mb-1 text-sm font-medium">{t("titles.genres")}</legend>
+              <div className="flex flex-wrap gap-x-5">
+                {genres.data?.map((g) => (
+                  <label key={g.id} className={checkRow}>
+                    <input
+                      type="checkbox"
+                      name="genre"
+                      value={g.id}
+                      defaultChecked={gSel.has(g.id)}
+                      className="size-5"
+                    />
+                    {nameOf(g.genre_translations, g.slug)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="grid gap-1">
+              <legend className="mb-1 text-sm font-medium">{t("titles.themes")}</legend>
+              <div className="flex flex-wrap gap-x-5">
+                {themes.data?.map((g) => (
+                  <label key={g.id} className={checkRow}>
+                    <input
+                      type="checkbox"
+                      name="theme"
+                      value={g.id}
+                      defaultChecked={tSel.has(g.id)}
+                      className="size-5"
+                    />
+                    {nameOf(g.theme_translations, g.slug)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <fieldset className="grid gap-1">
+              <legend className="mb-1 text-sm font-medium">{t("titles.countries")}</legend>
+              <div className="flex flex-wrap gap-x-5">
+                {countries.data?.map((c) => (
+                  <label key={c.code} className={checkRow}>
+                    <input
+                      type="checkbox"
+                      name="country"
+                      value={c.code}
+                      defaultChecked={cSel.has(c.code)}
+                      className="size-5"
+                    />
+                    {c.name}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div>
+              <SubmitButton variant="secondary">{t("common.save")}</SubmitButton>
+            </div>
+          </form>
+        </Panel>
+      ) : null}
+
+      <Panel id="artwork" title={t("titles.artwork")}>
+        {!artwork.data || artwork.data.length === 0 ? (
+          <p className="text-sm text-text-2">{t("titles.noArtwork")}</p>
+        ) : (
+          <ul className="flex flex-wrap gap-4">
+            {artwork.data.map((a) => {
+              const variants = a.variants as Record<string, string>;
+              const key = variants["320"] ?? Object.values(variants)[0];
+              const src = key ? publicArtworkUrl(supabaseUrl, key) : null;
+              return (
+                <li key={a.id} className="grid gap-1 text-sm">
+                  {src ? (
+                    <img src={src} alt="" width={120} className="rounded-md border border-border" />
+                  ) : null}
+                  <span>{t(`titles.kinds.${a.kind as "poster" | "backdrop" | "thumb"}`)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+        {canWrite ? (
+          <form
+            action={uploadArtworkAction}
+            encType="multipart/form-data"
+            className="grid gap-3 sm:grid-cols-2"
+          >
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="id" value={id} />
+            <div>
+              <Label htmlFor="kind">{t("titles.artworkKind")}</Label>
+              <select id="kind" name="kind" className={input}>
+                {(["poster", "backdrop", "thumb"] as const).map((k) => (
+                  <option key={k} value={k}>
+                    {t(`titles.kinds.${k}`)}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="file">{t("titles.upload")}</Label>
+              <input
+                id="file"
+                name="file"
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                required
+                aria-describedby="file-hint"
+                className={input}
+              />
+              <p id="file-hint" className="mt-1 text-sm text-text-2">
+                {t("titles.artworkHint")}
+              </p>
+            </div>
+            <div className="sm:col-span-2">
+              <SubmitButton variant="secondary">{t("titles.upload")}</SubmitButton>
+            </div>
+          </form>
+        ) : null}
+      </Panel>
+
+      {isSeries ? (
+        <Panel id="seasons" title={t("titles.seasons")}>
+          {(seasons.data ?? []).map((s) => (
+            <div key={s.id} className="grid gap-2 rounded-md border border-border p-3">
+              <h3 className="font-medium">{t("titles.season", { number: s.number })}</h3>
+              <ul className="text-sm text-text-2">
+                {[...s.episodes]
+                  .sort((a, b) => a.number - b.number)
+                  .map((e) => (
+                    <li key={e.id}>
+                      {e.number}.{" "}
+                      {e.episode_translations.find((x) => x.locale === locale)?.title ??
+                        e.episode_translations[0]?.title}
+                    </li>
+                  ))}
+              </ul>
+              {canWrite ? (
+                <form
+                  action={addEpisodeAction}
+                  className="grid gap-2 sm:grid-cols-[6rem_1fr_auto] sm:items-end"
+                >
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="id" value={id} />
+                  <input type="hidden" name="seasonId" value={s.id} />
+                  <div>
+                    <Label htmlFor={`en-${s.id}`}>{t("titles.episodeNumber")}</Label>
+                    <input
+                      id={`en-${s.id}`}
+                      name="number"
+                      type="number"
+                      min={1}
+                      required
+                      className={input}
+                    />
+                  </div>
+                  <div>
+                    <Label htmlFor={`et-${s.id}`}>{t("titles.episodeTitle")}</Label>
+                    <input id={`et-${s.id}`} name="title" required className={input} />
+                  </div>
+                  <SubmitButton variant="secondary">{t("titles.addEpisode")}</SubmitButton>
+                </form>
+              ) : null}
+            </div>
+          ))}
+          {canWrite ? (
+            <form action={addSeasonAction}>
+              <input type="hidden" name="locale" value={locale} />
+              <input type="hidden" name="id" value={id} />
+              <SubmitButton variant="secondary">{t("titles.addSeason")}</SubmitButton>
+            </form>
+          ) : null}
+        </Panel>
+      ) : null}
+
+      <Panel id="rights" title={t("titles.rightsSummary")}>
+        {!rights.data || rights.data.length === 0 ? (
+          <p className="text-sm text-text-2">{t("titles.noRights")}</p>
+        ) : (
+          <ul className="grid gap-2">
+            {rights.data.map((r) => (
+              <li key={r.id} className="grid gap-2 rounded-md border border-border p-3 text-sm">
+                <p>
+                  <strong>{r.holder}</strong> — {t(`rights.statusLabels.${r.status}`)}
+                  {r.evidence_path ? ` · ${t("rights.evidenceOnFile")}` : ""}
+                </p>
+                <p className="text-text-2">
+                  {fmtDate(locale, r.starts_at)} → {fmtDate(locale, r.ends_at)}
+                </p>
+                {canRights && r.status === "pending" ? (
+                  <div className="flex gap-2">
+                    {(["approved", "blocked"] as const).map((d) => (
+                      <form key={d} action={reviewRightsAction}>
+                        <input type="hidden" name="locale" value={locale} />
+                        <input type="hidden" name="rightsId" value={r.id} />
+                        <input type="hidden" name="decision" value={d} />
+                        <input type="hidden" name="back" value={`/titles/${id}`} />
+                        <SubmitButton variant="secondary">
+                          {t(d === "approved" ? "rights.approve" : "rights.block")}
+                        </SubmitButton>
+                      </form>
+                    ))}
+                  </div>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        )}
+        {canRights ? (
+          <form
+            action={addRightsAction}
+            encType="multipart/form-data"
+            className="grid gap-3 border-t border-border pt-3 sm:grid-cols-2"
+          >
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="id" value={id} />
+            <div>
+              <Label htmlFor="holder">{t("rights.holder")}</Label>
+              <input id="holder" name="holder" required className={input} />
+            </div>
+            <div>
+              <Label htmlFor="contractRef">{t("rights.contractRef")}</Label>
+              <input id="contractRef" name="contractRef" className={input} />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="evidence">{t("rights.evidence")}</Label>
+              <input
+                id="evidence"
+                name="evidence"
+                type="file"
+                accept="application/pdf,image/png,image/jpeg"
+                aria-describedby="evidence-hint"
+                className={input}
+              />
+              <p id="evidence-hint" className="mt-1 text-sm text-text-2">
+                {t("rights.evidenceHint")}
+              </p>
+            </div>
+            <fieldset className="grid gap-1 sm:col-span-2">
+              <legend className="sr-only">{t("rights.title")}</legend>
+              <div className="flex flex-wrap gap-x-5">
+                {(
+                  [
+                    ["allowStream", true],
+                    ["allowDownload", false],
+                    ["allowTrailer", true],
+                    ["allowAudioOnly", false],
+                    ["allowKids", false],
+                  ] as const
+                ).map(([name, dflt]) => (
+                  <label key={name} className={checkRow}>
+                    <input type="checkbox" name={name} defaultChecked={dflt} className="size-5" />
+                    {t(`rights.${name}`)}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <div>
+              <Label htmlFor="territoriesMode">{t("rights.territoriesMode")}</Label>
+              <select id="territoriesMode" name="territoriesMode" className={input}>
+                <option value="worldwide_except">{t("rights.modes.worldwide_except")}</option>
+                <option value="allow_list">{t("rights.modes.allow_list")}</option>
+              </select>
+            </div>
+            <div>
+              <Label htmlFor="territories">{t("rights.territories")}</Label>
+              <input id="territories" name="territories" className={input} />
+            </div>
+            <div>
+              <Label htmlFor="startsAt">{t("rights.startsAt")}</Label>
+              <input id="startsAt" name="startsAt" type="datetime-local" className={input} />
+            </div>
+            <div>
+              <Label htmlFor="endsAt">{t("rights.endsAt")}</Label>
+              <input id="endsAt" name="endsAt" type="datetime-local" className={input} />
+            </div>
+            <div className="sm:col-span-2">
+              <Label htmlFor="notes">{t("rights.notes")}</Label>
+              <input id="notes" name="notes" className={input} />
+            </div>
+            <div className="sm:col-span-2">
+              <SubmitButton variant="secondary">{t("rights.add")}</SubmitButton>
+            </div>
+          </form>
+        ) : null}
+      </Panel>
+    </div>
+  );
+}

@@ -79,9 +79,24 @@
 - Social sign-in (Google): needs OAuth credentials. Phone OTP: needs an SMS provider. Realtime inbox, push, quiet hours and avatar uploads: later phases. Actual account deletion job (executes after the grace period): Phase 8 maintenance.
 - Rules-based recommendations ("Because you watched…") need watch history from Phase 6.
 
+
+## Phase 5 — Admin CMS, rights, translations: DONE
+
+- [x] /admin shell: role-aware navigation, noindex, forbidden page, dashboard counts; MFA (TOTP, aal2) required in production only
+- [x] Titles: create/edit, status actions (review/publish/unpublish/archive), seasons + episodes, translation grid (12 locales, human-reviewed flag), genres/themes/countries
+- [x] Artwork upload: sharp re-encode to WebP at 160/320/640/1280, BlurHash, public `artwork` bucket; uploaded posters appear on public cards
+- [x] Rights: record + private evidence upload, review queue (approve/block), publish guard errors shown in plain language, dual control (+ audited super-admin override)
+- [x] Kids review queue, editorial collections (hero/rails), audit-log viewer (super admin), settings/feature flags + provider status (configured or not, never keys), user roles, MFA enrolment
+- [x] Tests: e2e admin flow (draft -> blocked -> rights approved -> approver blocked -> other admin publishes -> public page -> audit), admin axe in en/fr/ar, errorCode unit tests; DB 77 tests
+
+### Owner actions for Phase 5
+
+- Create the first super admin: add the user in the Supabase dashboard, then `pnpm admin:bootstrap --email you@example.com`.
+- Before production: enrol TOTP for every staff account (MFA is enforced only when APP_ENV=production).
+
 ## Next step
 
-- Phase 5 — Admin CMS + rights + translations.
+- Phase 6 — Video pipeline and player.
 
 ## How to see it working
 
