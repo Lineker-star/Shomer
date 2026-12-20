@@ -103,7 +103,21 @@ Everything here is something only the owner can do: it needs an account, a payme
 1. Choose a live provider with RTMP ingest and an HLS playback URL (Cloudflare Stream, Mux, Bunny and similar). Prefer signed, expiring playback URLs for premium events.
 2. In Admin, go to Live events, create the event, paste the playback URL, tick the broadcast-rights confirmation, and use "Go live" at start time.
 3. In Settings, set `features.live_events` to true to show the Live pages and menu link.
-4. Do a full rehearsal with your encoder before a real service. There is no live chat or moderation, which is why Kids profiles are excluded.
+4. Do a full rehearsal with your encoder before a real service.
+5. Live chat is off per event. Turn it on in Admin → Live events ("Turn chat on"). Chat needs a viewer to be watching, blocks links, and staff can hide a message or ban its author. Kids profiles never see or use chat or live events.
+
+## 10b. Promo codes, gifts and group plans
+
+1. Promo codes: Admin → Promo codes. Each account can use a code once, on a subscription. Percent codes go up to 90%.
+2. Gifts: buyers pay on the pricing page ("Give as a gift"), then get a code under Account → Gifts. The code is redeemed in Account → Billing. Gifts are not emailed to the recipient (no email provider is wired for that yet); the buyer shares the code.
+3. Group plan: a "Church / Group" plan is seeded with placeholder prices. Confirm its prices in Admin → Plans. It allows 10 extra members; change `plans.seats` in the database for another number. Owners invite members under Account → Group. Members follow the owner's end date (synced on payment and by the maintenance job).
+4. Printable voucher cards: Admin → Vouchers → Output → "Printable cards", then print the page that opens. The codes are only on that page, like the CSV.
+
+## 10c. Optional sign-in methods
+
+1. Google: create an OAuth client in Google Cloud, add its client ID and secret under Supabase → Authentication → Providers → Google, and add `https://<your-domain>/auth/callback` to the allowed redirect URLs. Then set `auth.google_enabled` to true in Admin → Settings.
+2. Phone code by SMS: choose an SMS provider in Supabase → Authentication → Providers → Phone (Twilio, MessageBird, Vonage; check that it delivers in your countries and what it costs). Then set `auth.phone_enabled` to true. Each number is limited to 3 codes an hour.
+3. Until you do this, neither button appears.
 
 ## 11. Casting
 

@@ -165,7 +165,8 @@
     "cast": "Cast",
     "casting": "Playing on another screen",
     "castFailed": "Could not start casting. Check that the device is on the same network.",
-    "drmTest": "DRM is simulated in TEST MODE"
+    "drmTest": "DRM is simulated in TEST MODE",
+    "audioTrack": "Audio language"
   },
   "Pin": {
     "title": "Enter your parental PIN",
@@ -464,7 +465,14 @@
     "errGeneric": "Something went wrong. Please try again.",
     "errLink": "This link is invalid or has expired. Request a new one.",
     "errUnconfigured": "Accounts are not available in this environment.",
-    "errSuspended": "This account is suspended. Contact support."
+    "errSuspended": "This account is suspended. Contact support.",
+    "errPhone": "Enter your number with the country code, for example +237 6…",
+    "google": "Continue with Google",
+    "phone": "Phone number",
+    "phoneHint": "With the country code, for example +237670000000.",
+    "smsSend": "Send me a code",
+    "smsCode": "Code sent to {phone}",
+    "smsVerify": "Verify and sign in"
   },
   "Profiles": {
     "pickerTitle": "Who’s watching?",
@@ -962,7 +970,10 @@
       "promoCreate": "Create promo code",
       "promoUsed": "Used",
       "promoDisable": "Disable",
-      "promoEnable": "Enable"
+      "promoEnable": "Enable",
+      "format": "Output",
+      "formatCsv": "CSV file",
+      "formatPrint": "Printable cards (open, then print)"
     },
     "partners": {
       "invited": "Partner invited.",
@@ -1014,7 +1025,14 @@
       "streamUrl": "Stream playback URL (https, from your live provider)",
       "streamSet": "set",
       "streamMissing": "not set",
-      "replaySlug": "Replay title slug (optional)"
+      "replaySlug": "Replay title slug (optional)",
+      "chat": "Chat",
+      "chatOn": "on",
+      "chatOff": "off",
+      "chatEnable": "Turn chat on",
+      "chatDisable": "Turn chat off",
+      "chatHide": "Hide",
+      "chatHideBan": "Hide and ban author"
     }
   },
   "Billing": {
@@ -1362,7 +1380,24 @@
     "myListError": "Could not update My List. Try again.",
     "captions": "Captions",
     "captionsOff": "Off",
-    "captionsError": "Captions could not be loaded."
+    "captionsError": "Captions could not be loaded.",
+    "phoneSignIn": "Sign in with a phone code",
+    "phone": "Phone number (+237…)",
+    "sendCode": "Send code",
+    "smsCode": "6-digit code",
+    "verifyCode": "Verify",
+    "phoneFailed": "That number or code did not work. Try again.",
+    "audioLanguage": "Audio language",
+    "liveChat": "Live chat",
+    "chatOffline": "Chat is offline. Trying again…",
+    "chatEmpty": "No messages yet.",
+    "chatYou": "You",
+    "chatPlaceholder": "Write a message",
+    "chatSend": "Send",
+    "chatErr_LINKS_NOT_ALLOWED": "Links are not allowed in chat.",
+    "chatErr_CHAT_BANNED": "You can no longer post in this chat.",
+    "chatErr_RATE_LIMITED": "You are sending messages too fast.",
+    "chatErr_generic": "Your message could not be sent."
   },
   "Social": {
     "playlists": "Playlists",
@@ -1507,6 +1542,22 @@
       "NO_STREAM": "The stream is not available yet.",
       "UNSUPPORTED": "This browser cannot play the stream.",
       "ACCOUNT_SUSPENDED": "Your account is suspended."
+    },
+    "chat": {
+      "title": "Live chat",
+      "empty": "No messages yet. Say hello!",
+      "placeholder": "Write a message",
+      "send": "Send",
+      "offline": "Chat is offline. Trying again…",
+      "waiting": "Chat opens once the stream starts.",
+      "rules": "Be kind. No links. Moderators can remove messages.",
+      "you": "You",
+      "errors": {
+        "LINKS_NOT_ALLOWED": "Links are not allowed in chat.",
+        "CHAT_BANNED": "You can no longer post in this chat.",
+        "RATE_LIMITED": "You are sending messages too fast.",
+        "generic": "Your message could not be sent."
+      }
     }
   }
 }

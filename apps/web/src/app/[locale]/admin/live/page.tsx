@@ -2,7 +2,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { first, Flash, fmtDate, input, Label, td, th } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/forms";
 import {
+  banChatAuthorAction,
   createLiveEventAction,
+  moderateChatAction,
+  setLiveChatAction,
   saveLiveStreamAction,
   setLiveReplayAction,
   setLiveStatusAction,
@@ -22,7 +25,7 @@ export default async function LiveAdmin({ params, searchParams }: Props) {
   const { db } = await requireAdmin(locale, ["super_admin", "content_admin"]);
   const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: "Admin" });
-  const [{ data: events }, { data: streams }, { data: flag }] = await Promise.all([
+  const [{ data: events }, { data: streams }, { data: flag }, { data: chat }] = await Promise.all([
     db
       .from("live_events")
       .select("*, titles:replay_title_id(slug)")
@@ -30,6 +33,12 @@ export default async function LiveAdmin({ params, searchParams }: Props) {
       .limit(100),
     db.from("live_event_streams").select("event_id,provider"),
     db.from("app_config").select("value").eq("key", "features.live_events").maybeSingle(),
+    db
+      .from("live_chat_messages")
+      .select("id,event_id,display_name,body,created_at")
+      .is("hidden_at", null)
+      .order("created_at", { ascending: false })
+      .limit(300),
   ]);
   const hasStream = new Map((streams ?? []).map((s) => [s.event_id, s.provider]));
   return (
@@ -153,6 +162,39 @@ export default async function LiveAdmin({ params, searchParams }: Props) {
                 <SubmitButton variant="secondary">{t("common.save")}</SubmitButton>
               </div>
             </form>
+            <div className="grid gap-2 rounded-md border border-border p-3">
+              <form action={setLiveChatAction} className="flex flex-wrap items-center gap-3">
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="id" value={e.id} />
+                <input type="hidden" name="on" value={e.chat_enabled ? "0" : "1"} />
+                <span className="text-sm">
+                  {t("live.chat")}: {e.chat_enabled ? t("live.chatOn") : t("live.chatOff")}
+                </span>
+                <SubmitButton variant="secondary">
+                  {e.chat_enabled ? t("live.chatDisable") : t("live.chatEnable")}
+                </SubmitButton>
+              </form>
+              {(chat ?? [])
+                .filter((m) => m.event_id === e.id)
+                .slice(0, 10)
+                .map((m) => (
+                  <form
+                    key={m.id}
+                    action={moderateChatAction}
+                    className="flex flex-wrap items-center gap-2 text-sm"
+                  >
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="id" value={m.id} />
+                    <span className="min-w-0 flex-1 break-words">
+                      <strong>{m.display_name}</strong>: {m.body}
+                    </span>
+                    <SubmitButton variant="secondary">{t("live.chatHide")}</SubmitButton>
+                    <SubmitButton variant="danger" formAction={banChatAuthorAction}>
+                      {t("live.chatHideBan")}
+                    </SubmitButton>
+                  </form>
+                ))}
+            </div>
             <div className="flex flex-wrap gap-2">
               {(["scheduled", "live", "ended", "cancelled"] as const)
                 .filter((s) => s !== e.status)

@@ -882,6 +882,81 @@ export type Database = {
           },
         ];
       };
+      live_chat_bans: {
+        Row: {
+          account_id: string;
+          banned_by: string | null;
+          created_at: string;
+          event_id: string;
+          reason: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          banned_by?: string | null;
+          created_at?: string;
+          event_id: string;
+          reason?: string | null;
+        };
+        Update: {
+          account_id?: string;
+          banned_by?: string | null;
+          created_at?: string;
+          event_id?: string;
+          reason?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "live_chat_bans_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "live_events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      live_chat_messages: {
+        Row: {
+          account_id: string | null;
+          body: string;
+          created_at: string;
+          display_name: string;
+          event_id: string;
+          hidden_at: string | null;
+          hidden_by: string | null;
+          id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id?: string | null;
+          body: string;
+          created_at?: string;
+          display_name: string;
+          event_id: string;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          id?: string;
+        };
+        Update: {
+          account_id?: string | null;
+          body?: string;
+          created_at?: string;
+          display_name?: string;
+          event_id?: string;
+          hidden_at?: string | null;
+          hidden_by?: string | null;
+          id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "live_chat_messages_event_id_fkey";
+            columns: ["event_id"];
+            isOneToOne: false;
+            referencedRelation: "live_events";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       live_event_reminders: {
         Row: {
           account_id: string;
@@ -945,6 +1020,7 @@ export type Database = {
       live_events: {
         Row: {
           age_rating: Database["public"]["Enums"]["age_rating"];
+          chat_enabled: boolean;
           created_at: string;
           created_by: string | null;
           description: string | null;
@@ -964,6 +1040,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           age_rating?: Database["public"]["Enums"]["age_rating"];
+          chat_enabled?: boolean;
           created_at?: string;
           created_by?: string | null;
           description?: string | null;
@@ -982,6 +1059,7 @@ export type Database = {
         };
         Update: {
           age_rating?: Database["public"]["Enums"]["age_rating"];
+          chat_enabled?: boolean;
           created_at?: string;
           created_by?: string | null;
           description?: string | null;

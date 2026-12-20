@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations, setRequestLocale } from "next-intl/server";
+import { LiveChat } from "@/components/LiveChat";
 import { LivePlayer } from "@/components/LivePlayer";
 import { SubmitButton } from "@/components/forms";
 import { Link } from "@/i18n/navigation";
@@ -84,18 +85,41 @@ export default async function LiveEventPage({ params }: Props) {
           </Link>
         </p>
       ) : e.status === "live" ? (
-        <LivePlayer
-          slug={slug}
-          labels={{
-            loading: t("loading"),
-            live: t("liveBadge"),
-            testMode: t("testMode"),
-            ended: t("endedMessage"),
-            retry: t("retry"),
-            region: t("player"),
-            errors,
-          }}
-        />
+        <>
+          <LivePlayer
+            slug={slug}
+            labels={{
+              loading: t("loading"),
+              live: t("liveBadge"),
+              testMode: t("testMode"),
+              ended: t("endedMessage"),
+              retry: t("retry"),
+              region: t("player"),
+              errors,
+            }}
+          />
+          {e.chatEnabled ? (
+            <LiveChat
+              slug={slug}
+              labels={{
+                title: t("chat.title"),
+                empty: t("chat.empty"),
+                placeholder: t("chat.placeholder"),
+                send: t("chat.send"),
+                offline: t("chat.offline"),
+                waiting: t("chat.waiting"),
+                rules: t("chat.rules"),
+                you: t("chat.you"),
+                errors: {
+                  LINKS_NOT_ALLOWED: t("chat.errors.LINKS_NOT_ALLOWED"),
+                  CHAT_BANNED: t("chat.errors.CHAT_BANNED"),
+                  RATE_LIMITED: t("chat.errors.RATE_LIMITED"),
+                  generic: t("chat.errors.generic"),
+                },
+              }}
+            />
+          ) : null}
+        </>
       ) : e.status === "scheduled" ? (
         <div className="grid gap-3 rounded-lg border border-border bg-surface p-6">
           <p>{t("notStarted")}</p>

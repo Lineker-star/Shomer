@@ -90,6 +90,13 @@ export default async function VouchersAdmin({ params, searchParams }: Props) {
           <Label htmlFor="expires">{t("finance.expires")}</Label>
           <input id="expires" name="expiresAt" type="date" className={input} />
         </div>
+        <div>
+          <Label htmlFor="format">{t("finance.format")}</Label>
+          <select id="format" name="format" className={input}>
+            <option value="csv">{t("finance.formatCsv")}</option>
+            <option value="print">{t("finance.formatPrint")}</option>
+          </select>
+        </div>
         <p className="text-sm text-text-2 sm:col-span-2">{t("finance.codesNote")}</p>
         <div className="sm:col-span-2">
           <SubmitButton>{t("finance.generate")}</SubmitButton>

@@ -3,7 +3,14 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Field, FormCard, inputClass, Notice, SubmitButton } from "@/components/forms";
 import { Turnstile } from "@/components/Turnstile";
 import { Link } from "@/i18n/navigation";
-import { magicLinkAction, signInAction } from "@/lib/actions/auth";
+import {
+  googleSignInAction,
+  magicLinkAction,
+  phoneSendAction,
+  phoneVerifyAction,
+  signInAction,
+} from "@/lib/actions/auth";
+import { authProviders } from "@/lib/auth-providers";
 import { authErrorKey, first } from "@/lib/auth-errors";
 import { pageMetadata } from "@/lib/seo";
 
@@ -26,6 +33,8 @@ export default async function SignInPage({ params, searchParams }: Props) {
   const t = await getTranslations({ locale });
   const errKey = authErrorKey(first(sp.error));
   const next = first(sp.next) ?? "";
+  const providers = await authProviders();
+  const smsTo = first(sp.sms);
 
   return (
     <FormCard title={t("Auth.signInTitle")}>
@@ -71,6 +80,51 @@ export default async function SignInPage({ params, searchParams }: Props) {
         </Field>
         <SubmitButton variant="secondary">{t("Auth.magicLink")}</SubmitButton>
       </form>
+      {providers.google ? (
+        <form action={googleSignInAction} className="border-t border-border pt-4">
+          <input type="hidden" name="locale" value={locale} />
+          <input type="hidden" name="next" value={next} />
+          <SubmitButton variant="secondary">{t("Auth.google")}</SubmitButton>
+        </form>
+      ) : null}
+      {providers.phone ? (
+        smsTo ? (
+          <form action={phoneVerifyAction} className="grid gap-3 border-t border-border pt-4">
+            <input type="hidden" name="locale" value={locale} />
+            <input type="hidden" name="next" value={next} />
+            <input type="hidden" name="phone" value={smsTo} />
+            <Field id="sms-code" label={t("Auth.smsCode", { phone: smsTo })}>
+              <input
+                id="sms-code"
+                name="token"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                required
+                className={inputClass}
+              />
+            </Field>
+            <SubmitButton>{t("Auth.smsVerify")}</SubmitButton>
+          </form>
+        ) : (
+          <form action={phoneSendAction} className="grid gap-3 border-t border-border pt-4">
+            <input type="hidden" name="locale" value={locale} />
+            <Field id="phone" label={t("Auth.phone")} hint={t("Auth.phoneHint")}>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                required
+                aria-describedby="phone-hint"
+                className={inputClass}
+              />
+            </Field>
+            <Turnstile />
+            <SubmitButton variant="secondary">{t("Auth.smsSend")}</SubmitButton>
+          </form>
+        )
+      ) : null}
       <p className="flex flex-wrap justify-between gap-2 text-sm">
         <Link href="/forgot-password" className="text-primary underline underline-offset-4">
           {t("Auth.forgot")}

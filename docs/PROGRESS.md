@@ -192,7 +192,18 @@
 - [x] Account deletion job: accounts whose 30-day grace has passed are deleted by the maintenance cron (`lib/account-deletion.ts`). Staff accounts are skipped. Transactions are kept for accounting with `account_id` set to null; an audit row stores only a hash of the id. E2E: `deletion.spec.ts`.
 - [x] Seek-preview thumbnails on the web player (WebVTT sprite via `thumbnailsUrl`; the R2 transcoder already produces them).
 - [x] Mobile: Continue watching rail on Home (with progress bar) and My List on the Me tab, plus an add/remove button on the title screen (all via RLS, owner only). Typecheck, lint and Android bundle pass; not run on a device.
-- Not built: mobile subtitle picker, gifts, promo codes, group seats, Google sign-in, phone OTP, live chat.
+
+## Phase 12 — commerce extras, sign-in options, live chat
+
+- [x] Mobile subtitle picker (sidecar WebVTT drawn over the video) and audio-language picker (shown only when the stream has more than one audio track). The web player also gets an audio-language picker. Not tested on a device; the demo media has one audio track.
+- [x] Promo codes: percent (max 90%) or fixed amount, optional plan, expiry, redemption cap, once per account. Priced by the database (`quote_promo`), recorded when the payment is confirmed. Admin → Promo codes (audited).
+- [x] Gift subscriptions: bought through the normal checkout, payer receives a code (Account → Gifts), redeemed in Account → Billing. A refund voids the gift and cancels the recipient's plan.
+- [x] Church / Group plan: seats via invite codes, members follow the owner's period, revoke, sync when the owner renews and in maintenance.
+- [x] Printable voucher cards (Admin → Vouchers).
+- [x] Google sign-in and phone-code sign-in, both off until the owner enables `auth.google_enabled` / `auth.phone_enabled`. Mobile has phone code only. Needs the providers set up in Supabase; not tested against real Google or SMS.
+- [x] Live chat (web + mobile): per-event switch, the server checks the viewer has an open live session, no links, rate limited, staff hide/ban (audited). Polling every 3–4 s, not realtime. No automatic profanity filter.
+- Tests: DB tests 14 (promo/gifts/seats) and 15 (live chat); e2e phase12 and livechat.
+- Not built: offline DRM licences (needs a DRM vendor), Whisper auto-captions (needs an API key and a cost decision), smart-TV app (separate platform), emailing a gift to the recipient.
 
 ## Next step
 

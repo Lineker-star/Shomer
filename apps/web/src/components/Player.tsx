@@ -21,6 +21,7 @@ export interface PlayerLabels {
   auto: string;
   captions: string;
   captionsOff: string;
+  audioTrack: string;
   help: string;
   helpTitle: string;
   helpClose: string;
@@ -193,6 +194,8 @@ export function Player(props: {
   const [levels, setLevels] = useState<{ index: number; height: number; bitrate: number }[]>([]);
   const [level, setLevel] = useState(-1);
   const [cap, setCap] = useState("");
+  const [audioTracks, setAudioTracks] = useState<{ index: number; label: string }[]>([]);
+  const [audioIdx, setAudioIdx] = useState(0);
   const [help, setHelp] = useState(false);
   const [countdown, setCountdown] = useState<number | null>(null);
   const [wm, setWm] = useState({ x: 8, y: 8 });
@@ -291,6 +294,20 @@ export function Player(props: {
         h.on(HlsLib.Events.MANIFEST_PARSED, (_e, m) => {
           setLevels(m.levels.map((l, index) => ({ index, height: l.height, bitrate: l.bitrate })));
           onLoaded();
+        });
+        h.on(HlsLib.Events.AUDIO_TRACKS_UPDATED, (_e, d) => {
+          setAudioTracks(
+            d.audioTracks.map((a, index) => ({
+              index,
+              label:
+                (a.lang
+                  ? new Intl.DisplayNames([props.locale], { type: "language" }).of(a.lang)
+                  : null) ??
+                a.name ??
+                String(index + 1),
+            })),
+          );
+          setAudioIdx(h.audioTrack);
         });
         h.on(HlsLib.Events.ERROR, (_e, d) => {
           if (!d.fatal) return;
@@ -752,6 +769,27 @@ export function Player(props: {
               ))}
             </select>
           </label>
+          {audioTracks.length > 1 ? (
+            <label className="flex items-center gap-1 text-sm">
+              <span className="sr-only">{L.audioTrack}</span>
+              <select
+                aria-label={L.audioTrack}
+                value={audioIdx}
+                onChange={(e) => {
+                  const i = Number(e.target.value);
+                  if (hls.current) hls.current.audioTrack = i;
+                  setAudioIdx(i);
+                }}
+                className="min-h-11 rounded-md border border-border bg-surface-2 px-2"
+              >
+                {audioTracks.map((a) => (
+                  <option key={a.index} value={a.index}>
+                    {a.label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : null}
           {meta && meta.subtitles.length > 0 ? (
             <label className="flex items-center gap-1 text-sm">
               <span className="sr-only">{L.captions}</span>

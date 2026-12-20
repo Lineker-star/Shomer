@@ -918,6 +918,53 @@ export async function setLiveStatusAction(fd: FormData) {
   return ok(locale, "/live", "saved");
 }
 
+export async function setLiveChatAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, LIVE_ADMINS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/live", "invalid");
+  const { error } = await ctx.db
+    .from("live_events")
+    .update({ chat_enabled: fd.get("on") === "1" })
+    .eq("id", id.data);
+  if (error) return fail(locale, "/live", errorCode(error.message, error.code));
+  return ok(locale, "/live", "saved");
+}
+
+/** Hide one chat message; with ban=1 the author also cannot post again in this event. Both are audited by the database. */
+export async function moderateChatAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, LIVE_ADMINS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/live", "invalid");
+  const { data: m } = await ctx.db
+    .from("live_chat_messages")
+    .select("id,event_id,account_id")
+    .eq("id", id.data)
+    .maybeSingle();
+  if (!m) return fail(locale, "/live", "notFound");
+  const { error } = await ctx.db
+    .from("live_chat_messages")
+    .update({ hidden_at: new Date().toISOString(), hidden_by: ctx.session.userId })
+    .eq("id", m.id);
+  if (error) return fail(locale, "/live", errorCode(error.message, error.code));
+  if (fd.get("ban") === "1" && m.account_id) {
+    await ctx.db.from("live_chat_bans").upsert(
+      {
+        event_id: m.event_id,
+        account_id: m.account_id,
+        banned_by: ctx.session.userId,
+        reason: str(fd, "reason").slice(0, 200) || null,
+      },
+      { onConflict: "event_id,account_id", ignoreDuplicates: true },
+    );
+  }
+  return ok(locale, "/live", "saved");
+}
+
+export async function banChatAuthorAction(fd: FormData) {
+  fd.set("ban", "1");
+  return moderateChatAction(fd);
+}
+
 export async function setLiveReplayAction(fd: FormData) {
   const { locale, ctx } = await gate(fd, LIVE_ADMINS);
   const id = z.uuid().safeParse(fd.get("id"));

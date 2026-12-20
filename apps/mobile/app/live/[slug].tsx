@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Button, Loading, Message } from "../../src/components/ui";
 import { absolute, api, ApiError } from "../../src/lib/api";
+import { LiveChatPanel } from "../../src/components/LiveChatPanel";
 import { t } from "../../src/lib/i18n";
 
 interface Started {
@@ -60,10 +61,10 @@ export default function LiveWatch() {
             : "deniedGeneric";
     return <Message title={t(key)} action={t("back")} onAction={() => router.back()} />;
   }
-  return <LivePlayer data={phase.data} onClose={() => router.back()} />;
+  return <LivePlayer slug={String(slug)} data={phase.data} onClose={() => router.back()} />;
 }
 
-function LivePlayer({ data, onClose }: { data: Started; onClose: () => void }) {
+function LivePlayer({ slug, data, onClose }: { slug: string; data: Started; onClose: () => void }) {
   const player = useVideoPlayer({ uri: absolute(data.manifestUrl) }, (p) => {
     p.play();
   });
@@ -92,6 +93,7 @@ function LivePlayer({ data, onClose }: { data: Started; onClose: () => void }) {
         onPress={onClose}
         style={{ position: "absolute", insetBlockStart: 8, insetInlineEnd: 8 }}
       />
+      <LiveChatPanel slug={slug} />
     </View>
   );
 }

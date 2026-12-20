@@ -9,6 +9,7 @@ const MAP: Record<string, string> = {
   link: "errLink",
   unconfigured: "errUnconfigured",
   suspended: "errSuspended",
+  phone: "errPhone",
 };
 export const authErrorKey = (code: string | undefined): string | null =>
   code && code in MAP ? `Auth.${MAP[code]}` : code ? "Auth.errGeneric" : null;

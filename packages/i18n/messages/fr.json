@@ -165,7 +165,8 @@
     "cast": "Diffuser",
     "casting": "Lecture sur un autre écran",
     "castFailed": "Impossible de lancer la diffusion. Vérifiez que l’appareil est sur le même réseau.",
-    "drmTest": "La DRM est simulée en MODE TEST"
+    "drmTest": "La DRM est simulée en MODE TEST",
+    "audioTrack": "Langue audio"
   },
   "Pin": {
     "title": "Saisissez votre code parental",
@@ -464,7 +465,14 @@
     "errGeneric": "Une erreur s’est produite. Réessayez.",
     "errLink": "Ce lien est invalide ou a expiré. Demandez-en un nouveau.",
     "errUnconfigured": "Les comptes ne sont pas disponibles dans cet environnement.",
-    "errSuspended": "Ce compte est suspendu. Contactez l’assistance."
+    "errSuspended": "Ce compte est suspendu. Contactez l’assistance.",
+    "errPhone": "Saisissez votre numéro avec l'indicatif du pays, par exemple +237 6…",
+    "google": "Continuer avec Google",
+    "phone": "Numéro de téléphone",
+    "phoneHint": "Avec l'indicatif du pays, par exemple +237670000000.",
+    "smsSend": "Envoyez-moi un code",
+    "smsCode": "Code envoyé au {phone}",
+    "smsVerify": "Vérifier et se connecter"
   },
   "Profiles": {
     "pickerTitle": "Qui regarde ?",
@@ -962,7 +970,10 @@
       "promoCreate": "Créer le code promo",
       "promoUsed": "Utilisations",
       "promoDisable": "Désactiver",
-      "promoEnable": "Activer"
+      "promoEnable": "Activer",
+      "format": "Sortie",
+      "formatCsv": "Fichier CSV",
+      "formatPrint": "Cartes imprimables (ouvrir puis imprimer)"
     },
     "partners": {
       "invited": "Partenaire invité.",
@@ -1014,7 +1025,14 @@
       "streamUrl": "URL de lecture du flux (https, de votre fournisseur de direct)",
       "streamSet": "défini",
       "streamMissing": "non défini",
-      "replaySlug": "Slug du titre de replay (facultatif)"
+      "replaySlug": "Slug du titre de replay (facultatif)",
+      "chat": "Chat",
+      "chatOn": "activé",
+      "chatOff": "désactivé",
+      "chatEnable": "Activer le chat",
+      "chatDisable": "Désactiver le chat",
+      "chatHide": "Masquer",
+      "chatHideBan": "Masquer et bannir l'auteur"
     }
   },
   "Billing": {
@@ -1362,7 +1380,24 @@
     "myListError": "Impossible de mettre à jour Ma liste. Réessayez.",
     "captions": "Sous-titres",
     "captionsOff": "Désactivés",
-    "captionsError": "Impossible de charger les sous-titres."
+    "captionsError": "Impossible de charger les sous-titres.",
+    "phoneSignIn": "Se connecter avec un code par SMS",
+    "phone": "Numéro de téléphone (+237…)",
+    "sendCode": "Envoyer le code",
+    "smsCode": "Code à 6 chiffres",
+    "verifyCode": "Vérifier",
+    "phoneFailed": "Ce numéro ou ce code n'a pas fonctionné. Réessayez.",
+    "audioLanguage": "Langue audio",
+    "liveChat": "Chat en direct",
+    "chatOffline": "Le chat est hors ligne. Nouvelle tentative…",
+    "chatEmpty": "Aucun message pour l'instant.",
+    "chatYou": "Vous",
+    "chatPlaceholder": "Écrire un message",
+    "chatSend": "Envoyer",
+    "chatErr_LINKS_NOT_ALLOWED": "Les liens ne sont pas autorisés dans le chat.",
+    "chatErr_CHAT_BANNED": "Vous ne pouvez plus écrire dans ce chat.",
+    "chatErr_RATE_LIMITED": "Vous envoyez des messages trop vite.",
+    "chatErr_generic": "Votre message n'a pas pu être envoyé."
   },
   "Social": {
     "playlists": "Listes de lecture",
@@ -1507,6 +1542,22 @@
       "NO_STREAM": "Le flux n’est pas encore disponible.",
       "UNSUPPORTED": "Ce navigateur ne peut pas lire le flux.",
       "ACCOUNT_SUSPENDED": "Votre compte est suspendu."
+    },
+    "chat": {
+      "title": "Chat en direct",
+      "empty": "Aucun message pour l'instant. Dites bonjour !",
+      "placeholder": "Écrire un message",
+      "send": "Envoyer",
+      "offline": "Le chat est hors ligne. Nouvelle tentative…",
+      "waiting": "Le chat s'ouvre quand la diffusion démarre.",
+      "rules": "Soyez bienveillant. Pas de liens. Les modérateurs peuvent supprimer des messages.",
+      "you": "Vous",
+      "errors": {
+        "LINKS_NOT_ALLOWED": "Les liens ne sont pas autorisés dans le chat.",
+        "CHAT_BANNED": "Vous ne pouvez plus écrire dans ce chat.",
+        "RATE_LIMITED": "Vous envoyez des messages trop vite.",
+        "generic": "Votre message n'a pas pu être envoyé."
+      }
     }
   }
 }

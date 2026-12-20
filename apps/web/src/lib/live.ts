@@ -55,13 +55,13 @@ export async function listLiveEvents(): Promise<LiveCard[]> {
 
 export async function getLiveEvent(
   slug: string,
-): Promise<(LiveCard & { ageRating: string }) | null> {
+): Promise<(LiveCard & { ageRating: string; chatEnabled: boolean }) | null> {
   const db = publicClient();
   if (!db) return null;
   const { data: e } = await db
     .from("live_events")
     .select(
-      "id,slug,title,description,starts_at,ends_at,status,requirement,replay_title_id,is_demo,age_rating",
+      "id,slug,title,description,starts_at,ends_at,status,requirement,replay_title_id,is_demo,age_rating,chat_enabled",
     )
     .eq("slug", slug)
     .in("status", ["scheduled", "live", "ended"])
@@ -79,6 +79,7 @@ export async function getLiveEvent(
     replayTitleId: e.replay_title_id,
     isDemo: e.is_demo,
     ageRating: e.age_rating,
+    chatEnabled: e.chat_enabled,
   };
 }
 

@@ -170,12 +170,15 @@ test.describe("phase 11: live events and DRM", () => {
   });
 
   test("seek bar shows a thumbnail preview on hover", async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(180_000);
     await signIn(page, acc);
     await pickProfile(page);
-    await page.goto(`/en/watch/${drmSlug}`);
     const seek = page.getByRole("slider", { name: "Seek" });
-    await expect(seek).toBeEnabled({ timeout: 60_000 });
+    // A previous test may still hold the stream slot for a moment: reload until the session starts.
+    await expect(async () => {
+      await page.goto(`/en/watch/${drmSlug}`);
+      await expect(seek).toBeEnabled({ timeout: 12_000 });
+    }).toPass({ timeout: 100_000 });
     await expect(async () => {
       await seek.hover({ position: { x: 20, y: 10 } });
       await seek.hover({ position: { x: 60, y: 10 } });

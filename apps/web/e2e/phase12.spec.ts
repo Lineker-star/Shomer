@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { createAccount, deleteAccount, hasAdmin, signIn, type TestAccount } from "./helpers";
 
 test.skip(!hasAdmin, "needs SUPABASE_SERVICE_ROLE_KEY");
@@ -46,7 +46,7 @@ test.describe("phase 12: promo codes, gifts, group seats", () => {
     for (const x of [payer, buyer, friend, owner, member]) if (x) await deleteAccount(x);
   });
 
-  const pay = async (page: import("@playwright/test").Page, path: string) => {
+  const pay = async (page: Page, path: string) => {
     await page.goto(path);
     await page.getByLabel("Mobile money number").fill("+237670000001");
     await page.getByRole("button", { name: /^Pay / }).click();
@@ -131,5 +131,71 @@ test.describe("phase 12: promo codes, gifts, group seats", () => {
     await page.getByLabel("Invite code").fill(code);
     await page.getByRole("button", { name: "Join", exact: true }).click();
     await expect(page.getByText("This invite code has already been used.")).toBeVisible();
+  });
+});
+
+test.describe("phase 12: optional sign-in methods are off until the owner enables them", () => {
+  test("Google and phone appear only when their flags are on", async ({ page }) => {
+    test.setTimeout(90_000);
+    const db = svc();
+    const set = (key: string, value: boolean) =>
+      db.from("app_config").update({ value }).eq("key", key);
+    await page.goto("/en/sign-in");
+    await expect(page.getByRole("button", { name: "Continue with Google" })).toHaveCount(0);
+    await expect(page.getByLabel("Phone number")).toHaveCount(0);
+    try {
+      await set("auth.google_enabled", true);
+      await set("auth.phone_enabled", true);
+      await page.goto("/en/sign-in");
+      await expect(page.getByRole("button", { name: "Continue with Google" })).toBeVisible();
+      await expect(page.getByLabel("Phone number")).toBeVisible();
+      await expect(page.getByRole("button", { name: "Send me a code" })).toBeVisible();
+    } finally {
+      await set("auth.google_enabled", false);
+      await set("auth.phone_enabled", false);
+    }
+  });
+});
+
+test.describe("phase 12: printable voucher cards", () => {
+  test("finance can generate printable cards; others cannot", async ({ page }) => {
+    test.setTimeout(90_000);
+    const staff = await createAccount();
+    const plain = await createAccount();
+    const db = svc();
+    await db.from("user_roles").insert({ user_id: staff.id, role: "finance" });
+    const plan = (await db.from("plans").select("id").eq("code", "standard").single()).data!.id;
+    const form = {
+      locale: "en",
+      name: "E2E print",
+      planId: plan,
+      days: "30",
+      count: "3",
+      format: "print",
+    };
+    try {
+      await signIn(page, staff);
+      const r = await page.request.post("/api/admin/vouchers", {
+        form,
+        headers: { Origin: "http://localhost:3100" },
+      });
+      expect(r.status()).toBe(200);
+      expect(r.headers()["content-type"]).toContain("text/html");
+      expect(r.headers()["cache-control"]).toContain("no-store");
+      const html = await r.text();
+      expect(html.match(/SHMR-[A-Z2-9]{4}-[A-Z2-9]{4}/g)).toHaveLength(3);
+      await page.context().clearCookies();
+      await signIn(page, plain);
+      const denied = await page.request.post("/api/admin/vouchers", {
+        form,
+        headers: { Origin: "http://localhost:3100" },
+        maxRedirects: 0,
+      });
+      expect(denied.status()).not.toBe(200);
+    } finally {
+      await db.from("voucher_batches").delete().eq("name", "E2E print");
+      await deleteAccount(staff);
+      await deleteAccount(plain);
+    }
   });
 });

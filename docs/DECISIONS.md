@@ -239,3 +239,23 @@ Transactions are financial records. On deletion `transactions.account_id` become
 ## ADR-0054 — Seek thumbnails are a WebVTT sprite next to the HLS manifest
 
 The playback session returns `thumbnailsUrl` (null for audio). The player loads it lazily on first hover, so there is no cost for viewers who never scrub.
+
+## ADR-0055 — Promo codes are priced in the database and recorded at fulfilment
+
+The client sends only a code. `quote_promo` returns the discount; the transaction stores promo id and discount; redemption (once per account, count +1) is written inside `fulfil_transaction` so a failed payment never burns a code. Percent is capped at 90% and a discount can never make the price zero.
+
+## ADR-0056 — Gifts are a pending row plus a code, not a voucher batch
+
+A gift is created with the checkout and becomes redeemable only when the payment is fulfilled. The payer is granted nothing. The code is stored in plain text in a purchaser-readable table (they must be able to see it again); redemption is single use under a row lock. A refund voids it and cancels the recipient's plan.
+
+## ADR-0057 — Group seats are real subscription rows
+
+A member gets their own `subscriptions` row (provider "group") with the owner's end date, so every existing entitlement check works unchanged. It never cancels a plan the member paid for. `sync_group_seats` follows the owner's renewals and ends seats when the owner's plan ends.
+
+## ADR-0058 — Optional sign-in methods are database flags
+
+`auth.google_enabled` and `auth.phone_enabled` are public app_config flags, false by default, read by web and mobile. Turning one on without configuring the provider in Supabase would show a button that fails, so the owner checklist says to configure first.
+
+## ADR-0059 — Live chat is server-mediated polling
+
+No direct table access for viewers. Reads and writes go through an API that requires an open live session with a fresh heartbeat. Polling was chosen over Realtime to keep every access decision on the server. Kids profiles are excluded as for live events.
