@@ -1,5 +1,7 @@
 # Launch checklist (Release 1)
 
+The complete step-by-step owner list is in [OWNER_CHECKLIST.md](OWNER_CHECKLIST.md).
+
 Legend: ✅ done in code · 🟡 needs owner/account · ⬜ not started
 
 ## Definition of Done (SPEC 22.2)
