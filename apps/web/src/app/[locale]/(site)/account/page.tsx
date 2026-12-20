@@ -15,6 +15,7 @@ import {
 } from "@/lib/actions/account";
 import { PREF_CATEGORIES } from "@/lib/constants";
 import { first } from "@/lib/auth-errors";
+import { isActivePartner } from "@/lib/partner";
 import { pageMetadata } from "@/lib/seo";
 import { DEVICE_COOKIE, getActiveProfile, requireSession } from "@/lib/session";
 import { userClient } from "@/lib/supabase-server";
@@ -37,6 +38,8 @@ export default async function AccountPage({ params, searchParams }: Props) {
   const session = await requireSession(locale, `/${locale}/account`);
   const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: "Account" });
+  const tPartner = await getTranslations({ locale, namespace: "Partner" });
+  const partnerActive = await isActivePartner();
   const db = (await userClient())!;
   const active = await getActiveProfile();
   const kids = active?.isKids ?? false;
@@ -90,6 +93,11 @@ export default async function AccountPage({ params, searchParams }: Props) {
               {t("playlistsLink")}
             </ButtonLink>
           )}
+          {partnerActive ? (
+            <ButtonLink href="/partner" variant="secondary">
+              {tPartner("accountLink")}
+            </ButtonLink>
+          ) : null}
         </div>
       </section>
 

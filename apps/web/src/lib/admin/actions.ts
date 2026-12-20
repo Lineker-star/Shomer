@@ -671,3 +671,110 @@ export async function refundAction(fd: FormData) {
   if (!data) return fail(locale, "/transactions", "invalid");
   return ok(locale, "/transactions", "refunded");
 }
+
+// ------------------------------------------------------------------ partners (Release 2 portal)
+
+const PARTNER_ADMINS: Role[] = ["super_admin", "content_admin"];
+
+/** Invite a partner: the account must already exist (they signed up); creates the partner row and grants the `partner` role. */
+export async function invitePartnerAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, PARTNER_ADMINS);
+  const email = z.email().safeParse(str(fd, "email").toLowerCase());
+  const name = str(fd, "name").slice(0, 120);
+  if (!email.success || !name) return fail(locale, "/partners", "invalid");
+  const admin = adminClient();
+  if (!admin) return fail(locale, "/partners", "generic");
+  let userId: string | undefined;
+  for (let page = 1; page <= 10 && !userId; page++) {
+    const { data } = await admin.auth.admin.listUsers({ page, perPage: 200 });
+    userId = data.users.find((u) => u.email?.toLowerCase() === email.data)?.id;
+    if (!data.users.length || data.users.length < 200) break;
+  }
+  if (!userId) return fail(locale, "/partners", "notFound");
+  const { error } = await ctx.db.from("partners").insert({ account_id: userId, name });
+  if (error) return fail(locale, "/partners", errorCode(error.message, error.code));
+  // Granting the role needs super_admin under RLS; the service role is used only after the gate above passed.
+  const { error: roleErr } = await admin
+    .from("user_roles")
+    .insert({ user_id: userId, role: "partner", granted_by: ctx.session.userId });
+  if (roleErr && !/duplicate|user_roles_active_uq/.test(roleErr.message))
+    return fail(locale, "/partners", errorCode(roleErr.message, roleErr.code));
+  return ok(locale, "/partners", "partnerInvited");
+}
+
+export async function setPartnerStatusAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, PARTNER_ADMINS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const status = z.enum(["active", "suspended"]).safeParse(fd.get("status"));
+  if (!id.success || !status.success) return fail(locale, "/partners", "invalid");
+  const { error } = await ctx.db.from("partners").update({ status: status.data }).eq("id", id.data);
+  if (error) return fail(locale, "/partners", errorCode(error.message, error.code));
+  return ok(locale, "/partners", "saved");
+}
+
+export async function reviewSubmissionAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, PARTNER_ADMINS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const status = z
+    .enum(["in_review", "changes_requested", "approved", "rejected"])
+    .safeParse(fd.get("status"));
+  if (!id.success || !status.success) return fail(locale, "/partners", "invalid");
+  const note = optStr(fd, "note");
+  if ((status.data === "changes_requested" || status.data === "rejected") && !note)
+    return fail(locale, "/partners", "invalid");
+  const { error } = await ctx.db
+    .from("partner_submissions")
+    .update({ status: status.data, review_note: note })
+    .eq("id", id.data);
+  if (error) return fail(locale, "/partners", errorCode(error.message, error.code));
+  return ok(locale, "/partners", "reviewed");
+}
+
+/** Turn an approved submission into a DRAFT title owned by the partner. Publishing still needs rights, video and (kids) review. */
+export async function createTitleFromSubmissionAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, PARTNER_ADMINS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/partners", "invalid");
+  const { data: s } = await ctx.db
+    .from("partner_submissions")
+    .select("*")
+    .eq("id", id.data)
+    .single();
+  if (!s || s.status !== "approved" || s.title_id) return fail(locale, "/partners", "invalid");
+  const kids = s.type === "kids_film" || s.type === "kids_series";
+  const base =
+    s.title
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 100) || "title";
+  const slug = `${base}-${randomUUID().slice(0, 6)}`;
+  const { data: t, error } = await ctx.db
+    .from("titles")
+    .insert({
+      type: s.type,
+      slug,
+      original_title: s.title,
+      original_locale: s.original_locale,
+      year: s.year,
+      age_rating: kids ? "10" : "all",
+      is_kids_safe: kids,
+      kids_review_status: kids ? "pending" : "none",
+      partner_id: s.partner_id,
+      created_by: ctx.session.userId,
+    })
+    .select("id")
+    .single();
+  if (error || !t) return fail(locale, "/partners", errorCode(error?.message, error?.code));
+  await ctx.db.from("title_translations").insert({
+    title_id: t.id,
+    locale: s.original_locale,
+    title: s.title,
+    synopsis: s.synopsis,
+    source: "original",
+  });
+  await ctx.db.from("access_rules").insert({ title_id: t.id, requirement: "plan" });
+  await ctx.db.from("partner_submissions").update({ title_id: t.id }).eq("id", s.id);
+  return ok(locale, `/titles/${t.id}`, "created");
+}

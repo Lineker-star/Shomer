@@ -868,6 +868,104 @@ export type Database = {
         };
         Relationships: [];
       };
+      partner_submissions: {
+        Row: {
+          created_at: string;
+          evidence_path: string | null;
+          id: string;
+          master_link: string | null;
+          original_locale: string;
+          partner_id: string;
+          review_note: string | null;
+          rights_holder: string;
+          rights_notes: string | null;
+          status: string;
+          synopsis: string | null;
+          title: string;
+          title_id: string | null;
+          type: Database["public"]["Enums"]["content_type"];
+          updated_at: string;
+          year: number | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          evidence_path?: string | null;
+          id?: string;
+          master_link?: string | null;
+          original_locale?: string;
+          partner_id: string;
+          review_note?: string | null;
+          rights_holder: string;
+          rights_notes?: string | null;
+          status?: string;
+          synopsis?: string | null;
+          title: string;
+          title_id?: string | null;
+          type?: Database["public"]["Enums"]["content_type"];
+          updated_at?: string;
+          year?: number | null;
+        };
+        Update: {
+          created_at?: string;
+          evidence_path?: string | null;
+          id?: string;
+          master_link?: string | null;
+          original_locale?: string;
+          partner_id?: string;
+          review_note?: string | null;
+          rights_holder?: string;
+          rights_notes?: string | null;
+          status?: string;
+          synopsis?: string | null;
+          title?: string;
+          title_id?: string | null;
+          type?: Database["public"]["Enums"]["content_type"];
+          updated_at?: string;
+          year?: number | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "partner_submissions_partner_id_fkey";
+            columns: ["partner_id"];
+            isOneToOne: false;
+            referencedRelation: "partners";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "partner_submissions_title_id_fkey";
+            columns: ["title_id"];
+            isOneToOne: false;
+            referencedRelation: "titles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      partners: {
+        Row: {
+          account_id: string;
+          created_at: string;
+          id: string;
+          name: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          created_at?: string;
+          id?: string;
+          name: string;
+          status?: string;
+        };
+        Update: {
+          account_id?: string;
+          created_at?: string;
+          id?: string;
+          name?: string;
+          status?: string;
+        };
+        Relationships: [];
+      };
       payment_webhook_events: {
         Row: {
           error: string | null;
@@ -1861,6 +1959,7 @@ export type Database = {
           kids_review_status: Database["public"]["Enums"]["kids_review_status"];
           original_locale: string;
           original_title: string;
+          partner_id: string | null;
           published_at: string | null;
           search_tsv: unknown;
           slug: string;
@@ -1887,6 +1986,7 @@ export type Database = {
           kids_review_status?: Database["public"]["Enums"]["kids_review_status"];
           original_locale?: string;
           original_title: string;
+          partner_id?: string | null;
           published_at?: string | null;
           search_tsv?: unknown;
           slug: string;
@@ -1912,6 +2012,7 @@ export type Database = {
           kids_review_status?: Database["public"]["Enums"]["kids_review_status"];
           original_locale?: string;
           original_title?: string;
+          partner_id?: string | null;
           published_at?: string | null;
           search_tsv?: unknown;
           slug?: string;
@@ -1920,7 +2021,15 @@ export type Database = {
           updated_at?: string;
           year?: number | null;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "titles_partner_id_fkey";
+            columns: ["partner_id"];
+            isOneToOne: false;
+            referencedRelation: "partners";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       transactions: {
         Row: {
@@ -2452,6 +2561,7 @@ export type Database = {
       };
       is_catalog_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_catalog_writer: { Args: Record<PropertyKey, never>; Returns: boolean };
+      is_partner_staff: { Args: Record<PropertyKey, never>; Returns: boolean };
       is_translator_staff: {
         Args: Record<PropertyKey, never>;
         Returns: boolean;
@@ -2469,7 +2579,17 @@ export type Database = {
         Args: { p_reason: string; p_title_id: string };
         Returns: undefined;
       };
+      owns_partner: { Args: { p_partner: string }; Returns: boolean };
       owns_profile: { Args: { pid: string }; Returns: boolean };
+      partner_stats: {
+        Args: { p_partner: string };
+        Returns: {
+          slug: string;
+          title_id: string;
+          views: number;
+          watch_seconds: number;
+        }[];
+      };
       redeem_voucher: {
         Args: { p_account: string; p_code_hash: string };
         Returns: string;

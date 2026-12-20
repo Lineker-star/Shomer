@@ -609,7 +609,8 @@
       "security": "Sécurité",
       "plans": "Offres et prix",
       "transactions": "Transactions",
-      "vouchers": "Bons"
+      "vouchers": "Bons",
+      "partners": "Partenaires"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -934,6 +935,26 @@
       "created": "Lot créé.",
       "saved": "Prix enregistré.",
       "priceConfirmed": "Prix confirmé."
+    },
+    "partners": {
+      "invited": "Partenaire invité.",
+      "reviewed": "Évaluation enregistrée.",
+      "invite": "Inviter un partenaire",
+      "inviteHint": "La personne doit déjà avoir un compte Shomer. Elle reçoit le rôle partenaire et peut soumettre des titres pour examen ; elle ne peut jamais publier.",
+      "email": "E-mail du compte",
+      "name": "Nom du partenaire",
+      "inviteButton": "Inviter le partenaire",
+      "partners": "Partenaires",
+      "pstatus": {
+        "active": "Actif",
+        "suspended": "Suspendu"
+      },
+      "suspend": "Suspendre",
+      "activate": "Réactiver",
+      "submissions": "Soumissions",
+      "openTitle": "Ouvrir le titre brouillon",
+      "createTitle": "Créer le titre brouillon",
+      "note": "Note au partenaire"
     }
   },
   "Billing": {
@@ -1200,5 +1221,62 @@
     "choosePlaylist": "Choisir une liste",
     "addToPlaylist": "Ajouter à la liste",
     "becauseYouWatched": "Parce que vous avez regardé {title}"
+  },
+  "Partner": {
+    "title": "Espace partenaire",
+    "heading": "Espace partenaire — {name}",
+    "newSubmission": "Nouvelle soumission",
+    "stats": "Vos titres en un coup d’œil",
+    "statsEmpty": "Aucun titre publié pour l’instant, donc pas de statistiques.",
+    "statsTotals": "{views, plural, one {# vue} other {# vues}} et {hours, plural, one {# heure} other {# heures}} regardées au total. Les chiffres sont agrégés ; aucun spectateur n’est identifié.",
+    "statsRow": "{views, plural, one {# vue} other {# vues}}, {hours} h",
+    "submissions": "Soumissions",
+    "empty": "Vous n’avez encore rien soumis.",
+    "loadError": "Impossible de charger vos soumissions. Réessayez.",
+    "status": {
+      "draft": "Brouillon",
+      "submitted": "Soumis",
+      "in_review": "En cours d’examen",
+      "changes_requested": "Modifications demandées",
+      "approved": "Approuvé",
+      "rejected": "Refusé"
+    },
+    "err": {
+      "invalid": "Certains champs sont invalides. Vérifiez-les et réessayez.",
+      "locked": "Cette soumission ne peut plus être modifiée.",
+      "upload": "Le justificatif n’a pas pu être envoyé. Utilisez un PDF, PNG ou JPEG de moins de 10 Mo.",
+      "failed": "Une erreur est survenue. Réessayez."
+    },
+    "okSaved": "Enregistré.",
+    "okSubmitted": "Soumis pour examen.",
+    "statusLabel": "Statut",
+    "reviewNote": "Note de l’équipe Shomer",
+    "readOnly": "Cette soumission est en cours d’examen ou clôturée ; elle ne peut pas être modifiée.",
+    "fTitle": "Titre",
+    "fType": "Type",
+    "fLocale": "Code de la langue originale",
+    "fYear": "Année",
+    "fSynopsis": "Synopsis",
+    "fHolder": "Titulaire des droits",
+    "fRightsNotes": "Notes sur les droits",
+    "fMaster": "Lien du fichier master (https)",
+    "fMasterHint": "Un lien de téléchargement privé vers la vidéo master. L’envoi des masters ici n’est pas encore disponible.",
+    "fEvidence": "Justificatif de droits (PDF, PNG ou JPEG)",
+    "evidenceHave": "Justificatif déjà envoyé. Choisissez un fichier pour le remplacer.",
+    "evidenceHint": "Un contrat ou une licence, 10 Mo maximum.",
+    "save": "Enregistrer le brouillon",
+    "submitForReview": "Soumettre pour examen",
+    "accountLink": "Espace partenaire",
+    "types": {
+      "film": "Film",
+      "series": "Série",
+      "music_video": "Clip musical",
+      "kids_film": "Film enfants",
+      "kids_series": "Série enfants",
+      "documentary": "Documentaire",
+      "teaching": "Enseignement",
+      "short": "Court métrage",
+      "trailer": "Bande-annonce"
+    }
   }
 }

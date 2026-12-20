@@ -26,3 +26,10 @@ Legend: ✅ done in code · 🟡 needs owner/account · ⬜ not started
 6. First admin (`pnpm admin:bootstrap`), enrol MFA, rotate any key that was ever pasted into chat or a ticket.
 7. Content: only licensed Christian content with approved rights; legal sign-off on Terms/Privacy/Cookies.
 8. Set `security.txt` contact; run a restore test; run Lighthouse on staging; manual screen-reader pass on sign-in, watch, checkout.
+
+## Phase 10 owner actions
+
+- Generate VAPID keys (`npx web-push generate-vapid-keys`) and set `WEB_PUSH_VAPID_PUBLIC_KEY`, `WEB_PUSH_VAPID_PRIVATE_KEY`, `WEB_PUSH_VAPID_SUBJECT`.
+- Regional cards: set `FLUTTERWAVE_SECRET_KEY`, `FLUTTERWAVE_WEBHOOK_HASH` and/or `PAYSTACK_SECRET_KEY`; test each in the provider sandbox before enabling.
+- Offline downloads in production need the media worker deployed with R2 and `offline.mp4` produced by the transcoder.
+- Partner portal: set `features.partner_portal` to true in Settings, then invite partners from Admin > Partners (they must sign up first).

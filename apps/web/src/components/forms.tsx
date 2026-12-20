@@ -32,8 +32,14 @@ export function Field({
 export function SubmitButton({
   children,
   variant = "primary",
+  name,
+  value,
+  formAction,
 }: {
   children: ReactNode;
+  name?: string;
+  value?: string;
+  formAction?: (fd: FormData) => void | Promise<void>;
   variant?: "primary" | "secondary" | "danger";
 }) {
   const style = {
@@ -44,6 +50,9 @@ export function SubmitButton({
   return (
     <button
       type="submit"
+      name={name}
+      value={value}
+      formAction={formAction}
       className={`inline-flex min-h-11 items-center justify-center rounded-md px-5 text-sm font-semibold ${style}`}
     >
       {children}

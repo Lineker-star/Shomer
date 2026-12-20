@@ -161,17 +161,23 @@
 - Verified: typecheck, lint, `expo export --platform android` bundles; API e2e. NOT verified: running on Android (no SDK here).
 - Not done: Continue Watching/My List in the app, downloads (Phase 10), seek thumbnails, subtitle picker UI, signed APK/Play upload (needs owner keystore + accounts).
 
-## Phase 10 — Downloads and recommendations: PARTIAL (see not done)
+## Phase 10 — Downloads, recommendations, partner portal, push, regional payments: DONE (with the gaps listed)
 
 - [x] Migration `download_licences` (RLS, one active licence per device+item); pure licence rules in core (tested); `authorizeDownload` reusing `decideAccess`; APIs: `/api/downloads/licences` (+ `/sync`, `/release`), `/api/downloads/file/[id]` (Range supported); DB tests (91) and e2e `native.spec.ts` (licence, file, device binding, renewal, rights revocation, release)
 - [x] App: Download buttons (films and episodes), Downloads screen (progress, pause/resume/retry/delete, storage used, Wi-Fi-only toggle, expiry), offline player gated by licence state, licence sync on launch with "removed because…" notice; en/fr/ar strings
 - [x] Recommendations v1: `rankSimilar` (core, tested) + explainable "More like this" on the title page
-- Not done in Phase 10 (deliberately): night-time download scheduling, real signed `offline_mp4` delivery from R2 (production returns 503), audio-only mode, user playlists/follow artists, music queue/mini-player, partner portal, regional payment adapters (Flutterwave/Paystack/CinetPay need provider accounts and docs), Web Push (VAPID), history-based rails and "reset recommendations"
+- [x] Follow artists, playlists (web), "Because you watched" rail, "Reset recommendations" (e2e `social.spec.ts`)
+- [x] Web Push: `push_subscriptions`, service-worker handlers, `/api/push/*`, delivery from the maintenance cron (needs VAPID keys: `WEB_PUSH_VAPID_PUBLIC_KEY`/`_PRIVATE_KEY`; generate with `npx web-push generate-vapid-keys`); not offered to kids profiles
+- [x] Audio-only playback (web toggle + mobile button; transcoder `--audio-only`; rights `allow_audio_only` enforced by the access decision)
+- [x] Night-time download scheduling (mobile, runs while the app is open) and signed R2 offline delivery (302 to the worker `/v/<token>/offline.mp4` in production)
+- [x] Flutterwave and Paystack adapters with hosted card checkout (unit-tested against the documented webhook signatures only)
+- [x] Partner portal behind `features.partner_portal`: `partners`/`partner_submissions` (RLS, guard triggers, DB tests), partner pages `/partner` (submissions, aggregated stats, evidence upload), admin module `/admin/partners` (invite, suspend, review, create draft title); e2e `partner.spec.ts`
+- Still not built: CinetPay adapter, master video upload by partners (link only), music queue/mini-player, push/offline/payment adapters verified against real services, any run of the Android app on a device
 - Phase 11 (R3: iOS, DRM, live events, casting) needs Apple/DRM-vendor accounts and cannot be built or verified here.
 
 ## Next step
 
-- Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining engineering: the Phase 10 items listed above.
+- Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining engineering: CinetPay, partner master upload, music queue/mini-player, then Phase 11 once Apple/DRM accounts exist.
 
 ## How to see it working
 

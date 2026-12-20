@@ -22,6 +22,8 @@ const OK_MESSAGE: Record<string, string> = {
   batchCreated: "finance.created",
   subsAdded: "video.subsAdded",
   subsApproved: "video.subsApproved",
+  partnerInvited: "partners.invited",
+  reviewed: "partners.reviewed",
 };
 
 /** Result banner driven by ?ok= / ?err= (set by the server actions). */

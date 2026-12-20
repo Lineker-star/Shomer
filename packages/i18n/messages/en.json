@@ -609,7 +609,8 @@
       "security": "Security",
       "plans": "Plans and prices",
       "transactions": "Transactions",
-      "vouchers": "Vouchers"
+      "vouchers": "Vouchers",
+      "partners": "Partners"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -934,6 +935,26 @@
       "created": "Batch created.",
       "saved": "Price saved.",
       "priceConfirmed": "Price confirmed."
+    },
+    "partners": {
+      "invited": "Partner invited.",
+      "reviewed": "Review saved.",
+      "invite": "Invite a partner",
+      "inviteHint": "The person must already have a Shomer account. They get the partner role and can submit titles for review; they can never publish.",
+      "email": "Account email",
+      "name": "Partner name",
+      "inviteButton": "Invite partner",
+      "partners": "Partners",
+      "pstatus": {
+        "active": "Active",
+        "suspended": "Suspended"
+      },
+      "suspend": "Suspend",
+      "activate": "Reactivate",
+      "submissions": "Submissions",
+      "openTitle": "Open the draft title",
+      "createTitle": "Create draft title",
+      "note": "Note to the partner"
     }
   },
   "Billing": {
@@ -1200,5 +1221,62 @@
     "choosePlaylist": "Choose a playlist",
     "addToPlaylist": "Add to playlist",
     "becauseYouWatched": "Because you watched {title}"
+  },
+  "Partner": {
+    "title": "Partner portal",
+    "heading": "Partner portal — {name}",
+    "newSubmission": "New submission",
+    "stats": "Your titles at a glance",
+    "statsEmpty": "No published titles yet, so there are no statistics.",
+    "statsTotals": "{views, plural, one {# view} other {# views}} and {hours, plural, one {# hour} other {# hours}} watched in total. Figures are aggregated; no viewer is identified.",
+    "statsRow": "{views, plural, one {# view} other {# views}}, {hours} h",
+    "submissions": "Submissions",
+    "empty": "You have not submitted anything yet.",
+    "loadError": "Your submissions could not be loaded. Try again.",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "in_review": "In review",
+      "changes_requested": "Changes requested",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "err": {
+      "invalid": "Some fields are invalid. Check them and try again.",
+      "locked": "This submission can no longer be edited.",
+      "upload": "The evidence file could not be uploaded. Use a PDF, PNG or JPEG under 10 MB.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "okSaved": "Saved.",
+    "okSubmitted": "Submitted for review.",
+    "statusLabel": "Status",
+    "reviewNote": "Note from the Shomer team",
+    "readOnly": "This submission is being reviewed or is closed, so it cannot be edited.",
+    "fTitle": "Title",
+    "fType": "Type",
+    "fLocale": "Original language code",
+    "fYear": "Year",
+    "fSynopsis": "Synopsis",
+    "fHolder": "Rights holder",
+    "fRightsNotes": "Rights notes",
+    "fMaster": "Master file link (https)",
+    "fMasterHint": "A private download link to the master video. Uploading masters here is not available yet.",
+    "fEvidence": "Rights evidence (PDF, PNG or JPEG)",
+    "evidenceHave": "Evidence already uploaded. Choose a file to replace it.",
+    "evidenceHint": "A contract or licence, up to 10 MB.",
+    "save": "Save draft",
+    "submitForReview": "Submit for review",
+    "accountLink": "Partner portal",
+    "types": {
+      "film": "Film",
+      "series": "Series",
+      "music_video": "Music video",
+      "kids_film": "Kids film",
+      "kids_series": "Kids series",
+      "documentary": "Documentary",
+      "teaching": "Teaching",
+      "short": "Short",
+      "trailer": "Trailer"
+    }
   }
 }

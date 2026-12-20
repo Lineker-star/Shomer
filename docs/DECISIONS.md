@@ -179,3 +179,23 @@
 ## ADR-0039 — Recommendations v1 are weighted overlap, computed per request
 
 - Decision: `rankSimilar` scores artist (5), genre (3), theme (2), language (1.5), country (1), type (1) and requires at least one content match; the title page states why ("Picked because it matches on…"). Candidates are filtered for the active profile before ranking. No history-based rails or "reset recommendations" control yet.
+
+## ADR-0040 — Web Push is service-only delivery from the maintenance cron
+
+- Decision: subscriptions are stored per account/device (owner can read and delete; inserts only through `/api/push/subscribe`, which refuses kids profiles). `pushPendingNotifications` runs in the maintenance route; expired endpoints (404/410) are removed. Without VAPID keys the feature is hidden, not faked.
+
+## ADR-0041 — Audio-only is a playback mode, gated like streaming
+
+- Decision: `startPlayback({audioOnly})` records action `audio_only` so the `allow_audio_only` right is enforced by the same access decision; assets of kind `audio_only` are used when present, with a TEST MODE fallback to the main asset.
+
+## ADR-0042 — Night scheduling is client-side and best-effort
+
+- Decision: scheduled downloads are processed when the app starts or returns to the foreground inside the night window (core `inNightWindow`). No background tasks, to avoid battery and store-policy risk. The server still decides licences when the download starts.
+
+## ADR-0043 — Regional payment adapters use hosted checkout and verify before crediting
+
+- Decision: Flutterwave and Paystack redirect to the provider page (no card data touches Shomer); webhooks are verified by signature and the transaction is re-verified by reference before the subscription is granted. CinetPay is not built.
+
+## ADR-0044 — Partners submit, staff publish
+
+- Decision: partners get no write access to titles. Submissions are rows guarded by RLS and a trigger (review note, title link and partner are staff-only); approval creates a draft title with `partner_id`, which still needs approved rights, a ready video and (kids) review before publishing. Stats are an aggregated security-definer function scoped to the caller. Evidence is uploaded server-side to the private `rights-evidence` bucket under `partners/<id>/`; masters are delivered as a link. Service-role maintenance bypasses the guard trigger (no JWT).
