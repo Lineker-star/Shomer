@@ -1,4 +1,5 @@
 import "server-only";
+import type * as webpushTypes from "web-push";
 import { DEFAULT_LOCALE, isLocale, rawMessages } from "@shomer/i18n";
 import { adminClient } from "./supabase-server";
 
@@ -10,11 +11,11 @@ export interface PushPayload {
   tag?: string;
 }
 
+type WebPushLib = typeof webpushTypes;
+
 /** web-push is CommonJS: take module.exports whether the bundler exposes it as default or as the namespace. */
 async function loadWebPush() {
-  const m = (await import("web-push")) as unknown as {
-    default?: typeof import("web-push");
-  } & typeof import("web-push");
+  const m = (await import("web-push")) as unknown as WebPushLib & { default?: WebPushLib };
   return typeof m.default?.sendNotification === "function" ? m.default : m;
 }
 
