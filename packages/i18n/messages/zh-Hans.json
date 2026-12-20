@@ -1,0 +1,108 @@
+{
+  "Common": {
+    "loading": "加载中…",
+    "retry": "重试",
+    "close": "关闭",
+    "cancel": "取消",
+    "confirm": "确认",
+    "back": "返回",
+    "next": "下一个",
+    "previous": "上一个",
+    "search": "搜索",
+    "searchPlaceholder": "搜索电影、剧集、音乐…",
+    "noResults": "没有找到“{query}”的结果",
+    "offline": "您已离线",
+    "offlineHint": "部分功能需要网络连接。我们将自动重新连接。",
+    "errorTitle": "出错了",
+    "errorBody": "无法加载此内容，请重试。",
+    "emptyTitle": "这里还没有内容",
+    "emptyBody": "新内容将显示在这里。",
+    "testMode": "测试模式",
+    "comingSoon": "即将推出",
+    "requiresConfiguration": "需要配置",
+    "play": "播放",
+    "resume": "继续观看",
+    "download": "下载",
+    "addToList": "加入我的列表",
+    "removeFromList": "从我的列表移除",
+    "filters": "筛选",
+    "apply": "应用",
+    "clear": "清除",
+    "language": "语言",
+    "pause": "暂停",
+    "seeAll": "查看全部"
+  },
+  "Badges": {
+    "new": "新",
+    "featured": "精选",
+    "continue": "继续",
+    "comingSoon": "即将推出",
+    "kids": "儿童",
+    "free": "免费",
+    "downloadable": "可下载"
+  },
+  "Nav": {
+    "home": "首页",
+    "films": "电影",
+    "series": "剧集",
+    "kids": "儿童",
+    "music": "音乐",
+    "explore": "探索",
+    "myList": "我的列表",
+    "myShomer": "我的 Shomer",
+    "notifications": "通知",
+    "profile": "个人资料"
+  },
+  "Player": {
+    "label": "视频播放器",
+    "playbackLater": "播放功能将在后续阶段推出",
+    "subtitles": "字幕",
+    "quality": "画质",
+    "fullscreen": "全屏",
+    "dataSaver": "省流模式",
+    "dataUse": "每小时约 {mb} MB"
+  },
+  "Pin": {
+    "title": "请输入家长 PIN",
+    "digit": "第 {n} 位数字",
+    "delete": "删除最后一位",
+    "submit": "解锁"
+  },
+  "Plan": {
+    "perMonth": "{price} / 月",
+    "current": "当前套餐",
+    "choose": "选择套餐",
+    "profiles": "{count, plural, other {# 个个人资料}}",
+    "streams": "{count, plural, other {同时观看 # 路}}",
+    "downloads": "{count, plural, =0 {不可下载} other {# 个下载}}"
+  },
+  "Transfer": {
+    "queued": "排队中",
+    "uploading": "上传中",
+    "processing": "处理中",
+    "ready": "就绪",
+    "failed": "失败",
+    "paused": "已暂停",
+    "downloading": "下载中",
+    "done": "已下载",
+    "expired": "已过期"
+  },
+  "Table": {
+    "noRows": "没有可显示的行"
+  },
+  "Meta": {
+    "title": "Shomer — 守护心灵，改变生命。",
+    "description": "守护您家庭的平台：来自非洲和世界各地的基督教电影、剧集、动画和敬拜音乐。"
+  },
+  "Brand": {
+    "tagline": "守护心灵，改变生命。",
+    "logoLabel": "Shomer 标志"
+  },
+  "Home": {
+    "eyebrow": "即将推出",
+    "headline": "家庭的守护者",
+    "body": "Shomer 是一个安全、高品质的平台，汇集来自非洲和世界各地、改变生命的基督教电影、剧集、动画和音乐。",
+    "status": "我们正在打好基础，片库尚未开放。",
+    "languageLabel": "语言"
+  }
+}

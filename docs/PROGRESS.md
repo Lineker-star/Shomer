@@ -34,14 +34,25 @@
 - Create the first admin: sign a user up (dashboard: Authentication -> Add user), then `pnpm admin:bootstrap --email you@example.com`.
 - Before launch: a separate production Supabase project and Supabase Pro.
 
+## Phase 2 — Core domain and design system (done)
+
+- [x] `decideAccess()` (packages/core) with tests, 100% branch coverage enforced by vitest thresholds
+- [x] Rights/territory, currency (XAF/XOF 0 decimals), voucher, progress, locale, contrast utilities + tests
+- [x] `packages/ui`: SPEC 7.6 components (i18n-agnostic, strings via props, logical CSS) and `/dev/ui` gallery (hidden when APP_ENV=production)
+- [x] Fonts per locale (Inter, Noto Sans Arabic/SC/TC/Devanagari); language switcher for all 12 locales
+- [x] 12 locale files: en + fr complete; other 10 (incl. ar) are flagged drafts needing native review (docs/I18N.md, `pnpm i18n:report`)
+- [x] Playwright + axe e2e (`pnpm test:e2e`): gallery in en/fr/ar/zh-Hans/hi at desktop+mobile, no overflow, 0 axe violations
+- [x] Seed voucher demo codes now valid-format (dev DB reset; 63 DB tests pass)
+
 ## Next step
 
-- Phase 2 — Core domain (`decideAccess()` + tests, rights/territory/currency/voucher utilities) and design system (`packages/ui`, `/dev/ui`).
+- Phase 3 — see SPEC section 21.
 
 ## How to see it working
 
 - `pnpm install`
 - `pnpm dev` then open http://localhost:3000/en, /fr and /ar (Arabic is right-to-left)
 - `pnpm lint && pnpm typecheck && pnpm test && pnpm build`
+- Design system: open http://localhost:3000/en/dev/ui, /ar/dev/ui, /zh-Hans/dev/ui; `pnpm test:e2e` (set `PW_CHANNEL=msedge` locally to reuse an installed browser)
 - Database: `pnpm db:reset:dev` (rebuild dev DB + seed), then `pnpm db:test` (all RLS/trigger tests), `pnpm db:types`
 - Demo data check: anonymous API call `GET {SUPABASE_URL}/rest/v1/titles?select=slug&status=eq.published` with the anon key returns the 18 demo titles

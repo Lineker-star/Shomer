@@ -1,0 +1,108 @@
+{
+  "Common": {
+    "loading": "A carregar…",
+    "retry": "Tentar novamente",
+    "close": "Fechar",
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "back": "Voltar",
+    "next": "Seguinte",
+    "previous": "Anterior",
+    "search": "Pesquisar",
+    "searchPlaceholder": "Pesquisar filmes, séries, música…",
+    "noResults": "Sem resultados para «{query}»",
+    "offline": "Está offline",
+    "offlineHint": "Algumas funcionalidades precisam de ligação. Voltaremos a ligar automaticamente.",
+    "errorTitle": "Algo correu mal",
+    "errorBody": "Não foi possível carregar. Tente novamente.",
+    "emptyTitle": "Ainda não há nada aqui",
+    "emptyBody": "O novo conteúdo aparecerá aqui.",
+    "testMode": "MODO DE TESTE",
+    "comingSoon": "Em breve",
+    "requiresConfiguration": "Requer configuração",
+    "play": "Reproduzir",
+    "resume": "Retomar",
+    "download": "Transferir",
+    "addToList": "Adicionar à Minha lista",
+    "removeFromList": "Remover da Minha lista",
+    "filters": "Filtros",
+    "apply": "Aplicar",
+    "clear": "Limpar",
+    "language": "Idioma",
+    "pause": "Pausar",
+    "seeAll": "Ver tudo"
+  },
+  "Badges": {
+    "new": "Novo",
+    "featured": "Em destaque",
+    "continue": "Continuar",
+    "comingSoon": "Em breve",
+    "kids": "Crianças",
+    "free": "Grátis",
+    "downloadable": "Transferível"
+  },
+  "Nav": {
+    "home": "Início",
+    "films": "Filmes",
+    "series": "Séries",
+    "kids": "Crianças",
+    "music": "Música",
+    "explore": "Explorar",
+    "myList": "Minha lista",
+    "myShomer": "Meu Shomer",
+    "notifications": "Notificações",
+    "profile": "Perfil"
+  },
+  "Player": {
+    "label": "Leitor de vídeo",
+    "playbackLater": "A reprodução chegará numa fase posterior",
+    "subtitles": "Legendas",
+    "quality": "Qualidade",
+    "fullscreen": "Ecrã inteiro",
+    "dataSaver": "Poupança de dados",
+    "dataUse": "Cerca de {mb} MB por hora"
+  },
+  "Pin": {
+    "title": "Introduza o seu PIN parental",
+    "digit": "Dígito {n}",
+    "delete": "Apagar o último dígito",
+    "submit": "Desbloquear"
+  },
+  "Plan": {
+    "perMonth": "{price} / mês",
+    "current": "Plano atual",
+    "choose": "Escolher plano",
+    "profiles": "{count, plural, one {# perfil} other {# perfis}}",
+    "streams": "{count, plural, one {# transmissão em simultâneo} other {# transmissões em simultâneo}}",
+    "downloads": "{count, plural, =0 {Sem transferências} one {# transferência} other {# transferências}}"
+  },
+  "Transfer": {
+    "queued": "Na fila",
+    "uploading": "A enviar",
+    "processing": "A processar",
+    "ready": "Pronto",
+    "failed": "Falhou",
+    "paused": "Em pausa",
+    "downloading": "A transferir",
+    "done": "Transferido",
+    "expired": "Expirado"
+  },
+  "Table": {
+    "noRows": "Sem linhas para mostrar"
+  },
+  "Meta": {
+    "title": "Shomer — Guardando corações. Transformando vidas.",
+    "description": "Um guardião para o seu lar: filmes, séries, desenhos animados e música de louvor cristã de África e do mundo."
+  },
+  "Brand": {
+    "tagline": "Guardando corações. Transformando vidas.",
+    "logoLabel": "Logótipo da Shomer"
+  },
+  "Home": {
+    "eyebrow": "Em breve",
+    "headline": "Um guardião para o seu lar",
+    "body": "A Shomer é um lugar seguro e de qualidade para ver filmes, séries, desenhos animados e música cristã que transformam vidas, de África e do mundo.",
+    "status": "Estamos a construir os alicerces. O catálogo ainda não está aberto.",
+    "languageLabel": "Idioma"
+  }
+}

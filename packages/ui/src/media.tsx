@@ -1,0 +1,208 @@
+import type { ReactNode } from "react";
+import { cn } from "./cn";
+import { ProgressBar } from "./primitives";
+
+export type CardVariant = "film" | "series" | "episode" | "music" | "kids";
+
+const aspect: Record<CardVariant, string> = {
+  film: "aspect-[2/3]",
+  series: "aspect-[2/3]",
+  episode: "aspect-video",
+  music: "aspect-square",
+  kids: "aspect-[4/3]",
+};
+
+export interface TitleCardProps {
+  variant: CardVariant;
+  title: string;
+  subtitle?: string;
+  /** When absent the card is not interactive (no dead links). */
+  href?: string;
+  imageSrc?: string;
+  /** 0–100; shows a progress bar for continue-watching. */
+  progress?: number;
+  progressLabel?: string;
+  badges?: ReactNode;
+  /** Shown when the viewer lacks access, e.g. "Included in Family plan". */
+  lockedLabel?: string;
+}
+
+export function TitleCard({
+  variant,
+  title,
+  subtitle,
+  href,
+  imageSrc,
+  progress,
+  progressLabel,
+  badges,
+  lockedLabel,
+}: TitleCardProps) {
+  const initial = [...title][0] ?? "";
+  const body = (
+    <>
+      <div
+        className={cn(
+          "relative w-full overflow-hidden rounded-md border border-border",
+          variant === "kids" ? "bg-kids-bg" : "bg-surface-2",
+          aspect[variant],
+        )}
+      >
+        {imageSrc ? (
+          <img src={imageSrc} alt="" className="size-full object-cover" loading="lazy" />
+        ) : (
+          <div
+            aria-hidden
+            className="grid size-full place-items-center bg-linear-to-br from-surface-2 to-bg text-fluid-xl font-semibold text-accent"
+          >
+            {initial}
+          </div>
+        )}
+        {badges ? (
+          <div className="absolute start-2 top-2 flex flex-wrap gap-1">{badges}</div>
+        ) : null}
+        {lockedLabel ? (
+          <div className="absolute inset-x-0 bottom-0 bg-bg/90 px-2 py-1 text-xs text-text">
+            <span aria-hidden>🔒 </span>
+            {lockedLabel}
+          </div>
+        ) : null}
+      </div>
+      {progress !== undefined ? (
+        <ProgressBar value={progress} label={progressLabel ?? title} className="mt-2" />
+      ) : null}
+      <div className="mt-2 text-start">
+        <p className="line-clamp-2 text-sm font-medium text-text">{title}</p>
+        {subtitle ? <p className="line-clamp-1 text-xs text-text-2">{subtitle}</p> : null}
+      </div>
+    </>
+  );
+  const shared = "block w-full min-w-0";
+  return href ? (
+    <a href={href} className={cn(shared, "rounded-md focus-visible:outline-2")}>
+      {body}
+    </a>
+  ) : (
+    <article className={shared}>{body}</article>
+  );
+}
+
+export interface EpisodeItem {
+  id: string;
+  number: number;
+  title: string;
+  durationLabel: string;
+  progress?: number;
+  progressLabel?: string;
+  current?: boolean;
+}
+
+export function EpisodeList({ episodes, label }: { episodes: EpisodeItem[]; label: string }) {
+  return (
+    <ol
+      aria-label={label}
+      className="divide-y divide-border rounded-lg border border-border bg-surface"
+    >
+      {episodes.map((e) => (
+        <li
+          key={e.id}
+          aria-current={e.current ? "true" : undefined}
+          className={cn("flex items-center gap-4 p-3", e.current && "bg-surface-2")}
+        >
+          <span className="w-8 text-center text-fluid-base font-semibold text-accent">
+            {e.number}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium">{e.title}</p>
+            {e.progress !== undefined ? (
+              <ProgressBar value={e.progress} label={e.progressLabel ?? e.title} className="mt-2" />
+            ) : null}
+          </div>
+          <span className="text-xs text-text-2">{e.durationLabel}</span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export interface PlayerShellLabels {
+  region: string;
+  subtitles: string;
+  quality: string;
+  fullscreen: string;
+  play: string;
+  /** Why the controls are disabled until Phase 6. */
+  disabledReason: string;
+}
+
+/** Frame for the Phase 6 player. Controls are visibly disabled with a reason until playback exists. */
+export function PlayerShell({
+  title,
+  labels,
+  children,
+  footer,
+}: {
+  title: string;
+  labels: PlayerShellLabels;
+  children?: ReactNode;
+  footer?: ReactNode;
+}) {
+  const control =
+    "inline-flex min-h-11 min-w-11 cursor-not-allowed items-center justify-center rounded-md bg-surface-2 px-3 text-sm text-text opacity-70";
+  return (
+    <section
+      aria-label={labels.region}
+      className="overflow-hidden rounded-lg border border-border bg-black"
+    >
+      <div className="relative grid aspect-video place-items-center bg-linear-to-br from-surface to-bg">
+        {children}
+        <p className="absolute start-4 top-4 rounded-sm bg-bg/80 px-2 py-1 text-sm font-medium">
+          {title}
+        </p>
+      </div>
+      <div className="flex flex-wrap items-center gap-2 bg-surface p-3">
+        {[labels.play, labels.subtitles, labels.quality, labels.fullscreen].map((l) => (
+          <button key={l} type="button" disabled title={labels.disabledReason} className={control}>
+            {l}
+          </button>
+        ))}
+        <span className="text-xs text-text-2">{labels.disabledReason}</span>
+        <div className="ms-auto">{footer}</div>
+      </div>
+    </section>
+  );
+}
+
+export interface DownloadItemProps {
+  title: string;
+  statusLabel: string;
+  progress?: number;
+  progressLabel: string;
+  detail?: string;
+  actions?: ReactNode;
+}
+
+export function DownloadItem({
+  title,
+  statusLabel,
+  progress,
+  progressLabel,
+  detail,
+  actions,
+}: DownloadItemProps) {
+  return (
+    <div className="flex items-center gap-4 rounded-lg border border-border bg-surface p-3">
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{title}</p>
+        <p className="text-xs text-text-2">
+          {statusLabel}
+          {detail ? ` · ${detail}` : ""}
+        </p>
+        {progress !== undefined ? (
+          <ProgressBar value={progress} label={progressLabel} className="mt-2" />
+        ) : null}
+      </div>
+      {actions}
+    </div>
+  );
+}

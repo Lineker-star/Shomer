@@ -8,6 +8,10 @@
   "scripts": {
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@shomer/config": "workspace:*",
+    "@vitest/coverage-v8": "^5.1.2"
   }
 }

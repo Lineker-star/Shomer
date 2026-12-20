@@ -12,14 +12,15 @@
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
-    "test:e2e": "echo \"E2E tests arrive in Phase 3\"",
+    "test:e2e": "pnpm --filter @shomer/web test:e2e",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:push": "supabase db push --remote",
     "db:types": "node scripts/db-types.mjs",
     "db:reset:dev": "node scripts/db-reset-dev.mjs",
     "db:test": "node scripts/db-test.mjs",
-    "admin:bootstrap": "node scripts/admin-bootstrap.mjs"
+    "admin:bootstrap": "node scripts/admin-bootstrap.mjs",
+    "i18n:report": "node scripts/i18n-report.mjs"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.120.1",

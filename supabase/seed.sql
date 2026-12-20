@@ -341,7 +341,7 @@ with plan as (select id from public.plans where code = 'standard'),
        select 'DEV demo vouchers', 'local testing', id, 30, true from plan returning id)
 insert into public.vouchers (batch_id, code_hash)
 select batch.id, encode(extensions.digest(c.code, 'sha256'), 'hex')
-from batch cross join (values ('SHMR-DEMO-0001'), ('SHMR-DEMO-0002'), ('SHMR-DEMO-0003')) c(code);
+from batch cross join (values ('SHMR-DEMA-2223'), ('SHMR-DEMB-3334'), ('SHMR-DEMC-4445')) c(code);
 
 -- ---------------------------------------------------------------- cleanup helpers
 drop function public._seed_title(text, public.content_type, text, text, int, int, public.age_rating, text[], text[], text[], text, text, text, text, text, text, boolean);

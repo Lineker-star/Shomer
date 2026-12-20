@@ -1,0 +1,26 @@
+import { defineConfig } from "@playwright/test";
+
+const port = 3100;
+
+export default defineConfig({
+  testDir: "./e2e",
+  timeout: 120_000,
+  expect: { timeout: 15_000 },
+  fullyParallel: false,
+  workers: 1,
+  reporter: [["list"]],
+  outputDir: "./test-results",
+  use: {
+    baseURL: `http://localhost:${port}`,
+    // Locally set PW_CHANNEL=msedge or chrome to reuse an installed browser; CI uses bundled Chromium.
+    channel: process.env.PW_CHANNEL || undefined,
+    trace: "retain-on-failure",
+  },
+  webServer: {
+    command: `pnpm exec next dev -p ${port}`,
+    url: `http://localhost:${port}/en`,
+    reuseExistingServer: !process.env.CI,
+    timeout: 180_000,
+    env: { APP_ENV: "development" },
+  },
+});

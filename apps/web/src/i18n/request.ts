@@ -1,14 +1,10 @@
 import { getRequestConfig } from "next-intl/server";
-import { isLocale } from "@shomer/i18n";
-import ar from "@shomer/i18n/messages/ar.json";
-import en from "@shomer/i18n/messages/en.json";
-import fr from "@shomer/i18n/messages/fr.json";
+import { isLocale, loadMessages } from "@shomer/i18n";
 import { routing } from "./routing";
-
-const catalogues = { en, fr, ar } as const;
 
 export default getRequestConfig(async ({ requestLocale }) => {
   const requested = await requestLocale;
   const locale = requested && isLocale(requested) ? requested : routing.defaultLocale;
-  return { locale, messages: catalogues[locale] };
+  // English is the base; any key missing in a draft locale falls back to English.
+  return { locale, messages: loadMessages(locale) };
 });

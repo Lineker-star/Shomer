@@ -1,0 +1,108 @@
+{
+  "Common": {
+    "loading": "Caricamento…",
+    "retry": "Riprova",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "confirm": "Conferma",
+    "back": "Indietro",
+    "next": "Avanti",
+    "previous": "Precedente",
+    "search": "Cerca",
+    "searchPlaceholder": "Cerca film, serie, musica…",
+    "noResults": "Nessun risultato per «{query}»",
+    "offline": "Sei offline",
+    "offlineHint": "Alcune funzioni richiedono una connessione. Ci riconnetteremo automaticamente.",
+    "errorTitle": "Qualcosa è andato storto",
+    "errorBody": "Impossibile caricare. Riprova.",
+    "emptyTitle": "Ancora niente qui",
+    "emptyBody": "I nuovi contenuti appariranno qui.",
+    "testMode": "MODALITÀ TEST",
+    "comingSoon": "In arrivo",
+    "requiresConfiguration": "Richiede configurazione",
+    "play": "Riproduci",
+    "resume": "Riprendi",
+    "download": "Scarica",
+    "addToList": "Aggiungi alla mia lista",
+    "removeFromList": "Rimuovi dalla mia lista",
+    "filters": "Filtri",
+    "apply": "Applica",
+    "clear": "Cancella",
+    "language": "Lingua",
+    "pause": "Pausa",
+    "seeAll": "Vedi tutto"
+  },
+  "Badges": {
+    "new": "Nuovo",
+    "featured": "In evidenza",
+    "continue": "Continua",
+    "comingSoon": "In arrivo",
+    "kids": "Bambini",
+    "free": "Gratis",
+    "downloadable": "Scaricabile"
+  },
+  "Nav": {
+    "home": "Home",
+    "films": "Film",
+    "series": "Serie",
+    "kids": "Bambini",
+    "music": "Musica",
+    "explore": "Esplora",
+    "myList": "La mia lista",
+    "myShomer": "Il mio Shomer",
+    "notifications": "Notifiche",
+    "profile": "Profilo"
+  },
+  "Player": {
+    "label": "Lettore video",
+    "playbackLater": "La riproduzione arriverà in una fase successiva",
+    "subtitles": "Sottotitoli",
+    "quality": "Qualità",
+    "fullscreen": "Schermo intero",
+    "dataSaver": "Risparmio dati",
+    "dataUse": "Circa {mb} MB all'ora"
+  },
+  "Pin": {
+    "title": "Inserisci il PIN genitori",
+    "digit": "Cifra {n}",
+    "delete": "Elimina l'ultima cifra",
+    "submit": "Sblocca"
+  },
+  "Plan": {
+    "perMonth": "{price} / mese",
+    "current": "Piano attuale",
+    "choose": "Scegli il piano",
+    "profiles": "{count, plural, one {# profilo} other {# profili}}",
+    "streams": "{count, plural, one {# streaming simultaneo} other {# streaming simultanei}}",
+    "downloads": "{count, plural, =0 {Nessun download} one {# download} other {# download}}"
+  },
+  "Transfer": {
+    "queued": "In coda",
+    "uploading": "Caricamento",
+    "processing": "Elaborazione",
+    "ready": "Pronto",
+    "failed": "Non riuscito",
+    "paused": "In pausa",
+    "downloading": "Download in corso",
+    "done": "Scaricato",
+    "expired": "Scaduto"
+  },
+  "Table": {
+    "noRows": "Nessuna riga da mostrare"
+  },
+  "Meta": {
+    "title": "Shomer — Custodire i cuori. Trasformare le vite.",
+    "description": "Un custode per la tua casa: film, serie, cartoni animati e musica di lode cristiana dall'Africa e dal mondo."
+  },
+  "Brand": {
+    "tagline": "Custodire i cuori. Trasformare le vite.",
+    "logoLabel": "Logo Shomer"
+  },
+  "Home": {
+    "eyebrow": "In arrivo",
+    "headline": "Un custode per la tua casa",
+    "body": "Shomer è un luogo sicuro e di qualità per guardare film, serie, cartoni animati e musica cristiana che trasformano le vite, dall'Africa e dal mondo.",
+    "status": "Stiamo costruendo le fondamenta. Il catalogo non è ancora aperto.",
+    "languageLabel": "Lingua"
+  }
+}

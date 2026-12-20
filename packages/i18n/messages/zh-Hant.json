@@ -1,0 +1,108 @@
+{
+  "Common": {
+    "loading": "載入中…",
+    "retry": "重試",
+    "close": "關閉",
+    "cancel": "取消",
+    "confirm": "確認",
+    "back": "返回",
+    "next": "下一個",
+    "previous": "上一個",
+    "search": "搜尋",
+    "searchPlaceholder": "搜尋電影、影集、音樂…",
+    "noResults": "找不到「{query}」的結果",
+    "offline": "您目前離線",
+    "offlineHint": "部分功能需要網路連線。我們將自動重新連線。",
+    "errorTitle": "發生錯誤",
+    "errorBody": "無法載入此內容，請重試。",
+    "emptyTitle": "這裡還沒有內容",
+    "emptyBody": "新內容將顯示在這裡。",
+    "testMode": "測試模式",
+    "comingSoon": "即將推出",
+    "requiresConfiguration": "需要設定",
+    "play": "播放",
+    "resume": "繼續觀看",
+    "download": "下載",
+    "addToList": "加入我的清單",
+    "removeFromList": "從我的清單移除",
+    "filters": "篩選",
+    "apply": "套用",
+    "clear": "清除",
+    "language": "語言",
+    "pause": "暫停",
+    "seeAll": "查看全部"
+  },
+  "Badges": {
+    "new": "新",
+    "featured": "精選",
+    "continue": "繼續",
+    "comingSoon": "即將推出",
+    "kids": "兒童",
+    "free": "免費",
+    "downloadable": "可下載"
+  },
+  "Nav": {
+    "home": "首頁",
+    "films": "電影",
+    "series": "影集",
+    "kids": "兒童",
+    "music": "音樂",
+    "explore": "探索",
+    "myList": "我的清單",
+    "myShomer": "我的 Shomer",
+    "notifications": "通知",
+    "profile": "個人檔案"
+  },
+  "Player": {
+    "label": "影片播放器",
+    "playbackLater": "播放功能將於後續階段推出",
+    "subtitles": "字幕",
+    "quality": "畫質",
+    "fullscreen": "全螢幕",
+    "dataSaver": "節省流量",
+    "dataUse": "每小時約 {mb} MB"
+  },
+  "Pin": {
+    "title": "請輸入家長 PIN",
+    "digit": "第 {n} 位數字",
+    "delete": "刪除最後一位",
+    "submit": "解鎖"
+  },
+  "Plan": {
+    "perMonth": "{price} / 月",
+    "current": "目前方案",
+    "choose": "選擇方案",
+    "profiles": "{count, plural, other {# 個個人檔案}}",
+    "streams": "{count, plural, other {同時觀看 # 路}}",
+    "downloads": "{count, plural, =0 {不可下載} other {# 個下載}}"
+  },
+  "Transfer": {
+    "queued": "排隊中",
+    "uploading": "上傳中",
+    "processing": "處理中",
+    "ready": "就緒",
+    "failed": "失敗",
+    "paused": "已暫停",
+    "downloading": "下載中",
+    "done": "已下載",
+    "expired": "已過期"
+  },
+  "Table": {
+    "noRows": "沒有可顯示的列"
+  },
+  "Meta": {
+    "title": "Shomer — 守護心靈，改變生命。",
+    "description": "守護您家庭的平台：來自非洲與世界各地的基督教電影、影集、動畫與敬拜音樂。"
+  },
+  "Brand": {
+    "tagline": "守護心靈，改變生命。",
+    "logoLabel": "Shomer 標誌"
+  },
+  "Home": {
+    "eyebrow": "即將推出",
+    "headline": "家庭的守護者",
+    "body": "Shomer 是一個安全、高品質的平台，匯集來自非洲與世界各地、改變生命的基督教電影、影集、動畫與音樂。",
+    "status": "我們正在打好基礎，片庫尚未開放。",
+    "languageLabel": "語言"
+  }
+}
