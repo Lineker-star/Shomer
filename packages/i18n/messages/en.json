@@ -619,7 +619,8 @@
       "transactions": "Transactions",
       "vouchers": "Vouchers",
       "partners": "Partners",
-      "live": "Live events"
+      "live": "Live events",
+      "promos": "Promo codes"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -946,7 +947,22 @@
       "total": "Total",
       "created": "Batch created.",
       "saved": "Price saved.",
-      "priceConfirmed": "Price confirmed."
+      "priceConfirmed": "Price confirmed.",
+      "promos": "Promo codes",
+      "newPromo": "New promo code",
+      "promoCode": "Code",
+      "promoKind": "Type",
+      "promoPercent": "Percent off (max 90)",
+      "promoAmount": "Fixed amount off",
+      "promoValue": "Value (percent, or amount in minor units)",
+      "promoCurrency": "Currency (fixed amount only)",
+      "allPlans": "All plans",
+      "promoMax": "Max redemptions (optional)",
+      "promoNote": "Each account can use a code once, on a subscription. The price is always calculated on the server.",
+      "promoCreate": "Create promo code",
+      "promoUsed": "Used",
+      "promoDisable": "Disable",
+      "promoEnable": "Enable"
     },
     "partners": {
       "invited": "Partner invited.",
@@ -1026,7 +1042,9 @@
       "empty": "Plans are not available yet.",
       "freeNote": "Free titles and free kids titles.",
       "voucherHint": "Have a voucher code? Redeem it on your billing page.",
-      "billingLink": "Billing"
+      "billingLink": "Billing",
+      "seats": "Shared with up to {count} other accounts",
+      "gift": "Give as a gift"
     },
     "checkout": {
       "title": "Checkout",
@@ -1114,7 +1132,9 @@
       "purchases": "Purchases",
       "rentalUntil": "Watch until {date}",
       "rentalNotStarted": "Starts counting when you press play",
-      "none2": "Nothing here yet."
+      "none2": "Nothing here yet.",
+      "giftRedeemed": "Gift redeemed. Enjoy!",
+      "more": "More billing pages"
     },
     "errors": {
       "invalid": "Some details are invalid. Check and try again.",
@@ -1130,7 +1150,19 @@
       "voucherInvalid": "This code is not valid. Check it and try again.",
       "voucherUsed": "This code has already been used.",
       "voucherExpired": "This code has expired.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "PROMO_INVALID": "This promo code is not valid.",
+      "PROMO_EXPIRED": "This promo code has expired.",
+      "PROMO_USED": "You have already used this promo code.",
+      "PROMO_EXHAUSTED": "This promo code is no longer available.",
+      "PROMO_NOT_APPLICABLE": "This promo code does not apply to this plan or currency.",
+      "GIFT_NOT_AVAILABLE": "This plan cannot be given as a gift.",
+      "noGroupPlan": "A group plan is needed for this.",
+      "seatLimit": "All seats of your plan are in use.",
+      "seatInvalid": "This invite code is not valid.",
+      "seatTaken": "This invite code has already been used.",
+      "seatOwn": "You cannot join your own group.",
+      "seatAlreadyMember": "You already belong to a group."
     },
     "title": {
       "rent": "Rent",
@@ -1141,6 +1173,49 @@
       "signInToRent": "Sign in to rent or buy",
       "owned": "You own this title",
       "rented": "Rented"
+    },
+    "gift": {
+      "title": "Gifts",
+      "summary": "Gift: {plan}",
+      "intro": "Give someone a month or a year of Shomer. After payment you get a code to share; whoever redeems it gets the plan.",
+      "buy": "Buy a gift",
+      "empty": "You have not bought any gifts yet.",
+      "days": "{count} days",
+      "code": "Gift code",
+      "shareNote": "Share this code. It can be redeemed once, in Account → Billing.",
+      "message": "Message (optional)",
+      "messageHint": "Up to 200 characters. Kept with the gift.",
+      "status": {
+        "paid": "Ready to share",
+        "redeemed": "Redeemed",
+        "void": "Cancelled",
+        "pending": "Waiting for payment"
+      }
+    },
+    "promo": {
+      "label": "Promo code",
+      "apply": "Apply code",
+      "applied": "Promo applied: you save {amount}."
+    },
+    "group": {
+      "title": "Church / Group",
+      "manage": "Your group",
+      "noPlan": "You do not have a group plan. Choose the Church / Group plan to share it with other accounts.",
+      "used": "{used} of {cap} seats used",
+      "invite": "Create an invite code",
+      "open": "Not yet used",
+      "taken": "In use",
+      "revoke": "Remove",
+      "shareNote": "Share an invite code with one person. They enter it below on their own account.",
+      "member": "You are using a seat from someone else's group plan.",
+      "joinTitle": "Join a group",
+      "joinCode": "Invite code",
+      "join": "Join",
+      "ok": {
+        "seat": "Invite code created.",
+        "revoked": "Seat removed.",
+        "joined": "You joined the group."
+      }
     }
   },
   "Mobile": {
@@ -1284,7 +1359,10 @@
     "myList": "My List",
     "addToMyList": "Add to My List",
     "removeFromMyList": "Remove from My List",
-    "myListError": "Could not update My List. Try again."
+    "myListError": "Could not update My List. Try again.",
+    "captions": "Captions",
+    "captionsOff": "Off",
+    "captionsError": "Captions could not be loaded."
   },
   "Social": {
     "playlists": "Playlists",

@@ -33,7 +33,7 @@ export default async function PricingPage({ params, searchParams }: Props) {
     ? await db
         .from("plans")
         .select(
-          "id,code,name,max_profiles,max_streams,max_quality,max_downloads,includes_kids,sort,plan_prices(currency,country,interval,amount_minor,is_placeholder)",
+          "id,code,name,seats,max_profiles,max_streams,max_quality,max_downloads,includes_kids,sort,plan_prices(currency,country,interval,amount_minor,is_placeholder)",
         )
         .eq("is_active", true)
         .order("sort")
@@ -140,6 +140,7 @@ export default async function PricingPage({ params, searchParams }: Props) {
                   </p>
                   <ul className="grid gap-1 text-sm text-text-2">
                     <li>{t("pricing.profiles", { count: p.max_profiles })}</li>
+                    {p.seats > 0 ? <li>{t("pricing.seats", { count: p.seats })}</li> : null}
                     <li>{t("pricing.streams", { count: p.max_streams })}</li>
                     <li>{t("pricing.quality", { quality: p.max_quality })}</li>
                     <li>
@@ -154,11 +155,21 @@ export default async function PricingPage({ params, searchParams }: Props) {
                   ) : !price ? null : currentPlanId === p.id ? (
                     <p className="font-semibold">{t("pricing.current")}</p>
                   ) : session ? (
-                    <ButtonLink
-                      href={`/checkout/${p.id}?currency=${currency}&interval=${interval}`}
-                    >
-                      {t("pricing.choose", { plan: p.name })}
-                    </ButtonLink>
+                    <div className="flex flex-wrap gap-2">
+                      <ButtonLink
+                        href={`/checkout/${p.id}?currency=${currency}&interval=${interval}`}
+                      >
+                        {t("pricing.choose", { plan: p.name })}
+                      </ButtonLink>
+                      {p.seats === 0 ? (
+                        <ButtonLink
+                          variant="secondary"
+                          href={`/checkout/${p.id}?currency=${currency}&interval=${interval}&gift=1`}
+                        >
+                          {t("pricing.gift")}
+                        </ButtonLink>
+                      ) : null}
+                    </div>
                   ) : (
                     <ButtonLink
                       href={`/sign-in?next=${encodeURIComponent(`/${locale}/checkout/${p.id}?currency=${currency}&interval=${interval}`)}`}

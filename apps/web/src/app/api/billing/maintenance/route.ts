@@ -21,8 +21,9 @@ export async function POST(req: NextRequest) {
   if (!db) return apiError(503, "UNCONFIGURED");
   const reconcile = await reconcilePending();
   const { data } = await db.rpc("billing_maintenance", { p_grace_days: GRACE_DAYS_DEFAULT });
+  const { data: seatsSynced } = await db.rpc("sync_group_seats");
   const liveReminders = await queueLiveReminders();
   const deletions = await executeDueDeletions();
   const pushed = await pushPendingNotifications();
-  return apiOk({ reconcile, subscriptions: data, liveReminders, deletions, pushed });
+  return apiOk({ reconcile, subscriptions: data, seatsSynced, liveReminders, deletions, pushed });
 }

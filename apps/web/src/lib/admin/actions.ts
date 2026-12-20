@@ -657,6 +657,63 @@ export async function savePriceAction(fd: FormData) {
   return ok(locale, "/plans", "priceSaved");
 }
 
+const promoSchema = z
+  .object({
+    code: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z0-9_-]{3,24}$/),
+    kind: z.enum(["percent", "amount"]),
+    value: z.coerce.number().int().min(1).max(1_000_000_000),
+    currency: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .regex(/^[A-Z]{3}$/)
+      .optional(),
+    max: z.coerce.number().int().min(1).max(1_000_000).optional(),
+  })
+  .refine((v) => (v.kind === "percent" ? v.value <= 90 : Boolean(v.currency)));
+
+export async function createPromoAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, FINANCE);
+  const parsed = promoSchema.safeParse({
+    code: fd.get("code"),
+    kind: fd.get("kind"),
+    value: fd.get("value"),
+    currency: str(fd, "currency") || undefined,
+    max: str(fd, "max") || undefined,
+  });
+  if (!parsed.success) return fail(locale, "/promos", "invalid");
+  const v = parsed.data;
+  const planId = z.uuid().safeParse(fd.get("planId"));
+  const { error } = await ctx.db.from("promo_codes").insert({
+    code: v.code,
+    ...(v.kind === "percent"
+      ? { percent_off: v.value }
+      : { amount_off_minor: v.value, currency: v.currency! }),
+    plan_id: planId.success ? planId.data : null,
+    max_redemptions: v.max ?? null,
+    expires_at: optDate(fd, "expiresAt"),
+    created_by: ctx.session.userId,
+  });
+  if (error) return fail(locale, "/promos", errorCode(error.message, error.code));
+  return ok(locale, "/promos", "promoCreated");
+}
+
+export async function setPromoActiveAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, FINANCE);
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!id.success) return fail(locale, "/promos", "invalid");
+  const { error } = await ctx.db
+    .from("promo_codes")
+    .update({ is_active: fd.get("active") === "1" })
+    .eq("id", id.data);
+  if (error) return fail(locale, "/promos", errorCode(error.message, error.code));
+  return ok(locale, "/promos", "saved");
+}
+
 export async function refundAction(fd: FormData) {
   const { locale, ctx } = await gate(fd, FINANCE);
   const id = z.uuid().safeParse(fd.get("id"));

@@ -716,6 +716,116 @@ export type Database = {
         };
         Relationships: [];
       };
+      gifts: {
+        Row: {
+          code: string;
+          created_at: string;
+          days: number;
+          id: string;
+          message: string | null;
+          plan_id: string;
+          purchaser_id: string | null;
+          redeemed_at: string | null;
+          redeemed_by: string | null;
+          status: string;
+          subscription_id: string | null;
+          transaction_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          code: string;
+          created_at?: string;
+          days: number;
+          id?: string;
+          message?: string | null;
+          plan_id: string;
+          purchaser_id?: string | null;
+          redeemed_at?: string | null;
+          redeemed_by?: string | null;
+          status?: string;
+          subscription_id?: string | null;
+          transaction_id?: string | null;
+        };
+        Update: {
+          code?: string;
+          created_at?: string;
+          days?: number;
+          id?: string;
+          message?: string | null;
+          plan_id?: string;
+          purchaser_id?: string | null;
+          redeemed_at?: string | null;
+          redeemed_by?: string | null;
+          status?: string;
+          subscription_id?: string | null;
+          transaction_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "gifts_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "gifts_subscription_id_fkey";
+            columns: ["subscription_id"];
+            isOneToOne: false;
+            referencedRelation: "subscriptions";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "gifts_transaction_id_fkey";
+            columns: ["transaction_id"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      group_seats: {
+        Row: {
+          claimed_at: string | null;
+          created_at: string;
+          id: string;
+          invite_code: string;
+          member_id: string | null;
+          member_subscription_id: string | null;
+          owner_id: string;
+          status: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          claimed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          invite_code: string;
+          member_id?: string | null;
+          member_subscription_id?: string | null;
+          owner_id: string;
+          status?: string;
+        };
+        Update: {
+          claimed_at?: string | null;
+          created_at?: string;
+          id?: string;
+          invite_code?: string;
+          member_id?: string | null;
+          member_subscription_id?: string | null;
+          owner_id?: string;
+          status?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "group_seats_member_subscription_id_fkey";
+            columns: ["member_subscription_id"];
+            isOneToOne: false;
+            referencedRelation: "subscriptions";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       languages: {
         Row: {
           code: string;
@@ -1252,6 +1362,7 @@ export type Database = {
           max_quality: string;
           max_streams: number;
           name: string;
+          seats: number;
           sort: number;
         };
         ComputedFields: never;
@@ -1267,6 +1378,7 @@ export type Database = {
           max_quality?: string;
           max_streams?: number;
           name: string;
+          seats?: number;
           sort?: number;
         };
         Update: {
@@ -1281,6 +1393,7 @@ export type Database = {
           max_quality?: string;
           max_streams?: number;
           name?: string;
+          seats?: number;
           sort?: number;
         };
         Relationships: [];
@@ -1446,6 +1559,103 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      promo_codes: {
+        Row: {
+          amount_off_minor: number | null;
+          code: string;
+          created_at: string;
+          created_by: string | null;
+          currency: string | null;
+          expires_at: string | null;
+          id: string;
+          is_active: boolean;
+          max_redemptions: number | null;
+          percent_off: number | null;
+          plan_id: string | null;
+          redeemed_count: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          amount_off_minor?: number | null;
+          code: string;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string | null;
+          expires_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          max_redemptions?: number | null;
+          percent_off?: number | null;
+          plan_id?: string | null;
+          redeemed_count?: number;
+        };
+        Update: {
+          amount_off_minor?: number | null;
+          code?: string;
+          created_at?: string;
+          created_by?: string | null;
+          currency?: string | null;
+          expires_at?: string | null;
+          id?: string;
+          is_active?: boolean;
+          max_redemptions?: number | null;
+          percent_off?: number | null;
+          plan_id?: string | null;
+          redeemed_count?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "promo_codes_plan_id_fkey";
+            columns: ["plan_id"];
+            isOneToOne: false;
+            referencedRelation: "plans";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      promo_redemptions: {
+        Row: {
+          account_id: string;
+          created_at: string;
+          discount_minor: number;
+          id: string;
+          promo_id: string;
+          transaction_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          created_at?: string;
+          discount_minor: number;
+          id?: string;
+          promo_id: string;
+          transaction_id?: string | null;
+        };
+        Update: {
+          account_id?: string;
+          created_at?: string;
+          discount_minor?: number;
+          id?: string;
+          promo_id?: string;
+          transaction_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "promo_redemptions_promo_id_fkey";
+            columns: ["promo_id"];
+            isOneToOne: false;
+            referencedRelation: "promo_codes";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "promo_redemptions_transaction_id_fkey";
+            columns: ["transaction_id"];
+            isOneToOne: false;
+            referencedRelation: "transactions";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       purchases: {
         Row: {
@@ -2696,6 +2906,10 @@ export type Database = {
       };
       assert_dual_control: { Args: { p_title_id: string }; Returns: undefined };
       billing_maintenance: { Args: { p_grace_days?: number }; Returns: Json };
+      claim_group_seat: {
+        Args: { p_account: string; p_code: string };
+        Returns: string;
+      };
       claim_next_video_job: {
         Args: { p_worker_id: string };
         Returns: {
@@ -2725,6 +2939,7 @@ export type Database = {
         };
         Returns: boolean;
       };
+      create_group_seat: { Args: { p_owner: string }; Returns: string };
       fulfil_transaction: {
         Args: { p_provider_ref?: string; p_tx: string };
         Returns: boolean;
@@ -2767,6 +2982,28 @@ export type Database = {
         Args: { p_reason: string; p_title_id: string };
         Returns: undefined;
       };
+      owner_group_sub: {
+        Args: { p_owner: string };
+        Returns: {
+          account_id: string;
+          cancel_at_period_end: boolean;
+          created_at: string;
+          current_period_end: string;
+          current_period_start: string;
+          external_ref: string | null;
+          id: string;
+          plan_id: string;
+          provider: string | null;
+          status: Database["public"]["Enums"]["sub_status"];
+          updated_at: string;
+        };
+        SetofOptions: {
+          from: "*";
+          to: "subscriptions";
+          isOneToOne: true;
+          isSetofReturn: false;
+        };
+      };
       owns_partner: { Args: { p_partner: string }; Returns: boolean };
       owns_profile: { Args: { pid: string }; Returns: boolean };
       partner_stats: {
@@ -2777,6 +3014,23 @@ export type Database = {
           views: number;
           watch_seconds: number;
         }[];
+      };
+      quote_promo: {
+        Args: {
+          p_account: string;
+          p_amount: number;
+          p_code: string;
+          p_currency: string;
+          p_plan: string;
+        };
+        Returns: {
+          discount_minor: number;
+          promo_id: string;
+        }[];
+      };
+      redeem_gift: {
+        Args: { p_account: string; p_code: string };
+        Returns: string;
       };
       redeem_voucher: {
         Args: { p_account: string; p_code_hash: string };
@@ -2790,6 +3044,10 @@ export type Database = {
       review_kids_title: {
         Args: { p_decision: string; p_notes?: string; p_title_id: string };
         Returns: undefined;
+      };
+      revoke_group_seat: {
+        Args: { p_owner: string; p_seat: string };
+        Returns: boolean;
       };
       run_maintenance: { Args: Record<PropertyKey, never>; Returns: Json };
       search_catalog: {
@@ -2820,6 +3078,7 @@ export type Database = {
           object: string;
         }[];
       };
+      sync_group_seats: { Args: Record<PropertyKey, never>; Returns: number };
       title_has_valid_rights: { Args: { p_title_id: string }; Returns: boolean };
       title_visible: { Args: { tid: string }; Returns: boolean };
     };

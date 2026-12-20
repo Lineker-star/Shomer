@@ -30,6 +30,14 @@ const checkoutSchema = z.object({
   interval: z.enum(["month", "year"]).default("month"),
   currency: z.string().regex(/^[A-Z]{3}$/),
   method: z.enum(["mtn_momo", "orange_money", "card"]),
+  promo: z
+    .string()
+    .trim()
+    .toUpperCase()
+    .regex(/^[A-Z0-9_-]{3,24}$/)
+    .optional(),
+  gift: z.boolean().default(false),
+  message: z.string().trim().max(200).optional(),
   phone: z
     .string()
     .trim()
@@ -52,6 +60,9 @@ export async function checkoutAction(fd: FormData) {
     currency: String(fd.get("currency") ?? "").toUpperCase(),
     method: fd.get("method"),
     phone: String(fd.get("phone") ?? "").replace(/[\s-]/g, "") || undefined,
+    promo: String(fd.get("promo") ?? "").trim() || undefined,
+    gift: fd.get("gift") === "1",
+    message: String(fd.get("message") ?? "") || undefined,
   });
   if (!parsed.success) return go(locale, backPath, { err: "invalid" });
   const d = parsed.data;
@@ -76,6 +87,8 @@ export async function checkoutAction(fd: FormData) {
       currency: d.currency,
       method: d.method,
       ...(d.phone ? { phone: d.phone } : {}),
+      ...(d.promo ? { promo: d.promo } : {}),
+      ...(d.gift ? { gift: { message: d.message } } : {}),
       callbackUrl: `${getEnv().NEXT_PUBLIC_APP_URL}/${locale}/checkout/${"pending"}`,
     }));
   } catch (e) {
@@ -149,6 +162,14 @@ export async function redeemVoucherAction(fd: FormData) {
     p_account: session.userId,
     p_code_hash: await hashVoucherCode(code),
   });
+  if (error?.message === "VOUCHER_INVALID") {
+    // Not a printed voucher: it may be a gift code bought on the website.
+    const gift = await db.rpc("redeem_gift", { p_account: session.userId, p_code: code });
+    if (!gift.error) return go(locale, "/account/billing", { ok: "gift" });
+    return go(locale, "/account/billing", {
+      err: gift.error.message === "GIFT_USED" ? "voucherUsed" : "voucherInvalid",
+    });
+  }
   if (error)
     return go(locale, "/account/billing", { err: VOUCHER_ERRORS[error.message] ?? "generic" });
   return go(locale, "/account/billing", { ok: "voucher" });

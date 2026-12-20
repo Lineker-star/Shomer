@@ -5,6 +5,7 @@ import {
   PENDING_EXPIRE_AFTER_MIN,
   PENDING_RECONCILE_AFTER_MIN,
   checkoutIdempotencyKey,
+  generateVoucherCode,
   pickPrice,
   type Interval,
 } from "@shomer/core";
@@ -93,6 +94,10 @@ export interface CheckoutRequest {
   method: PayMethod;
   phone?: string;
   callbackUrl: string;
+  /** Promo code typed by the buyer; priced by the database, never by the client. */
+  promo?: string;
+  /** Buy this plan period as a gift: the payer gets a redeemable code instead of access. */
+  gift?: { message?: string };
 }
 
 /** Creates the transaction on the server with a server-side price; the client never supplies an amount. */
@@ -108,13 +113,15 @@ export async function startCheckout(
   let description: string;
   const metadata: Record<string, unknown> = { interval: req.interval, method: req.method };
   let target: string;
+  let promoTag = "";
+  let giftId: string | null = null;
 
   if (req.kind === "subscription") {
     if (!req.planId) throw new BillingError("INVALID");
     const { data: plan } = await db
       .from("plans")
       .select(
-        "id,name,is_active,plan_prices(currency,country,interval,amount_minor,is_placeholder)",
+        "id,name,is_active,seats,plan_prices(currency,country,interval,amount_minor,is_placeholder)",
       )
       .eq("id", req.planId)
       .maybeSingle();
@@ -136,6 +143,26 @@ export async function startCheckout(
     )?.is_placeholder;
     if (placeholder && env.APP_ENV === "production") throw new BillingError("PRICE_UNCONFIRMED");
     amountMinor = row.amountMinor;
+    if (req.gift && plan.seats > 0) throw new BillingError("GIFT_NOT_AVAILABLE");
+    if (req.promo?.trim()) {
+      const q = await db.rpc("quote_promo", {
+        p_code: req.promo,
+        p_account: req.accountId,
+        p_plan: plan.id,
+        p_currency: req.currency,
+        p_amount: row.amountMinor,
+      });
+      if (q.error || !q.data?.[0]) {
+        const code = q.error?.message ?? "";
+        throw new BillingError(/^PROMO_[A-Z_]+$/.test(code) ? code : "PROMO_INVALID");
+      }
+      amountMinor = row.amountMinor - Number(q.data[0].discount_minor);
+      metadata.promo_id = q.data[0].promo_id;
+      metadata.discount_minor = Number(q.data[0].discount_minor);
+      promoTag = req.promo.trim().toUpperCase();
+    } else {
+      amountMinor = row.amountMinor;
+    }
     description = plan.name;
     metadata.plan_id = plan.id;
     metadata.days = INTERVAL_DAYS[req.interval];
@@ -163,7 +190,7 @@ export async function startCheckout(
   const idem = checkoutIdempotencyKey({
     accountId: req.accountId,
     kind: req.kind,
-    target: `${target}:${req.currency}:${req.interval}`,
+    target: `${target}:${req.currency}:${req.interval}:${promoTag}:${req.gift ? "gift" : ""}`,
     now: new Date(),
   });
   const existing = await db
@@ -176,6 +203,22 @@ export async function startCheckout(
     return { txId: existing.data.id, redirectUrl: again ?? null };
   }
 
+  if (req.gift) {
+    const g = await db
+      .from("gifts")
+      .insert({
+        purchaser_id: req.accountId,
+        plan_id: String(metadata.plan_id),
+        days: Number(metadata.days),
+        code: generateVoucherCode(),
+        message: req.gift.message?.trim().slice(0, 200) || null,
+      })
+      .select("id")
+      .single();
+    if (g.error || !g.data) throw new BillingError("UNCONFIGURED");
+    giftId = g.data.id;
+    metadata.gift_id = giftId;
+  }
   const { data: tx, error } = await db
     .from("transactions")
     .insert({
@@ -190,7 +233,10 @@ export async function startCheckout(
     })
     .select("id")
     .single();
-  if (error || !tx) throw new BillingError("UNCONFIGURED");
+  if (error || !tx) {
+    if (giftId) await db.from("gifts").delete().eq("id", giftId);
+    throw new BillingError("UNCONFIGURED");
+  }
 
   let redirectUrl: string | null = null;
   try {

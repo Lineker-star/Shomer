@@ -3,6 +3,7 @@ import { CastButton, useRemoteMediaClient } from "react-native-google-cast";
 import { useVideoPlayer, VideoAirPlayButton, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";
+import { SubtitlePicker } from "../../src/components/SubtitlePicker";
 import { Button, Loading, Message } from "../../src/components/ui";
 import { absolute, api, ApiError } from "../../src/lib/api";
 import { useAuth } from "../../src/lib/auth";
@@ -17,6 +18,7 @@ interface Started {
   testMode: boolean;
   resumeAt: number;
   durationS: number | null;
+  subtitles?: { locale: string; url: string }[];
   drm?: {
     testMode: boolean;
     systems: {
@@ -212,6 +214,7 @@ function Player({ data, music, onClose }: { data: Started; music: boolean; onClo
         nativeControls
         contentFit="contain"
       />
+      <SubtitlePicker player={player} subtitles={data.subtitles ?? []} />
       {data.testMode ? (
         <Text
           style={{

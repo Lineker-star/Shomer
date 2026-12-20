@@ -75,9 +75,11 @@ export default async function BillingPage({ params, searchParams }: Props) {
         <Notice tone="success">
           {okMsg === "voucher"
             ? t("billing.voucher")
-            : okMsg === "cancelled"
-              ? t("billing.cancelled")
-              : t("billing.resumed")}
+            : okMsg === "gift"
+              ? t("billing.giftRedeemed")
+              : okMsg === "cancelled"
+                ? t("billing.cancelled")
+                : t("billing.resumed")}
         </Notice>
       ) : null}
 
@@ -125,6 +127,15 @@ export default async function BillingPage({ params, searchParams }: Props) {
           </>
         )}
       </section>
+
+      <nav aria-label={t("billing.more")} className="flex flex-wrap gap-3">
+        <ButtonLink variant="secondary" href="/account/gifts">
+          {t("gift.title")}
+        </ButtonLink>
+        <ButtonLink variant="secondary" href="/account/group">
+          {t("group.title")}
+        </ButtonLink>
+      </nav>
 
       <section
         aria-labelledby="voucher"

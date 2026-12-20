@@ -619,7 +619,8 @@
       "transactions": "Transactions",
       "vouchers": "Bons",
       "partners": "Partenaires",
-      "live": "Événements en direct"
+      "live": "Événements en direct",
+      "promos": "Codes promo"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -946,7 +947,22 @@
       "total": "Total",
       "created": "Lot créé.",
       "saved": "Prix enregistré.",
-      "priceConfirmed": "Prix confirmé."
+      "priceConfirmed": "Prix confirmé.",
+      "promos": "Codes promo",
+      "newPromo": "Nouveau code promo",
+      "promoCode": "Code",
+      "promoKind": "Type",
+      "promoPercent": "Remise en pourcentage (max 90)",
+      "promoAmount": "Remise en montant fixe",
+      "promoValue": "Valeur (pourcentage, ou montant en unités mineures)",
+      "promoCurrency": "Devise (montant fixe uniquement)",
+      "allPlans": "Toutes les offres",
+      "promoMax": "Utilisations maximum (facultatif)",
+      "promoNote": "Chaque compte peut utiliser un code une fois, sur un abonnement. Le prix est toujours calculé côté serveur.",
+      "promoCreate": "Créer le code promo",
+      "promoUsed": "Utilisations",
+      "promoDisable": "Désactiver",
+      "promoEnable": "Activer"
     },
     "partners": {
       "invited": "Partenaire invité.",
@@ -1026,7 +1042,9 @@
       "empty": "Les offres ne sont pas encore disponibles.",
       "freeNote": "Titres gratuits et titres enfants gratuits.",
       "voucherHint": "Un code de bon ? Utilisez-le sur votre page de facturation.",
-      "billingLink": "Facturation"
+      "billingLink": "Facturation",
+      "seats": "Partagé avec jusqu'à {count} autres comptes",
+      "gift": "Offrir"
     },
     "checkout": {
       "title": "Paiement",
@@ -1114,7 +1132,9 @@
       "purchases": "Achats",
       "rentalUntil": "À regarder avant le {date}",
       "rentalNotStarted": "Le décompte démarre à la lecture",
-      "none2": "Rien pour le moment."
+      "none2": "Rien pour le moment.",
+      "giftRedeemed": "Cadeau utilisé. Bon visionnage !",
+      "more": "Autres pages de facturation"
     },
     "errors": {
       "invalid": "Certains champs sont invalides. Vérifiez et réessayez.",
@@ -1130,7 +1150,19 @@
       "voucherInvalid": "Ce code n’est pas valide. Vérifiez-le et réessayez.",
       "voucherUsed": "Ce code a déjà été utilisé.",
       "voucherExpired": "Ce code a expiré.",
-      "generic": "Un problème est survenu. Réessayez."
+      "generic": "Un problème est survenu. Réessayez.",
+      "PROMO_INVALID": "Ce code promo n'est pas valide.",
+      "PROMO_EXPIRED": "Ce code promo a expiré.",
+      "PROMO_USED": "Vous avez déjà utilisé ce code promo.",
+      "PROMO_EXHAUSTED": "Ce code promo n'est plus disponible.",
+      "PROMO_NOT_APPLICABLE": "Ce code promo ne s'applique pas à cette offre ou à cette devise.",
+      "GIFT_NOT_AVAILABLE": "Cette offre ne peut pas être offerte.",
+      "noGroupPlan": "Un abonnement Groupe est nécessaire.",
+      "seatLimit": "Toutes les places de votre offre sont utilisées.",
+      "seatInvalid": "Ce code d'invitation n'est pas valide.",
+      "seatTaken": "Ce code d'invitation a déjà été utilisé.",
+      "seatOwn": "Vous ne pouvez pas rejoindre votre propre groupe.",
+      "seatAlreadyMember": "Vous faites déjà partie d'un groupe."
     },
     "title": {
       "rent": "Louer",
@@ -1141,6 +1173,49 @@
       "signInToRent": "Connectez-vous pour louer ou acheter",
       "owned": "Vous possédez ce titre",
       "rented": "Loué"
+    },
+    "gift": {
+      "title": "Cadeaux",
+      "summary": "Cadeau : {plan}",
+      "intro": "Offrez un mois ou un an de Shomer. Après le paiement, vous recevez un code à partager ; la personne qui l'utilise reçoit l'abonnement.",
+      "buy": "Offrir un abonnement",
+      "empty": "Vous n'avez pas encore acheté de cadeau.",
+      "days": "{count} jours",
+      "code": "Code cadeau",
+      "shareNote": "Partagez ce code. Il ne peut être utilisé qu'une fois, dans Compte → Facturation.",
+      "message": "Message (facultatif)",
+      "messageHint": "200 caractères maximum. Conservé avec le cadeau.",
+      "status": {
+        "paid": "Prêt à partager",
+        "redeemed": "Utilisé",
+        "void": "Annulé",
+        "pending": "En attente de paiement"
+      }
+    },
+    "promo": {
+      "label": "Code promo",
+      "apply": "Appliquer le code",
+      "applied": "Code appliqué : vous économisez {amount}."
+    },
+    "group": {
+      "title": "Église / Groupe",
+      "manage": "Votre groupe",
+      "noPlan": "Vous n'avez pas d'abonnement Groupe. Choisissez l'offre Église / Groupe pour la partager avec d'autres comptes.",
+      "used": "{used} places sur {cap} utilisées",
+      "invite": "Créer un code d'invitation",
+      "open": "Pas encore utilisé",
+      "taken": "Utilisé",
+      "revoke": "Retirer",
+      "shareNote": "Partagez un code d'invitation avec une personne. Elle le saisit ci-dessous depuis son propre compte.",
+      "member": "Vous utilisez une place de l'abonnement Groupe de quelqu'un d'autre.",
+      "joinTitle": "Rejoindre un groupe",
+      "joinCode": "Code d'invitation",
+      "join": "Rejoindre",
+      "ok": {
+        "seat": "Code d'invitation créé.",
+        "revoked": "Place retirée.",
+        "joined": "Vous avez rejoint le groupe."
+      }
     }
   },
   "Mobile": {
@@ -1284,7 +1359,10 @@
     "myList": "Ma liste",
     "addToMyList": "Ajouter à Ma liste",
     "removeFromMyList": "Retirer de Ma liste",
-    "myListError": "Impossible de mettre à jour Ma liste. Réessayez."
+    "myListError": "Impossible de mettre à jour Ma liste. Réessayez.",
+    "captions": "Sous-titres",
+    "captionsOff": "Désactivés",
+    "captionsError": "Impossible de charger les sous-titres."
   },
   "Social": {
     "playlists": "Listes de lecture",
