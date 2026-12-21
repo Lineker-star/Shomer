@@ -50,7 +50,7 @@ export default async function SiteLayout({
       <main
         id="main"
         data-kids={kids || undefined}
-        className={`mx-auto w-full max-w-7xl px-4 py-6 md:py-8 ${kids ? "text-fluid-base" : "pb-24 md:pb-8"}`}
+        className={`mx-auto w-full max-w-7xl px-4 py-6 md:py-8 ${kids ? "text-fluid-base" : "pb-24 lg:pb-8"}`}
       >
         {children}
       </main>

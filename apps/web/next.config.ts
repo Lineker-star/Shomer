@@ -22,6 +22,14 @@ const nextConfig: NextConfig = {
     });
     return [
       { source: "/:path*", headers: hdrs },
+      // The admin console is never cached and never indexed, even if its address leaks.
+      {
+        source: "/:locale/admin/:path*",
+        headers: [
+          { key: "Cache-Control", value: "no-store" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
+        ],
+      },
       // Private responses must never be cached by shared caches (SPEC 16).
       {
         source:

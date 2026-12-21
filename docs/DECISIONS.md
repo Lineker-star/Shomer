@@ -295,3 +295,7 @@ The theme is stored in localStorage and applied by a tiny inline script before p
 ## ADR-0068 — Staff uploads use their own private bucket and provider value
 
 Masters uploaded by staff go to `staff-masters` through one-file signed URLs after a role check, registered as `video_assets` with provider `staff-upload` and status `queued`. They are not mixed with R2 assets, so the media worker can adopt them explicitly once R2 exists.
+
+## ADR-0069 — Breakpoints: app layout below 1024 px
+
+Tablets get the phone-style header and bottom tab bar because the desktop header (seven links, search, account links) does not fit at 768–1023 px. The desktop layout starts at `lg` (1024 px).

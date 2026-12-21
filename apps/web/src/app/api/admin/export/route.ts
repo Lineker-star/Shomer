@@ -1,6 +1,8 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getMyRoles, requireAdmin } from "@/lib/admin/ctx";
+import { rateLimit } from "@/lib/ratelimit";
+import { getSession } from "@/lib/session";
 
 const csv = (v: unknown) => {
   const s = v == null ? "" : String(v);
@@ -14,6 +16,9 @@ const rows = (head: string[], data: unknown[][]) =>
 export async function GET(req: NextRequest) {
   const kind = req.nextUrl.searchParams.get("kind");
   const roles = (await getMyRoles()) as string[];
+  const who = (await getSession())?.userId;
+  if (who && !(await rateLimit(`export:${who}`, 30, 60 * 60_000)).ok)
+    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
   const has = (...r: string[]) => r.some((x) => roles.includes(x));
   let body = "";
   if (

@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { requirePartner } from "@/lib/partner";
+import { rateLimit } from "@/lib/ratelimit";
 
 const csv = (v: string | number) => {
   const s = String(v);
@@ -14,7 +15,9 @@ export async function GET(req: NextRequest) {
   const days = [7, 30, 90, 365].includes(Number(req.nextUrl.searchParams.get("days")))
     ? Number(req.nextUrl.searchParams.get("days"))
     : 30;
-  const { db, partner } = await requirePartner("en");
+  const { db, partner, session } = await requirePartner("en");
+  if (!(await rateLimit(`pstats:${session.userId}`, 60, 60 * 60_000)).ok)
+    return NextResponse.json({ error: "RATE_LIMITED" }, { status: 429 });
   const { data, error } = await db.rpc("partner_stats_titles", {
     p_partner: partner.id,
     p_days: days,

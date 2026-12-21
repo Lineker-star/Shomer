@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { rateLimit } from "@/lib/ratelimit";
 import { getSession } from "@/lib/session";
 import { adminClient, userClient } from "@/lib/supabase-server";
 
@@ -24,6 +25,11 @@ export async function POST(req: NextRequest) {
     );
   }
   const id = session.userId;
+  if (!(await rateLimit(`dataexport:${id}`, 5, 60 * 60_000)).ok)
+    return NextResponse.json(
+      { error: { code: "RATE_LIMITED", message: "Too many requests. Try again later." } },
+      { status: 429 },
+    );
   const { data: vps } = await db.from("viewer_profiles").select("*").eq("account_id", id);
   const profileIds = (vps ?? []).map((p) => p.id);
   const [account, list, history, progress, notifications, prefs, devices] = await Promise.all([

@@ -260,7 +260,7 @@ export function MusicProvider({ labels, children }: { labels: MusicLabels; child
       {visible ? (
         <section
           aria-label={labels.region}
-          className="fixed inset-x-0 bottom-14 z-40 border-t border-border bg-surface p-2 md:bottom-0"
+          className="fixed inset-x-0 bottom-14 z-40 border-t border-border bg-surface p-2 lg:bottom-0"
         >
           {open ? (
             <div className="mx-auto mb-2 max-h-64 max-w-3xl overflow-y-auto rounded-md border border-border bg-bg p-2">

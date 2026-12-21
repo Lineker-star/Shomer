@@ -247,6 +247,13 @@
 - Limits: uploaded masters are queued, not transcoded: playback of real uploads needs the media worker and Cloudflare R2 (owner checklist). Titles cannot be published before video, rights and (kids) review are done.
 - Tests: e2e phase16 (phone layout, download page, upload, search, bulk, export, permissions); DB tests for admin_daily, bucket privacy and the provider list.
 
+## Phase 17 — security hardening, tablet layout, verification
+
+- [x] Security: patched postcss (two high advisories) via a pnpm override; remaining audit findings are two moderate `minimatch` issues inside the Expo build tooling (not shipped in the app). Admin pages are `no-store` and `noindex`. Rate limits added to the personal-data export, admin CSV exports and partner statistics. New `security_audit()` database function and test: every public table has row-level security and the anonymous role can write nowhere. Route audit: every POST route checks origin/session/role; secrets are only in the gitignored `.env.local`; the service-role client is never imported by client components.
+- [x] Tablet and phone layout: the compact header and bottom tab bar now apply up to 1023 px (tablets included); desktop navigation from 1024 px; a search button replaces the search box between 1024 and 1279 px. Explore in the mobile app uses more columns on tablets and in landscape. Test data left over from earlier test runs was removed from the demo catalogue (a stray "test-…" title had shown in the home hero).
+- Full verification results are in the section below.
+- Still not possible without the owner's accounts: building and publishing the Android/iOS installs (Expo EAS build, Apple Developer, Google Play), real payments, R2/transcoding, DRM, live streaming, Google/SMS sign-in, Web Push.
+
 ## Next step
 
 - Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining work is verification with real services and devices (see each section) and owner account setup.
@@ -259,3 +266,10 @@
 - Design system: open http://localhost:3000/en/dev/ui, /ar/dev/ui, /zh-Hans/dev/ui; `pnpm test:e2e` (set `PW_CHANNEL=msedge` locally to reuse an installed browser)
 - Database: `pnpm db:reset:dev` (rebuild dev DB + seed), then `pnpm db:test` (all RLS/trigger tests), `pnpm db:types`
 - Demo data check: anonymous API call `GET {SUPABASE_URL}/rest/v1/titles?select=slug&status=eq.published` with the anon key returns the 18 demo titles
+
+### Phase 17 verification results
+
+- `pnpm format:check`, `lint`, `typecheck`, `test` and `build` pass. DB tests: 129 of 130 on the full run; the one miss (12-partners, aggregated stats) passed when rerun alone, so it was a parallel-run flake.
+- Playwright: the full run hit network time-outs against the hosted dev database, so the failing specs were rerun on a clean `.next`. Admin, commerce, phase13, phase14, phase16 and public specs pass.
+- Found and fixed: with `ADMIN_SECRET_PATH` set in `.env.local`, the e2e server returned 404 for every admin page. `playwright.config.ts` now blanks it for the test server only.
+- Not verified: anything on a real phone or tablet, native Android/iOS builds, payments, DRM, live, Google sign-in, SMS and Web Push against real services.

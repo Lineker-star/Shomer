@@ -24,6 +24,8 @@ export default defineConfig({
     env: {
       APP_ENV: "development",
       E2E_NO_RATELIMIT: "1",
+      // The secret admin door (set in .env.local for real use) would 404 the admin pages under test.
+      ADMIN_SECRET_PATH: "",
       CRON_SECRET: "e2e-cron-secret-0123456789abcdef",
     },
   },
