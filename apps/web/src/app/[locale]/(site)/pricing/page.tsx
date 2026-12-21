@@ -108,7 +108,7 @@ export default async function PricingPage({ params, searchParams }: Props) {
             </nav>
           </div>
 
-          <ul className="grid gap-4 md:grid-cols-3">
+          <ul className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
             {plans.map((p) => {
               const price = pickPrice(
                 p.plan_prices.map((x) => ({
@@ -125,7 +125,7 @@ export default async function PricingPage({ params, searchParams }: Props) {
               return (
                 <li
                   key={p.id}
-                  className="grid content-start gap-3 rounded-lg border border-border bg-surface p-5"
+                  className="card-lift grid content-start gap-3 rounded-2xl border border-border bg-surface p-5 shadow-sm"
                 >
                   <h2 className="text-fluid-lg font-semibold">{p.name}</h2>
                   <p className="text-fluid-xl font-semibold">

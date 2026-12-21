@@ -66,7 +66,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
     { href: "/pricing", label: t("Nav.plans") },
   ] as { href: string; label: string }[];
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="sticky top-0 z-40 border-b border-border glass">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
         <Link
           href="/"
@@ -162,7 +162,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
               </Link>
               <Link
                 href="/sign-up"
-                className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-sm font-semibold text-bg hover:brightness-110"
+                className="inline-flex min-h-11 items-center rounded-md btn-vivid px-4 text-sm font-semibold "
               >
                 {t("Auth.signUpSubmit")}
               </Link>

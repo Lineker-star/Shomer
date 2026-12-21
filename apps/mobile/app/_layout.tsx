@@ -16,7 +16,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <MusicProvider>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: c.bg },

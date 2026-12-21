@@ -84,7 +84,7 @@ export function SubtitlePicker({
           onPress={() => setOpen((o) => !o)}
           style={{ backgroundColor: "#000A", padding: 10, borderRadius: 8, minHeight: 44 }}
         >
-          <Text style={{ color: c.text }}>
+          <Text style={{ color: "#fff" }}>
             {t("captions")}: {active ? active.toUpperCase() : t("captionsOff")}
           </Text>
         </Pressable>

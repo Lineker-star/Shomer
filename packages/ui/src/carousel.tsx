@@ -28,7 +28,7 @@ export function ContentRail({
   return (
     <section aria-label={title} className="grid gap-3">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-fluid-lg font-semibold">{title}</h2>
+        <h2 className="rail-title text-fluid-lg font-semibold">{title}</h2>
         <div className="flex items-center gap-2">
           {seeAll}
           <Button

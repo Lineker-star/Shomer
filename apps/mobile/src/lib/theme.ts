@@ -1,13 +1,13 @@
 export const c = {
-  bg: "#0B1020",
-  surface: "#121A2E",
-  surface2: "#1A2440",
-  border: "#26314F",
-  primary: "#F2A93B",
-  text: "#F4F1EA",
-  text2: "#B9BCC9",
-  muted: "#7E849A",
-  danger: "#E5484D",
-  kidsBg: "#14203A",
+  bg: "#F7F4FF",
+  surface: "#FFFFFF",
+  surface2: "#EFEAFF",
+  border: "#DDD3F7",
+  primary: "#6D28D9",
+  text: "#1E1B3A",
+  text2: "#4B4770",
+  muted: "#625E85",
+  danger: "#B91C1C",
+  kidsBg: "#E0F2FE",
 };
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24 };

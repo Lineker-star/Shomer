@@ -11,7 +11,6 @@ import { useAuth } from "../../src/lib/auth";
 import { useMusic } from "../../src/lib/music";
 import { STORE_BUILD } from "../../src/lib/config";
 import { t } from "../../src/lib/i18n";
-import { c } from "../../src/lib/theme";
 
 interface Started {
   sessionId: string;
@@ -223,7 +222,7 @@ function Player({ data, music, onClose }: { data: Started; music: boolean; onClo
             position: "absolute",
             insetBlockStart: 8,
             insetInlineStart: 8,
-            color: c.primary,
+            color: "#FDE68A",
             backgroundColor: "#000A",
             padding: 4,
           }}

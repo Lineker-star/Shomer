@@ -20,7 +20,8 @@
     "db:reset:dev": "node scripts/db-reset-dev.mjs",
     "db:test": "node scripts/db-test.mjs",
     "admin:bootstrap": "node scripts/admin-bootstrap.mjs",
-    "i18n:report": "node scripts/i18n-report.mjs"
+    "i18n:report": "node scripts/i18n-report.mjs",
+    "seed:demo": "node scripts/seed-demo-content.mjs"
   },
   "devDependencies": {
     "@supabase/supabase-js": "^2.120.1",

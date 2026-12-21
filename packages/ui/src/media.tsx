@@ -43,13 +43,18 @@ export function TitleCard({
     <>
       <div
         className={cn(
-          "relative w-full overflow-hidden rounded-md border border-border",
+          "relative w-full overflow-hidden rounded-lg border border-border shadow-md",
           variant === "kids" ? "bg-kids-bg" : "bg-surface-2",
           aspect[variant],
         )}
       >
         {imageSrc ? (
-          <img src={imageSrc} alt="" className="size-full object-cover" loading="lazy" />
+          <img
+            src={imageSrc}
+            alt=""
+            className="size-full object-cover transition-transform duration-500 group-hover:scale-110"
+            loading="lazy"
+          />
         ) : (
           <div
             aria-hidden
@@ -77,7 +82,7 @@ export function TitleCard({
       </div>
     </>
   );
-  const shared = "block w-full min-w-0";
+  const shared = "group card-lift block w-full min-w-0";
   return href ? (
     <a href={href} className={cn(shared, "rounded-md focus-visible:outline-2")}>
       {body}

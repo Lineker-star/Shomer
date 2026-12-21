@@ -205,6 +205,12 @@
 - Tests: DB tests 14 (promo/gifts/seats) and 15 (live chat); e2e phase12 and livechat.
 - Not built: offline DRM licences (needs a DRM vendor), Whisper auto-captions (needs an API key and a cost decision), smart-TV app (separate platform), emailing a gift to the recipient.
 
+## Look and content pass
+
+- [x] Bright theme: light, colourful tokens (web + mobile), animated drifting colour background, animated gradient hero with floating posters and sparkles, glass sticky header, gradient buttons with a shine effect, card lift and image zoom on hover, gradient rail headings. All motion stops under prefers-reduced-motion. Axe contrast passes (kids badge and danger colour were darkened).
+- [x] Demo content: `pnpm seed:demo` adds fictional films, a documentary, a teaching, a kids film, four artists and eight music videos, and generates original gradient artwork (poster, backdrop, artist portrait) for every demo title. Idempotent. The title page now shows the poster and backdrop.
+- Not built: offline DRM licences, Whisper captions, smart-TV app, emailing gifts (see Phase 12).
+
 ## Next step
 
 - Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining work is verification with real services and devices (see each section) and owner account setup.

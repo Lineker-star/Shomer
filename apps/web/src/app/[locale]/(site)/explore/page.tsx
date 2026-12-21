@@ -165,7 +165,7 @@ export default async function ExplorePage({ params, searchParams }: Props) {
         <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3">
           <button
             type="submit"
-            className="min-h-11 rounded-md bg-primary px-5 text-sm font-semibold text-bg hover:brightness-110"
+            className="min-h-11 rounded-md btn-vivid px-5 text-sm font-semibold "
           >
             {t("apply")}
           </button>

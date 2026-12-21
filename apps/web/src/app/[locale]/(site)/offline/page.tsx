@@ -27,7 +27,7 @@ export default async function OfflinePage({ params }: Props) {
       <div>
         <a
           href={`/${locale}`}
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-5 text-sm font-semibold text-bg"
+          className="inline-flex min-h-11 items-center rounded-md btn-vivid px-5 text-sm font-semibold "
         >
           {t("retry")}
         </a>

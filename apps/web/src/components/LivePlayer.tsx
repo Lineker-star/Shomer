@@ -138,14 +138,17 @@ export function LivePlayer({ slug, labels }: { slug: string; labels: LiveLabels 
         </p>
       ) : null}
       {state === "ended" ? (
-        <p role="status" className="absolute inset-0 grid place-items-center bg-black/70 text-text">
+        <p
+          role="status"
+          className="absolute inset-0 grid place-items-center bg-black/70 text-white"
+        >
           {labels.ended}
         </p>
       ) : null}
       {state === "error" ? (
         <div
           role="alert"
-          className="absolute inset-0 grid place-content-center gap-3 bg-black/80 p-4 text-center text-text"
+          className="absolute inset-0 grid place-content-center gap-3 bg-black/80 p-4 text-center text-white"
         >
           <p>{labels.errors[err] ?? labels.errors.generic}</p>
           <button

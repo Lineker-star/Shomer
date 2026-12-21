@@ -190,13 +190,37 @@ export default async function TitlePage({ params }: Props) {
         {t("back")}
       </Link>
 
-      <header className="grid gap-4 md:grid-cols-[minmax(0,16rem)_1fr]">
-        <div
-          aria-hidden
-          className="grid aspect-[2/3] w-full max-w-64 place-items-center rounded-lg border border-border bg-linear-to-br from-surface-2 to-bg text-fluid-hero font-semibold text-accent"
-        >
-          {[...d.title][0]}
-        </div>
+      <header className="relative isolate grid gap-6 overflow-hidden rounded-3xl border border-border bg-surface p-5 shadow-md sm:p-8 md:grid-cols-[minmax(0,16rem)_1fr]">
+        {d.backdropSrc ? (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={d.backdropSrc}
+              alt=""
+              aria-hidden
+              className="absolute inset-0 -z-20 size-full object-cover opacity-60 blur-sm"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-0 -z-10 bg-linear-to-r from-white/95 via-white/80 to-white/40"
+            />
+          </>
+        ) : null}
+        {d.posterSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={d.posterSrc}
+            alt=""
+            className="animate-fade-up aspect-[2/3] w-full max-w-64 rounded-2xl object-cover shadow-lg"
+          />
+        ) : (
+          <div
+            aria-hidden
+            className="grid aspect-[2/3] w-full max-w-64 place-items-center rounded-lg border border-border bg-linear-to-br from-surface-2 to-bg text-fluid-hero font-semibold text-accent"
+          >
+            {[...d.title][0]}
+          </div>
+        )}
         <div className="grid content-start gap-4">
           <div className="flex flex-wrap items-center gap-2">
             <Badge>{tt(`Types.${d.type}`)}</Badge>

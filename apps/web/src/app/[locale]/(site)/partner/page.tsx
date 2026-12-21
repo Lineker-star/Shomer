@@ -34,7 +34,7 @@ export default async function PartnerHome({ params }: Props) {
         <h1 className="text-fluid-xl font-semibold">{t("heading", { name: partner.name })}</h1>
         <Link
           href="/partner/new"
-          className="inline-flex min-h-11 items-center rounded-md bg-primary px-4 text-bg"
+          className="inline-flex min-h-11 items-center rounded-md btn-vivid px-4 "
         >
           {t("newSubmission")}
         </Link>

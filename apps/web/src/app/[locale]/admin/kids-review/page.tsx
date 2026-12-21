@@ -65,7 +65,7 @@ export default async function KidsQueue({ params, searchParams }: Props) {
                   <button
                     name="decision"
                     value="approved"
-                    className="min-h-11 rounded-md bg-primary px-5 text-sm font-semibold text-bg"
+                    className="min-h-11 rounded-md btn-vivid px-5 text-sm font-semibold "
                   >
                     {t("kids.approve")}
                   </button>

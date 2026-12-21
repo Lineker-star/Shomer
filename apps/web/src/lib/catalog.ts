@@ -89,6 +89,15 @@ function cardImage(row: TitleRow): string | undefined {
   return key ? (publicArtworkUrl(getEnv().NEXT_PUBLIC_SUPABASE_URL, key) ?? undefined) : undefined;
 }
 
+function artUrl(row: TitleRow, kind: string, width: string): string | undefined {
+  const variants = (row.artwork?.find((a) => a.kind === kind)?.variants ?? {}) as Record<
+    string,
+    string
+  >;
+  const key = variants[width] ?? Object.values(variants).at(-1);
+  return key ? (publicArtworkUrl(getEnv().NEXT_PUBLIC_SUPABASE_URL, key) ?? undefined) : undefined;
+}
+
 function toCard(row: TitleRow, locale: string): CardModel {
   const tr = pickTranslation(row.title_translations, fallbackChain(locale, row.original_locale));
   return {
@@ -294,6 +303,8 @@ export interface EpisodeModel {
 }
 
 export interface TitleDetail extends CardModel {
+  posterSrc?: string;
+  backdropSrc?: string;
   synopsis: string | null;
   durationS: number | null;
   advisories: string[];
@@ -350,6 +361,7 @@ interface DetailRow extends TitleRow {
 
 const DETAIL_SELECT = `slug,type,original_title,original_locale,year,duration_s,age_rating,advisories,is_free,is_kids_safe,kids_review_status,is_demo,featured_rank,published_at,
 title_translations(locale,title,tagline,synopsis),
+artwork(kind,variants),
 title_genres(genres(slug,genre_translations(locale,name))),
 title_themes(themes(slug,theme_translations(locale,name))),
 title_countries(countries(code,name)),
@@ -401,6 +413,8 @@ export async function getTitleDetail(
     ok: true,
     data: {
       ...toCard(row, locale),
+      posterSrc: artUrl(row, "poster", "640"),
+      backdropSrc: artUrl(row, "backdrop", "1280"),
       synopsis: tr?.synopsis ?? null,
       durationS: row.duration_s,
       advisories: row.advisories,

@@ -5,7 +5,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger";
 type Size = "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-primary text-bg hover:bg-primary-hover",
+  primary: "btn-vivid",
   secondary: "bg-surface-2 text-text border border-border hover:border-primary",
   ghost: "bg-transparent text-text-2 hover:text-text hover:bg-surface-2",
   danger: "bg-danger text-bg hover:brightness-110",
@@ -84,7 +84,7 @@ const tones: Record<BadgeTone, string> = {
   neutral: "bg-surface-2 text-text border border-border",
   primary: "bg-primary text-bg",
   success: "bg-success text-bg",
-  kids: "bg-kids-sun text-kids-bg",
+  kids: "bg-kids-sun text-text",
 };
 
 export function Badge({

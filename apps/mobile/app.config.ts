@@ -15,9 +15,9 @@ const config: ExpoConfig = {
   version: "0.1.0",
   scheme: "shomer",
   orientation: "default",
-  userInterfaceStyle: "dark",
+  userInterfaceStyle: "light",
   icon: "./assets/icon.png",
-  backgroundColor: "#0B1020",
+  backgroundColor: "#F7F4FF",
   ios: {
     bundleIdentifier: "app.shomer.mobile",
     buildNumber: "1",
@@ -32,7 +32,7 @@ const config: ExpoConfig = {
   android: {
     package: "app.shomer.mobile",
     versionCode: 1,
-    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#0B1020" },
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#F7F4FF" },
     permissions: ["POST_NOTIFICATIONS"],
     // Release builds must never allow cleartext traffic; the dev client does.
     intentFilters: [

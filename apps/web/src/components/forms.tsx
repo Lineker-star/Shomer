@@ -43,7 +43,7 @@ export function SubmitButton({
   variant?: "primary" | "secondary" | "danger";
 }) {
   const style = {
-    primary: "bg-primary text-bg hover:brightness-110",
+    primary: "btn-vivid",
     secondary: "border border-border bg-surface-2 text-text hover:border-primary",
     danger: "bg-danger text-bg hover:brightness-110",
   }[variant];

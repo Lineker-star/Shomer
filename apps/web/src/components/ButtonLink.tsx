@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
 
 const styles = {
-  primary: "bg-primary text-bg hover:brightness-110",
+  primary: "btn-vivid",
   secondary: "border border-border bg-surface-2 text-text hover:border-primary",
 } as const;
 
