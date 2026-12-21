@@ -84,7 +84,7 @@ const tones: Record<BadgeTone, string> = {
   neutral: "bg-surface-2 text-text border border-border",
   primary: "bg-primary text-bg",
   success: "bg-success text-bg",
-  kids: "bg-kids-sun text-text",
+  kids: "bg-kids-sun text-slate-950",
 };
 
 export function Badge({

@@ -488,17 +488,20 @@ async function addTitle(t) {
 }
 
 // ------------------------------------------------------------------ artwork
+// Brand palette: navy → indigo → bright purple (dark enough stops that white title text stays readable).
 const PALETTES = [
-  ["#7c3aed", "#ec4899", "#fbbf24"],
-  ["#0ea5e9", "#6366f1", "#f0abfc"],
-  ["#f97316", "#e11d48", "#fde047"],
-  ["#10b981", "#0ea5e9", "#a7f3d0"],
-  ["#f43f5e", "#a855f7", "#fdba74"],
-  ["#14b8a6", "#8b5cf6", "#fcd34d"],
-  ["#2563eb", "#db2777", "#fde68a"],
-  ["#ea580c", "#7c3aed", "#fef08a"],
-  ["#16a34a", "#2563eb", "#bbf7d0"],
+  ["#0b1f4d", "#4c1d95", "#8b5cf6"],
+  ["#1e3a8a", "#6d28d9", "#a78bfa"],
+  ["#0f172a", "#3730a3", "#7c3aed"],
+  ["#172554", "#5b21b6", "#c4b5fd"],
+  ["#1e1b4b", "#4338ca", "#60a5fa"],
+  ["#0b1f4d", "#7c3aed", "#38bdf8"],
+  ["#1d4ed8", "#4c1d95", "#a78bfa"],
+  ["#1e293b", "#4f46e5", "#8b5cf6"],
+  ["#312e81", "#6d28d9", "#818cf8"],
 ];
+/** `pnpm seed:demo -- --refresh-art` replaces the artwork of every demo title and artist with the current palette. */
+const REFRESH = process.argv.includes("--refresh-art");
 const hash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
 const esc = (s) =>
   s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -583,7 +586,18 @@ async function artworkFor(ownerCol, id, kind, slug, title, kicker, w, h, round) 
     await db.from("artwork").select("id").eq(ownerCol, id).eq("kind", kind).limit(1),
     "has",
   );
-  if (has.length) return false;
+  if (has.length && !REFRESH) return false;
+  if (has.length) {
+    const old = ok(
+      await db.from("artwork").select("id,variants").eq(ownerCol, id).eq("kind", kind),
+      "old",
+    );
+    for (const o of old) {
+      const keys = Object.values(o.variants ?? {});
+      if (keys.length) await db.storage.from("artwork").remove(keys);
+      ok(await db.from("artwork").delete().eq("id", o.id), "delete old artwork");
+    }
+  }
   const png = await sharp(svg(slug, title, kicker, w, h, round))
     .png()
     .toBuffer();

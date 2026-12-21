@@ -230,6 +230,13 @@
 - [x] Rebrand: white page background everywhere, navy → indigo → bright purple gradient for the hero, buttons, chart bars and accents (web, mobile theme, logo, share image, manifest). Tokens in packages/config/tailwind/theme.css. Contrast checks (axe) pass on the pages covered by the e2e suites.
 - Tests: core csv-import (7), DB test 17 (partner stats functions), e2e phase14. Demo artwork still uses the earlier multi-colour gradients; re-seeding in the new palette is not done.
 
+## Phase 15 — dark and light mode, brand artwork
+
+- [x] Demo artwork re-seeded in the navy → indigo → purple palette (`pnpm seed:demo -- --refresh-art` replaces the artwork of every demo title and artist, and removes the old files).
+- [x] Dark and light mode on the web: a toggle (moon/sun button) in the site header, kids header and admin sidebar. Light is the default; the choice is kept in this browser and applied before first paint, so there is no flash. Same design tokens in both modes (packages/config/tailwind/theme.css), so every page follows. Axe contrast passes in dark mode on home, pricing, explore, sign-in, /fr and /ar.
+- [x] Mobile: "Use dark mode / Use light mode" in the Me tab. Styles are created once at start, so the new look applies after the app is closed and reopened (the screen says so). Not run on a device.
+- Not done: following the device's light/dark setting automatically (deliberately light by default); dark-mode axe checks on logged-in and admin pages (only the light admin pages are covered).
+
 ## Next step
 
 - Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining work is verification with real services and devices (see each section) and owner account setup.

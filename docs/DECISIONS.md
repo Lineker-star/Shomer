@@ -283,3 +283,7 @@ Partners get plays, hours and distinct profiles per title and per day. No viewer
 ## ADR-0065 — Brand: white canvas, navy-to-purple accents
 
 Backgrounds are white; colour comes from components (gradient hero and buttons, chart bars, hairlines). Primary #6d28d9 and accent #7c3aed keep AA contrast on white; the navy is #0b1f4d / #1e3a8a.
+
+## ADR-0066 — Theme is a client-side choice, light by default
+
+The theme is stored in localStorage and applied by a tiny inline script before paint; it is not a cookie, so pages stay statically renderable and cacheable. Light is the default (the owner wants a white canvas); the device setting is not followed. Dark mode overrides only the token values; two small rules keep filled purple buttons white-labelled and purple text readable on dark surfaces.

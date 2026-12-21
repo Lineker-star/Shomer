@@ -135,7 +135,7 @@ export const s = StyleSheet.create({
     justifyContent: "center",
   },
   btnGhost: { backgroundColor: "transparent", borderWidth: 1, borderColor: c.border },
-  btnText: { color: "#1A1205", fontSize: 16, fontWeight: "700" },
+  btnText: { color: "#FFFFFF", fontSize: 16, fontWeight: "700" },
   input: {
     minHeight: 48,
     borderRadius: 10,

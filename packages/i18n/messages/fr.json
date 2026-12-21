@@ -1486,7 +1486,10 @@
     "chatErr_LINKS_NOT_ALLOWED": "Les liens ne sont pas autorisés dans le chat.",
     "chatErr_CHAT_BANNED": "Vous ne pouvez plus écrire dans ce chat.",
     "chatErr_RATE_LIMITED": "Vous envoyez des messages trop vite.",
-    "chatErr_generic": "Votre message n'a pas pu être envoyé."
+    "chatErr_generic": "Votre message n'a pas pu être envoyé.",
+    "useDarkMode": "Utiliser le mode sombre",
+    "useLightMode": "Utiliser le mode clair",
+    "themeRestart": "Fermez puis rouvrez l’application pour appliquer le nouvel affichage."
   },
   "Social": {
     "playlists": "Listes de lecture",
@@ -1695,5 +1698,9 @@
       "rate": "Trop de demandes. Réessayez plus tard.",
       "generic": "Une erreur s’est produite. Réessayez."
     }
+  },
+  "Theme": {
+    "toDark": "Passer en mode sombre",
+    "toLight": "Passer en mode clair"
   }
 }

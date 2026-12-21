@@ -1,3 +1,4 @@
+import { ThemeToggle } from "@/components/ThemeToggle";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LogoMark, Wordmark } from "@/components/Logo";
@@ -93,6 +94,10 @@ export default async function AdminLayout({
             <p className="break-words">{t("signedInAs", { email: session.email })}</p>
           ) : null}
           {roles.length > 0 ? <p>{roles.map((r) => t(`roleNames.${r}`)).join(", ")}</p> : null}
+          <ThemeToggle
+            toDark={(await getTranslations({ locale, namespace: "Theme" }))("toDark")}
+            toLight={(await getTranslations({ locale, namespace: "Theme" }))("toLight")}
+          />
           <Link href="/" className="text-primary underline underline-offset-4">
             {t("backToSite")}
           </Link>

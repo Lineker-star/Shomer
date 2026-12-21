@@ -18,7 +18,7 @@ const LEGAL = [
 export async function SiteFooter({ locale }: { locale: string }) {
   const t = await getTranslations({ locale });
   return (
-    <footer className="brand-line-top mt-16 border-t border-border bg-white">
+    <footer className="brand-line-top mt-16 border-t border-border bg-bg">
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-8">
         <nav aria-label={t("Site.legalNav")}>
           <ul className="flex flex-wrap gap-x-2 gap-y-1">

@@ -4,7 +4,7 @@ import { I18nManager } from "react-native";
 import { AuthProvider } from "../src/lib/auth";
 import { MusicProvider } from "../src/lib/music";
 import { isRtl, t } from "../src/lib/i18n";
-import { c } from "../src/lib/theme";
+import { c, mode } from "../src/lib/theme";
 
 // Right-to-left languages mirror the layout (the first launch after a language change may need one restart).
 if (I18nManager.isRTL !== isRtl) {
@@ -16,7 +16,7 @@ export default function RootLayout() {
   return (
     <AuthProvider>
       <MusicProvider>
-        <StatusBar style="dark" />
+        <StatusBar style={mode === "dark" ? "light" : "dark"} />
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: c.bg },

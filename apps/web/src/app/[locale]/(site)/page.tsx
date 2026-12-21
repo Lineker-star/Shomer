@@ -88,7 +88,7 @@ export default async function HomePage({ params }: Props) {
             <div className="flex flex-wrap gap-3">
               <Link
                 href="/explore"
-                className="inline-flex min-h-12 items-center rounded-full bg-white px-7 font-semibold text-primary shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+                className="inline-flex min-h-12 items-center rounded-full bg-white px-7 font-semibold text-violet-800 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
               >
                 {t("Home.ctaBrowse")}
               </Link>

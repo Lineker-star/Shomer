@@ -207,7 +207,7 @@ export default async function TitlePage({ params }: Props) {
             />
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-linear-to-r from-white/95 via-white/80 to-white/40"
+              className="absolute inset-0 -z-10 bg-linear-to-r from-bg/95 via-bg/80 to-bg/40"
             />
           </>
         ) : null}

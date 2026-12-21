@@ -4,6 +4,7 @@ import { signOutAction } from "@/lib/actions/auth";
 import { liveEnabled } from "@/lib/live";
 import { getActiveProfile, getSession } from "@/lib/session";
 import { Avatar } from "./Avatar";
+import { ThemeToggle } from "./ThemeToggle";
 import { LogoMark, Wordmark } from "./Logo";
 
 export async function SiteHeader({ locale }: { locale: string }) {
@@ -22,7 +23,12 @@ export async function SiteHeader({ locale }: { locale: string }) {
             <LogoMark size={36} />
             <span className="text-fluid-base font-semibold">{t("Kids.label")}</span>
           </Link>
-          <nav aria-label={t("Site.primaryNav")} className="ms-auto">
+          <ThemeToggle
+            toDark={t("Theme.toDark")}
+            toLight={t("Theme.toLight")}
+            className="ms-auto"
+          />
+          <nav aria-label={t("Site.primaryNav")}>
             <ul className="flex flex-wrap items-center gap-2">
               <li>
                 <Link
@@ -115,6 +121,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
           </button>
         </form>
         <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+          <ThemeToggle toDark={t("Theme.toDark")} toLight={t("Theme.toLight")} />
           {session ? (
             <>
               <Link
