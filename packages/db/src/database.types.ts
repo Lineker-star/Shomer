@@ -3036,6 +3036,14 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_daily: {
+        Args: { p_days?: number };
+        Returns: {
+          day: string;
+          plays: number;
+          signups: number;
+        }[];
+      };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       also_watched: {
         Args: { p_min?: number; p_title: string };

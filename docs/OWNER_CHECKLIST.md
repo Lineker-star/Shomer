@@ -132,3 +132,8 @@ Everything here is something only the owner can do: it needs an account, a payme
 - Check that no mock or test-mode provider or DEMO banner shows in production. The app refuses mock providers when `APP_ENV=production`.
 - Confirm the pager, backups and uptime alerts actually reach you.
 - Keep the Definition of Done list in `docs/LAUNCH.md` for sign-off.
+
+## Secret admin entrance and app links (optional)
+
+- Set `ADMIN_SECRET_PATH` (for example `door-7Kq29xZp`, 8–64 letters, digits, - or _). Open `https://your-site/<that value>` once per 8 hours to reach the admin. Keep it private; roles and MFA still apply.
+- Set `NEXT_PUBLIC_PLAY_STORE_URL`, `NEXT_PUBLIC_APP_STORE_URL`, `NEXT_PUBLIC_ANDROID_APK_URL` (+ `NEXT_PUBLIC_APK_SHA256`) after publishing the apps; the /download page shows each link only when set.

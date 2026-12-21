@@ -11,7 +11,9 @@ export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 const NAV = [
   ["dashboard", ""],
+  ["search", "/search"],
   ["titles", "/titles"],
+  ["upload", "/upload"],
   ["rights", "/rights"],
   ["kids", "/kids-review"],
   ["editorial", "/editorial"],
@@ -29,7 +31,9 @@ const NAV = [
 ] as const;
 const LABEL: Record<string, string> = {
   dashboard: "dashboard",
+  search: "search",
   titles: "titles",
+  upload: "upload",
   rights: "rights",
   kids: "kidsReview",
   editorial: "editorial",

@@ -46,3 +46,24 @@ describe("partner statistics functions", () => {
     expect(r.data).toEqual([]);
   });
 });
+
+describe("admin_daily and staff uploads", () => {
+  it("is staff-only and returns one row per day", async () => {
+    expect((await stranger.client.rpc("admin_daily", { p_days: 5 })).error).not.toBeNull();
+    const staff = await createUser(["analyst"]);
+    const r = await staff.client.rpc("admin_daily", { p_days: 5 });
+    expect(r.error).toBeNull();
+    expect(r.data).toHaveLength(5);
+  });
+  it("the staff-masters bucket is private", async () => {
+    const { data } = await admin.storage.getBucket("staff-masters");
+    expect(data?.public).toBe(false);
+  });
+  it("the video provider list allows staff uploads and nothing arbitrary", async () => {
+    const t = await admin.from("titles").select("id").limit(1).single();
+    const bad = await admin
+      .from("video_assets")
+      .insert({ title_id: t.data!.id, provider: "evil", kind: "main" });
+    expect(bad.error).not.toBeNull();
+  });
+});

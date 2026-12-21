@@ -1021,3 +1021,32 @@ export async function setTicketStatusAction(fd: FormData) {
   if (error) return fail(locale, "/support", errorCode(error.message, error.code));
   return done(locale, "/support", { t: id.data, ok: "ticketUpdated" });
 }
+
+// ------------------------------------------------------------------ bulk title actions
+
+/** Applies one status change to many titles. Each title still passes the database publishing guard; failures are counted, not hidden. */
+export async function bulkTitlesAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const ids = z.array(z.uuid()).max(200).safeParse(fd.getAll("ids").map(String));
+  const op = z
+    .enum(["review", "publish", "unpublish", "archive", "delete"])
+    .safeParse(fd.get("op"));
+  if (!ids.success || ids.data.length === 0 || !op.success)
+    return fail(locale, "/titles", "invalid");
+  let okCount = 0;
+  let failed = 0;
+  for (const id of ids.data) {
+    const q =
+      op.data === "delete"
+        ? ctx.db
+            .from("titles")
+            .update({ deleted_at: new Date().toISOString() })
+            .eq("id", id)
+            .eq("status", "draft")
+        : ctx.db.from("titles").update({ status: STATUS_BY_INTENT[op.data] }).eq("id", id);
+    const { error, data } = await q.select("id");
+    if (error || !data?.length) failed++;
+    else okCount++;
+  }
+  return done(locale, "/titles", { ok: "bulk", n: String(okCount), failed: String(failed) });
+}

@@ -237,6 +237,16 @@
 - [x] Mobile: "Use dark mode / Use light mode" in the Me tab. Styles are created once at start, so the new look applies after the app is closed and reopened (the screen says so). Not run on a device.
 - Not done: following the device's light/dark setting automatically (deliberately light by default); dark-mode axe checks on logged-in and admin pages (only the light admin pages are covered).
 
+## Phase 16 — phone layout, app download, secret admin door, upload center
+
+- [x] Phone layout: compact header, app-style bottom tab bar (Home, Explore, Search, My List, Account; hidden on desktop and for Kids profiles), safe-area padding, 16 px form fields, filters in two columns, installed-app behaviour (no rubber-band scroll). Checked for sideways scroll at 320–414 px on the main pages, and in en/fr/ar.
+- [x] /download page: Google Play, direct APK (with SHA-256) and App Store links appear only when `NEXT_PUBLIC_PLAY_STORE_URL`, `NEXT_PUBLIC_ANDROID_APK_URL`, `NEXT_PUBLIC_APK_SHA256`, `NEXT_PUBLIC_APP_STORE_URL` are set; otherwise it says the store app is not published yet and offers the installable web app (Add to Home Screen on iPhone, install button on Android/desktop). Linked from the footer.
+- [x] Mobile app: tab icons and haptic tap feedback added. The app is already a real Expo/React Native app (native navigation, native video player, downloads, push, Cast/AirPlay). **Building and publishing the Android/iOS installs still needs the owner's accounts** (EAS build, Apple Developer, Google Play) — see docs/MOBILE_RELEASES.md. No store build has been made or run on a device.
+- [x] Secret admin door: set `ADMIN_SECRET_PATH` (8–64 letters/digits/-/_). Visiting `/<secret>` sets an 8-hour cookie and opens the admin; without it `/<locale>/admin` answers 404. Verified with a test server. It only hides the door: roles and MFA still protect every page and action.
+- [x] Admin: Upload center (bulk drag-and-drop of video/audio up to 5 GB, each file becomes a draft title and goes to the private `staff-masters` bucket with live progress, cancel and retry), dashboard charts (plays and sign-ups, 30 days), quick actions, global search (titles, artists, tickets, accounts), bulk status actions on titles, CSV exports (titles, transactions, tickets).
+- Limits: uploaded masters are queued, not transcoded: playback of real uploads needs the media worker and Cloudflare R2 (owner checklist). Titles cannot be published before video, rights and (kids) review are done.
+- Tests: e2e phase16 (phone layout, download page, upload, search, bulk, export, permissions); DB tests for admin_daily, bucket privacy and the provider list.
+
 ## Next step
 
 - Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining work is verification with real services and devices (see each section) and owner account setup.

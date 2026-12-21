@@ -13,6 +13,7 @@ const LEGAL = [
   ["content-policy", "contentPolicy"],
   ["takedown", "takedown"],
   ["refund", "refund"],
+  ["download", "download"],
 ] as const;
 
 export async function SiteFooter({ locale }: { locale: string }) {

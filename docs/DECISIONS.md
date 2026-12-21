@@ -287,3 +287,11 @@ Backgrounds are white; colour comes from components (gradient hero and buttons, 
 ## ADR-0066 — Theme is a client-side choice, light by default
 
 The theme is stored in localStorage and applied by a tiny inline script before paint; it is not a cookie, so pages stay statically renderable and cacheable. Light is the default (the owner wants a white canvas); the device setting is not followed. Dark mode overrides only the token values; two small rules keep filled purple buttons white-labelled and purple text readable on dark surfaces.
+
+## ADR-0067 — The admin door is hidden by a secret path, not protected by it
+
+`ADMIN_SECRET_PATH` makes the console undiscoverable (404 without a cookie) but is deliberately not a security boundary: sign-in, staff roles, MFA and row-level security are unchanged. The cookie holds a hash of the secret, never the secret.
+
+## ADR-0068 — Staff uploads use their own private bucket and provider value
+
+Masters uploaded by staff go to `staff-masters` through one-file signed URLs after a role check, registered as `video_assets` with provider `staff-upload` and status `queued`. They are not mixed with R2 assets, so the media worker can adopt them explicitly once R2 exists.

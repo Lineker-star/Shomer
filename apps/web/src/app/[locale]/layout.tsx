@@ -37,6 +37,7 @@ export const viewport: Viewport = {
   colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
 };
 
 /** Runs before first paint so the chosen theme never flashes. Light is the default. */

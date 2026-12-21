@@ -40,7 +40,7 @@ export function PwaClient() {
   return (
     <div
       role="status"
-      className="fixed inset-x-4 bottom-4 z-40 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 p-3 shadow-lg"
+      className="fixed inset-x-4 bottom-20 z-40 md:bottom-4 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 p-3 shadow-lg"
     >
       <span className="text-sm">{t("available")}</span>
       <Button onClick={() => waiting.postMessage({ type: "SKIP_WAITING" })}>{t("reload")}</Button>

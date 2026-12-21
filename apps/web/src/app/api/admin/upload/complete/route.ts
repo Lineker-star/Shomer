@@ -1,0 +1,49 @@
+import type { NextRequest } from "next/server";
+import { z } from "zod";
+import { apiError, apiOk, readJson, sameOrigin } from "@/lib/api";
+import { canUpload, STAFF_BUCKET, STAFF_PROVIDER } from "@/lib/staff-upload";
+import { adminClient } from "@/lib/supabase-server";
+
+const body = z.object({ assetId: z.uuid(), failed: z.boolean().optional() });
+
+/** Staff upload step 2: confirm the object exists, then queue the asset for processing. */
+export async function POST(req: NextRequest) {
+  if (!sameOrigin(req)) return apiError(403, "BAD_ORIGIN");
+  const parsed = body.safeParse(await readJson(req));
+  if (!parsed.success) return apiError(400, "INVALID");
+  if (!(await canUpload())) return apiError(403, "FORBIDDEN");
+  const svc = adminClient();
+  if (!svc) return apiError(503, "UNAVAILABLE");
+  const { data: asset } = await svc
+    .from("video_assets")
+    .select("id,provider,r2_prefix,status")
+    .eq("id", parsed.data.assetId)
+    .maybeSingle();
+  if (
+    !asset ||
+    asset.provider !== STAFF_PROVIDER ||
+    !asset.r2_prefix ||
+    asset.status !== "awaiting_upload"
+  )
+    return apiError(404, "NOT_FOUND");
+  if (parsed.data.failed) {
+    await svc
+      .from("video_assets")
+      .update({ status: "failed", error: "upload interrupted" })
+      .eq("id", asset.id);
+    return apiOk({ ok: true });
+  }
+  const slash = asset.r2_prefix.lastIndexOf("/");
+  const dir = asset.r2_prefix.slice(0, slash);
+  const name = asset.r2_prefix.slice(slash + 1);
+  const { data: files } = await svc.storage.from(STAFF_BUCKET).list(dir, { limit: 100 });
+  const file = files?.find((f) => f.name === name);
+  const size = Number(file?.metadata?.size ?? 0);
+  if (!file || !size) return apiError(404, "NOT_UPLOADED");
+  const { error } = await svc
+    .from("video_assets")
+    .update({ status: "queued", size_bytes: size })
+    .eq("id", asset.id);
+  if (error) return apiError(500, "ERROR");
+  return apiOk({ ok: true, size });
+}

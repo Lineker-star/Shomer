@@ -1,0 +1,58 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+
+type Tab = { href: string; label: string; icon: "home" | "explore" | "search" | "list" | "me" };
+const PATHS: Record<Tab["icon"], string> = {
+  home: "M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
+  explore: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3.500 5.500-2 5-5 2 2-5z",
+  search: "M11 4a7 7 0 1 0 4.200 12.600l4.100 4.100 1.400-1.400-4.100-4.100A7 7 0 0 0 11 4z",
+  list: "M5 3h14a1 1 0 0 1 1 1v17l-8-4-8 4V4a1 1 0 0 1 1-1z",
+  me: "M12 12a4.500 4.500 0 1 0 0-9 4.500 4.500 0 0 0 0 9zm0 2c-4.400 0-8 2.200-8 5v2h16v-2c0-2.800-3.600-5-8-5z",
+};
+
+/** App-style bottom tab bar for phones (hidden from md up). Plain links, so it works without extra data loading. */
+export function MobileTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
+  const path = usePathname() ?? "";
+  const bare = path.replace(/^\/[a-zA-Z-]+(?=\/|$)/, "") || "/";
+  const active = (href: string) =>
+    href === "/"
+      ? bare === "/"
+      : bare === href.split("?")[0] || bare.startsWith(`${href.split("?")[0]}/`);
+  return (
+    <nav
+      aria-label={label}
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(11_31_77/0.08)] md:hidden"
+    >
+      <ul className="mx-auto grid max-w-lg grid-cols-5">
+        {tabs.map((tab) => {
+          const on = active(tab.href);
+          return (
+            <li key={tab.href}>
+              <Link
+                href={tab.href}
+                aria-current={on ? "page" : undefined}
+                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium ${on ? "text-primary" : "text-text-2"}`}
+              >
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  aria-hidden
+                  fill={on ? "currentColor" : "none"}
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinejoin="round"
+                >
+                  <path d={PATHS[tab.icon]} />
+                </svg>
+                <span>{tab.label}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+}

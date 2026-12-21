@@ -2,6 +2,7 @@ import { setRequestLocale } from "next-intl/server";
 import { getTranslations } from "next-intl/server";
 import { getActiveProfile } from "@/lib/session";
 import { MusicProvider } from "@/components/music/MusicPlayer";
+import { MobileTabs } from "@/components/MobileTabs";
 import { PwaClient } from "@/components/PwaClient";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -17,6 +18,8 @@ export default async function SiteLayout({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Site" });
   const tm = await getTranslations({ locale, namespace: "Music" });
+  const tn = await getTranslations({ locale, namespace: "Nav" });
+  const tsr = await getTranslations({ locale, namespace: "Search" });
   const kids = (await getActiveProfile())?.isKids ?? false;
   const labels = {
     region: tm("region"),
@@ -47,11 +50,23 @@ export default async function SiteLayout({
       <main
         id="main"
         data-kids={kids || undefined}
-        className={`mx-auto w-full max-w-7xl px-4 py-8 ${kids ? "text-fluid-base" : ""}`}
+        className={`mx-auto w-full max-w-7xl px-4 py-6 md:py-8 ${kids ? "text-fluid-base" : "pb-24 md:pb-8"}`}
       >
         {children}
       </main>
       {kids ? null : <SiteFooter locale={locale} />}
+      {kids ? null : (
+        <MobileTabs
+          label={t("mobileNav")}
+          tabs={[
+            { href: "/", label: tn("home"), icon: "home" },
+            { href: "/explore", label: tn("explore"), icon: "explore" },
+            { href: "/search", label: tsr("submit"), icon: "search" },
+            { href: "/my-list", label: tn("myList"), icon: "list" },
+            { href: "/account", label: tn("myShomer"), icon: "me" },
+          ]}
+        />
+      )}
       <PwaClient />
     </MusicProvider>
   );

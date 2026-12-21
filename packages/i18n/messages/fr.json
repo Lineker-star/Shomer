@@ -245,7 +245,9 @@
     "copyright": "© {year} Shomer",
     "demoNotice": "Catalogue de démonstration — tous les titres présentés ici sont fictifs.",
     "signIn": "Se connecter",
-    "signInLater": "Les comptes arrivent dans une prochaine phase"
+    "signInLater": "Les comptes arrivent dans une prochaine phase",
+    "download": "Obtenir l’application",
+    "mobileNav": "Onglets principaux"
   },
   "Rails": {
     "featured": "À la une",
@@ -639,7 +641,9 @@
       "partners": "Partenaires",
       "live": "Événements en direct",
       "promos": "Codes promo",
-      "support": "Assistance"
+      "support": "Assistance",
+      "search": "Recherche",
+      "upload": "Centre d’envoi"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -712,7 +716,18 @@
       "views": "{n} lectures",
       "hoursShort": "{n} h",
       "noResultSearches": "Recherches sans résultat",
-      "noMisses": "Aucune recherche vide enregistrée."
+      "noMisses": "Aucune recherche vide enregistrée.",
+      "searchLabel": "Rechercher titres, artistes, demandes, comptes",
+      "searchGo": "Rechercher",
+      "quick": "Actions rapides",
+      "qUpload": "Envoyer du contenu",
+      "qNewTitle": "Nouveau titre",
+      "qImport": "Importer un CSV",
+      "qSupport": "Boîte d’assistance",
+      "qPromos": "Codes promo",
+      "qVouchers": "Bons",
+      "chartPlays": "Lectures par jour (30 jours)",
+      "chartSignups": "Nouveaux comptes par jour (30 jours)"
     },
     "titles": {
       "title": "Titres",
@@ -1122,6 +1137,54 @@
         "INSERT_FAILED": "enregistrement impossible",
         "KIDS_AGE_CAPPED": "les titres enfants sont limités à 10 ans"
       }
+    },
+    "search": {
+      "title": "Recherche",
+      "label": "Recherche",
+      "go": "Rechercher",
+      "prompt": "Saisissez au moins 2 caractères.",
+      "none": "Aucun résultat.",
+      "titles": "Titres",
+      "artists": "Artistes",
+      "tickets": "Demandes d’assistance",
+      "users": "Comptes"
+    },
+    "bulk": {
+      "select": "Sélectionner",
+      "action": "Pour les titres sélectionnés",
+      "apply": "Appliquer",
+      "export": "Exporter tous les titres (CSV)",
+      "result": "{n, plural, one {# titre mis à jour} other {# titres mis à jour}}, {failed} refusés par les règles de publication ou non éligibles.",
+      "ops": {
+        "review": "Envoyer en relecture",
+        "publish": "Publier",
+        "unpublish": "Dépublier",
+        "archive": "Archiver",
+        "delete": "Supprimer les brouillons"
+      }
+    },
+    "upload": {
+      "title": "Centre d’envoi",
+      "intro": "Envoyez films, séries, documentaires, enseignements, clips ou audio en lot. Chaque fichier devient un titre en brouillon et part directement vers un stockage privé. Ouvrez ensuite le titre pour ajouter visuels, traductions, droits et la relecture enfants.",
+      "type": "Type de contenu pour ces fichiers",
+      "drop": "Déposez des fichiers vidéo ou audio ici, ou choisissez-les",
+      "start": "Lancer l’envoi",
+      "clear": "Vider la liste",
+      "titleCol": "Titre",
+      "fileCol": "Fichier",
+      "statusCol": "Statut",
+      "waiting": "En attente",
+      "uploading": "Envoi en cours",
+      "queued": "Envoyé, en attente de traitement",
+      "failed": "Échec",
+      "cancelled": "Annulé",
+      "cancel": "Annuler",
+      "retry": "Relancer les envois échoués",
+      "open": "Ouvrir le titre",
+      "badType": "Utilisez MP4, MOV, MKV, MP3, WAV, M4A ou FLAC.",
+      "tooLarge": "Le fichier dépasse 5 Go.",
+      "note": "Un titre ne peut pas être publié tant que la vidéo n’est pas traitée (il faut le media worker et Cloudflare R2, voir la liste du propriétaire), que les droits ne sont pas approuvés et, pour les enfants, que la relecture n’est pas validée.",
+      "empty": "Aucun fichier pour l’instant."
     }
   },
   "Billing": {
@@ -1702,5 +1765,18 @@
   "Theme": {
     "toDark": "Passer en mode sombre",
     "toLight": "Passer en mode clair"
+  },
+  "Download": {
+    "title": "Obtenir l’application Shomer",
+    "intro": "Installez Shomer sur votre téléphone ou tablette. Elle s’ouvre en plein écran comme n’importe quelle application, et vous pouvez aussi regarder dans un navigateur.",
+    "android": "Android",
+    "ios": "iPhone et iPad",
+    "playStore": "Disponible sur Google Play",
+    "apk": "Télécharger l’APK",
+    "apkNote": "Autorisez l’installation depuis cette source quand Android le demande. Vérifiez que le SHA-256 ci-dessous correspond au fichier.",
+    "androidSoon": "L’application Android n’est pas encore publiée. Vous pouvez déjà installer l’application web ci-dessous.",
+    "appStore": "Télécharger sur l’App Store",
+    "iosSoon": "L’application iPhone et iPad n’est pas encore publiée. Vous pouvez déjà ajouter l’application web à l’écran d’accueil (Safari → Partager → Sur l’écran d’accueil).",
+    "webAppNote": "En attendant la publication des applications, l’application web installable ci-dessous fonctionne sur tous les téléphones, tablettes et ordinateurs."
   }
 }

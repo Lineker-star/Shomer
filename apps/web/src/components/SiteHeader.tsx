@@ -41,7 +41,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
               <li>
                 <Link
                   href="/my-list"
-                  className="inline-flex min-h-11 items-center rounded-md px-4 text-fluid-base hover:bg-surface-2"
+                  className="hidden md:inline-flex min-h-11 items-center rounded-md px-4 text-fluid-base hover:bg-surface-2"
                 >
                   {t("Nav.myList")}
                 </Link>
@@ -73,16 +73,16 @@ export async function SiteHeader({ locale }: { locale: string }) {
   ] as { href: string; label: string }[];
   return (
     <header className="brand-line-bottom sticky top-0 z-40 border-b border-border glass shadow-sm">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+      <div className="mx-auto flex max-w-7xl items-center gap-x-4 gap-y-3 px-4 py-2 md:gap-x-6 md:py-3">
         <Link
           href="/"
           className="flex min-h-11 items-center gap-2"
           aria-label={t("Brand.logoLabel")}
         >
           <LogoMark size={32} />
-          <Wordmark className="text-sm" />
+          <Wordmark className="hidden text-sm min-[440px]:inline" />
         </Link>
-        <nav aria-label={t("Site.primaryNav")} className="order-3 w-full md:order-none md:w-auto">
+        <nav aria-label={t("Site.primaryNav")} className="hidden md:block">
           <ul className="flex flex-wrap gap-x-1 gap-y-1">
             {links.map((l) => (
               <li key={l.href}>
@@ -99,7 +99,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
         <form
           action={`/${locale}/search`}
           role="search"
-          className="ms-auto flex min-w-56 flex-1 items-center gap-2 md:max-w-xs"
+          className="ms-auto hidden min-w-56 flex-1 items-center gap-2 md:flex md:max-w-xs"
         >
           <label htmlFor="site-search" className="sr-only">
             {t("Search.label")}
@@ -120,7 +120,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
             {t("Search.submit")}
           </button>
         </form>
-        <div className="flex w-full flex-wrap items-center gap-2 md:w-auto">
+        <div className="ms-auto flex items-center gap-1 md:ms-0 md:gap-2">
           <ThemeToggle toDark={t("Theme.toDark")} toLight={t("Theme.toLight")} />
           {session ? (
             <>
@@ -132,7 +132,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
               </Link>
               <Link
                 href="/notifications"
-                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+                className="hidden md:inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
               >
                 {t("Nav.notifications")}
               </Link>
@@ -141,15 +141,17 @@ export async function SiteHeader({ locale }: { locale: string }) {
                 className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm hover:bg-surface-2"
               >
                 {profile ? <Avatar avatar={profile.avatar} name={profile.name} size={28} /> : null}
-                <span>{profile?.name ?? t("Profiles.switchProfile")}</span>
+                <span className="hidden md:inline">
+                  {profile?.name ?? t("Profiles.switchProfile")}
+                </span>
               </Link>
               <Link
                 href="/account"
-                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+                className="hidden md:inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
               >
                 {t("Nav.myShomer")}
               </Link>
-              <form action={signOutAction}>
+              <form action={signOutAction} className="hidden md:block">
                 <input type="hidden" name="locale" value={locale} />
                 <button
                   type="submit"
@@ -163,13 +165,13 @@ export async function SiteHeader({ locale }: { locale: string }) {
             <>
               <Link
                 href="/sign-in"
-                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+                className="inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2 text-sm text-text-2 hover:text-text md:px-3"
               >
                 {t("Site.signIn")}
               </Link>
               <Link
                 href="/sign-up"
-                className="inline-flex min-h-11 items-center rounded-md btn-vivid px-4 text-sm font-semibold "
+                className="btn-vivid inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-semibold md:px-4"
               >
                 {t("Auth.signUpSubmit")}
               </Link>

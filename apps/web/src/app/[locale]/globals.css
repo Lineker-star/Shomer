@@ -248,3 +248,35 @@ body::before,
 body::after {
   display: none;
 }
+
+/* ------------------------------------------------------------ app feel on phones and when installed */
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+@media (display-mode: standalone) {
+  body {
+    overscroll-behavior-y: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  input,
+  textarea,
+  [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+}
+button,
+a,
+summary {
+  touch-action: manipulation;
+}
+@media (max-width: 767px) {
+  /* Comfortable text entry without iOS zoom. */
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

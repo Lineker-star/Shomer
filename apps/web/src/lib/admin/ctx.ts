@@ -70,6 +70,8 @@ export async function requireAdmin(
 /** Which admin modules each role sees (navigation only; every action re-checks on the server). */
 export const MODULE_ROLES: Record<string, Role[]> = {
   dashboard: STAFF_ROLES,
+  search: STAFF_ROLES,
+  upload: ["super_admin", "content_admin"],
   titles: ["super_admin", "content_admin", "rights_manager", "kids_reviewer", "translator"],
   rights: ["super_admin", "rights_manager"],
   kids: ["super_admin", "kids_reviewer"],

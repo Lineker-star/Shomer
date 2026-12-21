@@ -1,4 +1,6 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { StatsChart } from "@/components/StatsChart";
+import { Link } from "@/i18n/navigation";
 import { requireAdmin } from "@/lib/admin/ctx";
 
 export const dynamic = "force-dynamic";
@@ -6,8 +8,17 @@ export const dynamic = "force-dynamic";
 export default async function Dashboard({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const { db } = await requireAdmin(locale);
+  const { db, has } = await requireAdmin(locale);
   const t = await getTranslations({ locale, namespace: "Admin.dashboard" });
+  const { data: daily } = await db.rpc("admin_daily", { p_days: 30 });
+  const quick = [
+    has("super_admin", "content_admin") ? ["/admin/upload", t("qUpload")] : null,
+    has("super_admin", "content_admin") ? ["/admin/titles/new", t("qNewTitle")] : null,
+    has("super_admin", "content_admin") ? ["/admin/titles/import", t("qImport")] : null,
+    has("super_admin", "support_agent") ? ["/admin/support", t("qSupport")] : null,
+    has("super_admin", "finance") ? ["/admin/promos", t("qPromos")] : null,
+    has("super_admin", "finance") ? ["/admin/vouchers", t("qVouchers")] : null,
+  ].filter((x): x is string[] => x !== null);
   const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
   const head = { count: "exact", head: true } as const;
   const in30 = new Date(Date.now() + 30 * 86_400_000).toISOString();
@@ -70,6 +81,35 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   return (
     <div className="grid gap-6">
       <h1 className="text-fluid-xl font-semibold">{t("title")}</h1>
+      <form method="get" action={`/${locale}/admin/search`} role="search" className="flex gap-2">
+        <label htmlFor="adm-q" className="sr-only">
+          {t("searchLabel")}
+        </label>
+        <input
+          id="adm-q"
+          name="q"
+          minLength={2}
+          maxLength={60}
+          placeholder={t("searchLabel")}
+          className="min-h-11 min-w-0 flex-1 rounded-md border border-border bg-bg px-3 text-sm text-text"
+        />
+        <button type="submit" className="btn-vivid min-h-11 rounded-md px-5 text-sm font-semibold">
+          {t("searchGo")}
+        </button>
+      </form>
+      {quick.length > 0 ? (
+        <nav aria-label={t("quick")} className="flex flex-wrap gap-2">
+          {quick.map(([href, label]) => (
+            <Link
+              key={href}
+              href={href!.replace("/admin", "/admin")}
+              className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm font-medium hover:border-primary"
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      ) : null}
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map(([label, n]) => (
           <div key={label} className="rounded-lg border border-border bg-surface p-4">
@@ -98,6 +138,36 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
             </ol>
           )}
         </section>
+      ) : null}
+      {daily && daily.length > 0 ? (
+        <div className="grid gap-4 lg:grid-cols-2">
+          <section
+            aria-labelledby="c-plays"
+            className="rounded-lg border border-border bg-surface p-4"
+          >
+            <h2 id="c-plays" className="mb-2 text-fluid-base font-semibold">
+              {t("chartPlays")}
+            </h2>
+            <StatsChart
+              label={t("chartPlays")}
+              points={daily.map((d) => ({ day: d.day, value: Number(d.plays) }))}
+              valueLabel={(v) => String(v)}
+            />
+          </section>
+          <section
+            aria-labelledby="c-signups"
+            className="rounded-lg border border-border bg-surface p-4"
+          >
+            <h2 id="c-signups" className="mb-2 text-fluid-base font-semibold">
+              {t("chartSignups")}
+            </h2>
+            <StatsChart
+              label={t("chartSignups")}
+              points={daily.map((d) => ({ day: d.day, value: Number(d.signups) }))}
+              valueLabel={(v) => String(v)}
+            />
+          </section>
+        </div>
       ) : null}
       <section aria-labelledby="miss" className="grid gap-2">
         <h2 id="miss" className="text-fluid-base font-semibold">

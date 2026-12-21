@@ -1,3 +1,5 @@
+import { Ionicons } from "@expo/vector-icons";
+import * as Haptics from "expo-haptics";
 import { Redirect, Tabs } from "expo-router";
 import { useEffect } from "react";
 import { Alert } from "react-native";
@@ -33,6 +35,7 @@ export default function TabsLayout() {
   const kids = profile.isKids;
   return (
     <Tabs
+      screenListeners={{ tabPress: () => void Haptics.selectionAsync() }}
       screenOptions={{
         headerStyle: { backgroundColor: c.bg },
         headerTintColor: c.text,
@@ -41,14 +44,69 @@ export default function TabsLayout() {
         tabBarInactiveTintColor: c.muted,
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("home") }} />
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: t("home"),
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons name={focused ? "home" : "home-outline"} size={size} color={String(color)} />
+          ),
+        }}
+      />
       <Tabs.Screen
         name="explore"
-        options={{ title: t("explore"), href: kids ? null : undefined }}
+        options={{
+          title: t("explore"),
+          href: kids ? null : undefined,
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              name={focused ? "compass" : "compass-outline"}
+              size={size}
+              color={String(color)}
+            />
+          ),
+        }}
       />
-      <Tabs.Screen name="kids" options={{ title: t("kids") }} />
-      <Tabs.Screen name="music" options={{ title: t("music"), href: kids ? null : undefined }} />
-      <Tabs.Screen name="me" options={{ title: t("me") }} />
+      <Tabs.Screen
+        name="kids"
+        options={{
+          title: t("kids"),
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              name={focused ? "happy" : "happy-outline"}
+              size={size}
+              color={String(color)}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="music"
+        options={{
+          title: t("music"),
+          href: kids ? null : undefined,
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              name={focused ? "musical-notes" : "musical-notes-outline"}
+              size={size}
+              color={String(color)}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="me"
+        options={{
+          title: t("me"),
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              name={focused ? "person" : "person-outline"}
+              size={size}
+              color={String(color)}
+            />
+          ),
+        }}
+      />
     </Tabs>
   );
 }

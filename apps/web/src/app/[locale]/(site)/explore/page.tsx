@@ -91,7 +91,7 @@ export default async function ExplorePage({ params, searchParams }: Props) {
         method="get"
         role="search"
         aria-label={t("title")}
-        className="grid gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3"
+        className="grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-3"
       >
         <div>
           <label htmlFor="f-type" className="mb-1 block text-sm text-text-2">

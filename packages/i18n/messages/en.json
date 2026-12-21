@@ -245,7 +245,9 @@
     "copyright": "© {year} Shomer",
     "demoNotice": "Demo catalogue — every title shown here is fictional.",
     "signIn": "Sign in",
-    "signInLater": "Accounts arrive in a later phase"
+    "signInLater": "Accounts arrive in a later phase",
+    "download": "Get the app",
+    "mobileNav": "Main tabs"
   },
   "Rails": {
     "featured": "Featured",
@@ -639,7 +641,9 @@
       "partners": "Partners",
       "live": "Live events",
       "promos": "Promo codes",
-      "support": "Support"
+      "support": "Support",
+      "search": "Search",
+      "upload": "Upload center"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -712,7 +716,18 @@
       "views": "{n} plays",
       "hoursShort": "{n} h",
       "noResultSearches": "Searches with no result",
-      "noMisses": "No empty searches recorded yet."
+      "noMisses": "No empty searches recorded yet.",
+      "searchLabel": "Search titles, artists, tickets, accounts",
+      "searchGo": "Search",
+      "quick": "Quick actions",
+      "qUpload": "Upload content",
+      "qNewTitle": "New title",
+      "qImport": "Import CSV",
+      "qSupport": "Support inbox",
+      "qPromos": "Promo codes",
+      "qVouchers": "Vouchers",
+      "chartPlays": "Plays per day (30 days)",
+      "chartSignups": "New accounts per day (30 days)"
     },
     "titles": {
       "title": "Titles",
@@ -1122,6 +1137,54 @@
         "INSERT_FAILED": "could not be saved",
         "KIDS_AGE_CAPPED": "kids titles are capped at age 10"
       }
+    },
+    "search": {
+      "title": "Search",
+      "label": "Search",
+      "go": "Search",
+      "prompt": "Type at least 2 characters.",
+      "none": "Nothing found.",
+      "titles": "Titles",
+      "artists": "Artists",
+      "tickets": "Support tickets",
+      "users": "Accounts"
+    },
+    "bulk": {
+      "select": "Select",
+      "action": "For the selected titles",
+      "apply": "Apply",
+      "export": "Export all titles (CSV)",
+      "result": "{n, plural, one {# title updated} other {# titles updated}}, {failed} refused by the publishing rules or not eligible.",
+      "ops": {
+        "review": "Send to review",
+        "publish": "Publish",
+        "unpublish": "Unpublish",
+        "archive": "Archive",
+        "delete": "Delete drafts"
+      }
+    },
+    "upload": {
+      "title": "Upload center",
+      "intro": "Upload films, series, documentaries, teachings, music videos or audio in bulk. Each file becomes a draft title and goes straight to private storage. Afterwards, open the title to add artwork, translations, rights and the kids review.",
+      "type": "Content type for these files",
+      "drop": "Drop video or audio files here, or choose files",
+      "start": "Start uploading",
+      "clear": "Clear list",
+      "titleCol": "Title",
+      "fileCol": "File",
+      "statusCol": "Status",
+      "waiting": "Waiting",
+      "uploading": "Uploading",
+      "queued": "Uploaded and queued for processing",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "cancel": "Cancel",
+      "retry": "Retry failed uploads",
+      "open": "Open title",
+      "badType": "Use MP4, MOV, MKV, MP3, WAV, M4A or FLAC.",
+      "tooLarge": "The file is larger than 5 GB.",
+      "note": "Titles cannot be published until the video has been processed (this needs the media worker and Cloudflare R2, see the owner checklist), rights are approved and, for kids content, the kids review is passed.",
+      "empty": "No files yet."
     }
   },
   "Billing": {
@@ -1702,5 +1765,18 @@
   "Theme": {
     "toDark": "Switch to dark mode",
     "toLight": "Switch to light mode"
+  },
+  "Download": {
+    "title": "Get the Shomer app",
+    "intro": "Install Shomer on your phone or tablet. It opens full-screen like any other app, and you can also watch in any browser.",
+    "android": "Android",
+    "ios": "iPhone and iPad",
+    "playStore": "Get it on Google Play",
+    "apk": "Download the APK",
+    "apkNote": "Allow installs from this source when Android asks. Check the SHA-256 below matches the file.",
+    "androidSoon": "The Android app is not published yet. You can already install the web app below.",
+    "appStore": "Download on the App Store",
+    "iosSoon": "The iPhone and iPad app is not published yet. You can already add the web app to your Home Screen (Safari → Share → Add to Home Screen).",
+    "webAppNote": "Until the store apps are published, the installable web app below works on every phone, tablet and computer."
   }
 }
