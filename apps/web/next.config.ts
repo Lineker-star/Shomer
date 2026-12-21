@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import path from "node:path";
 import createNextIntlPlugin from "next-intl/plugin";
 import { securityHeaders } from "./src/lib/security-headers";
 
@@ -13,6 +14,8 @@ const nextConfig: NextConfig = {
     "@shomer/config",
   ],
   poweredByHeader: false,
+  // Monorepo: trace files from the repository root so Vercel bundles the workspace packages.
+  outputFileTracingRoot: path.join(import.meta.dirname, "../.."),
   async headers() {
     const hdrs = securityHeaders({
       isDev: process.env.NODE_ENV !== "production",
