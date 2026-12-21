@@ -271,3 +271,15 @@ The popular rail comes from a function that returns a title only when at least 3
 ## ADR-0062 — Search misses and support replies are server-written or RLS-scoped
 
 `search_misses` stores only the lowercase query and locale, is written with the service role and readable by content and analyst staff. Support replies are readable by the ticket owner and support staff; customers can only insert non-staff replies on their own open tickets.
+
+## ADR-0063 — CSV import is validate-then-import and only creates drafts
+
+The whole file is validated first (no database writes). Importing re-validates, then inserts valid rows one by one through the signed-in admin's own RLS-checked client; a failing row never blocks the others. Imports cannot publish: rights, video and the dual-control rules still apply.
+
+## ADR-0064 — Partner statistics stay aggregated and per-title
+
+Partners get plays, hours and distinct profiles per title and per day. No viewer identity, no country (not recorded). CSV cells starting with a formula character are prefixed to prevent spreadsheet injection.
+
+## ADR-0065 — Brand: white canvas, navy-to-purple accents
+
+Backgrounds are white; colour comes from components (gradient hero and buttons, chart bars, hairlines). Primary #6d28d9 and accent #7c3aed keep AA contrast on white; the navy is #0b1f4d / #1e3a8a.

@@ -1,3 +1,4 @@
+import { ArtworkDrop } from "@/components/admin/ArtworkDrop";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LOCALES } from "@shomer/i18n";
@@ -492,21 +493,15 @@ export default async function AdminTitle({ params, searchParams }: Props) {
                 ))}
               </select>
             </div>
-            <div>
-              <Label htmlFor="file">{t("titles.upload")}</Label>
-              <input
-                id="file"
-                name="file"
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                required
-                aria-describedby="file-hint"
-                className={input}
-              />
-              <p id="file-hint" className="mt-1 text-sm text-text-2">
-                {t("titles.artworkHint")}
-              </p>
-            </div>
+            <ArtworkDrop
+              labels={{
+                label: t("titles.upload"),
+                drop: t("titles.artDrop"),
+                hint: t("titles.artworkHint"),
+                badType: t("titles.artBadType"),
+                tooLarge: t("titles.artTooLarge"),
+              }}
+            />
             <div className="sm:col-span-2">
               <SubmitButton variant="secondary">{t("titles.upload")}</SubmitButton>
             </div>

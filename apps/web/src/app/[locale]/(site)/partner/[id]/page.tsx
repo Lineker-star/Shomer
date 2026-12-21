@@ -210,6 +210,12 @@ export default async function SubmissionPage({ params, searchParams }: Props) {
               tooLarge: t("master.tooLarge"),
               failed: t("master.failed"),
               offline: t("master.offline"),
+              drop: t("master.drop"),
+              cancel: t("master.cancel"),
+              cancelled: t("master.cancelled"),
+              retry: t("master.retry"),
+              remove: t("master.remove"),
+              progress: t("master.progress"),
             }}
           />
         </section>

@@ -3155,6 +3155,26 @@ export type Database = {
           watch_seconds: number;
         }[];
       };
+      partner_stats_daily: {
+        Args: { p_days?: number; p_partner: string };
+        Returns: {
+          day: string;
+          views: number;
+          watch_seconds: number;
+        }[];
+      };
+      partner_stats_titles: {
+        Args: { p_days?: number; p_partner: string };
+        Returns: {
+          slug: string;
+          status: string;
+          title: string;
+          title_id: string;
+          viewers: number;
+          views: number;
+          watch_seconds: number;
+        }[];
+      };
       popular_titles: {
         Args: { p_days?: number; p_min_viewers?: number };
         Returns: {

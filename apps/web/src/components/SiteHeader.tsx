@@ -66,7 +66,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
     { href: "/pricing", label: t("Nav.plans") },
   ] as { href: string; label: string }[];
   return (
-    <header className="sticky top-0 z-40 border-b border-border glass">
+    <header className="brand-line-bottom sticky top-0 z-40 border-b border-border glass shadow-sm">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
         <Link
           href="/"

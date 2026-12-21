@@ -795,7 +795,10 @@
       "rightsSummary": "Droits",
       "noRights": "Aucun enregistrement de droits.",
       "manageRights": "Gérer les droits",
-      "drm": "Lecture protégée (DRM) : nécessite un serveur de licences ; pas de téléchargement"
+      "drm": "Lecture protégée (DRM) : nécessite un serveur de licences ; pas de téléchargement",
+      "artDrop": "Glissez une image ici ou choisissez-en une.",
+      "artBadType": "Utilisez une image JPEG, PNG ou WebP.",
+      "artTooLarge": "L’image dépasse 10 Mo."
     },
     "rights": {
       "title": "Droits",
@@ -1076,6 +1079,49 @@
       "statusCol": "Statut",
       "updated": "Mise à jour",
       "replied": "Réponse envoyée."
+    },
+    "import": {
+      "link": "Importer un CSV",
+      "title": "Importer des titres depuis un CSV",
+      "intro": "Créez plusieurs titres en brouillon d’un coup (jusqu’à {max} lignes). Le fichier est d’abord vérifié et rien n’est enregistré tant que vous ne choisissez pas Importer. Les titres importés sont des brouillons : droits, vidéo et publication suivent les étapes de validation habituelles.",
+      "columns": "Colonnes : slug, type, title (obligatoires) ; locale, year, age_rating, free, tagline, synopsis (facultatives). age_rating vaut all, 7, 10, 13 ou 16. free vaut yes ou no.",
+      "template": "Télécharger un modèle",
+      "drop": "Déposez un fichier CSV ici, ou choisissez-en un",
+      "chosen": "Sélectionné : {name}",
+      "validate": "Vérifier le fichier",
+      "import": "Importer les lignes valides",
+      "working": "En cours…",
+      "line": "Ligne",
+      "slug": "Slug",
+      "result": "Résultat",
+      "okRow": "Valide",
+      "summaryValidate": "{valid} lignes valides sur {total}. Rien n’a été enregistré.",
+      "summaryImport": "{created} titres créés. {failed} en échec. {valid} lignes valides sur {total}.",
+      "unknownColumns": "Colonnes ignorées",
+      "warnings": "Note",
+      "fileErrors": {
+        "EMPTY": "Le fichier est vide.",
+        "NO_ROWS": "Le fichier a un en-tête mais aucune ligne.",
+        "TOO_MANY_ROWS": "Trop de lignes dans un seul fichier.",
+        "MISSING_COLUMN": "Une colonne obligatoire manque (slug, type et title).",
+        "NO_FILE": "Choisissez d’abord un fichier CSV.",
+        "FILE_TOO_LARGE": "Le fichier dépasse 1 Mo."
+      },
+      "rowErrors": {
+        "SLUG": "le slug doit contenir des minuscules, chiffres et tirets",
+        "SLUG_EXISTS": "slug déjà utilisé par un autre titre",
+        "SLUG_DUPLICATE": "slug répété dans ce fichier",
+        "TYPE": "type inconnu",
+        "TITLE": "titre obligatoire (200 caractères max)",
+        "LOCALE": "langue invalide",
+        "YEAR": "l’année doit être entre 1900 et 2100",
+        "AGE_RATING": "age_rating doit valoir all, 7, 10, 13 ou 16",
+        "FREE": "free doit valoir yes ou no",
+        "TAGLINE": "accroche de plus de 200 caractères",
+        "SYNOPSIS": "synopsis de plus de 4000 caractères",
+        "INSERT_FAILED": "enregistrement impossible",
+        "KIDS_AGE_CAPPED": "les titres enfants sont limités à 10 ans"
+      }
     }
   },
   "Billing": {
@@ -1529,8 +1575,24 @@
       "badType": "Utilisez un fichier vidéo MP4, MOV ou MKV.",
       "tooLarge": "Le fichier dépasse 5 Go.",
       "failed": "L’envoi a échoué. Vérifiez votre connexion et réessayez.",
-      "offline": "Vous êtes hors ligne. Reconnectez-vous et réessayez."
-    }
+      "offline": "Vous êtes hors ligne. Reconnectez-vous et réessayez.",
+      "drop": "Glissez un fichier vidéo ici, ou choisissez-en un",
+      "cancel": "Annuler l’envoi",
+      "cancelled": "Envoi annulé.",
+      "retry": "Réessayer",
+      "remove": "Retirer le fichier",
+      "progress": "Progression de l’envoi"
+    },
+    "range": "Période",
+    "lastDays": "{n} derniers jours",
+    "kpiViews": "Lectures",
+    "kpiHours": "Heures regardées",
+    "kpiViewers": "Spectateurs",
+    "chartLabel": "Lectures par jour, {n} derniers jours",
+    "statsViews": "{views, plural, one {# lecture} other {# lectures}}",
+    "colTitle": "Titre",
+    "statsPrivacy": "Chiffres agrégés uniquement ; aucun spectateur n’est identifié. « Spectateurs » compte les profils distincts par titre : une personne qui regarde deux titres compte deux fois.",
+    "exportCsv": "Télécharger en CSV"
   },
   "Music": {
     "region": "Lecteur de musique",

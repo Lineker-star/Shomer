@@ -33,7 +33,7 @@ const fonts = {
 } as const;
 
 export const viewport: Viewport = {
-  themeColor: "#0B1020",
+  themeColor: "#ffffff",
   colorScheme: "dark",
   width: "device-width",
   initialScale: 1,

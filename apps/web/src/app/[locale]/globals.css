@@ -6,11 +6,7 @@
    Soft colour fields drift slowly behind everything. Purely decorative (pointer-events none) and
    switched off by prefers-reduced-motion (see theme.css). */
 body {
-  background:
-    radial-gradient(1200px 700px at 8% -10%, #e9ddff 0%, transparent 60%),
-    radial-gradient(900px 600px at 100% 0%, #ffe1ef 0%, transparent 55%),
-    radial-gradient(1000px 700px at 50% 110%, #d9f1ff 0%, transparent 55%), var(--color-bg);
-  background-attachment: fixed;
+  background: #ffffff;
   color: var(--color-text);
   min-height: 100dvh;
   position: relative;
@@ -24,14 +20,14 @@ body::after {
   pointer-events: none;
   border-radius: 9999px;
   filter: blur(70px);
-  opacity: 0.55;
+  opacity: 0.16;
 }
 body::before {
   width: 38rem;
   height: 38rem;
   inset-block-start: -10rem;
   inset-inline-start: -8rem;
-  background: radial-gradient(circle at 30% 30%, #a78bfa, #f472b6 60%, transparent 70%);
+  background: radial-gradient(circle at 30% 30%, #8b5cf6, #3b5bdb 60%, transparent 70%);
   animation: drift-a 26s ease-in-out infinite alternate;
 }
 body::after {
@@ -39,7 +35,7 @@ body::after {
   height: 34rem;
   inset-block-end: -12rem;
   inset-inline-end: -10rem;
-  background: radial-gradient(circle at 60% 40%, #38bdf8, #34d399 55%, transparent 70%);
+  background: radial-gradient(circle at 60% 40%, #1e3a8a, #7c3aed 55%, transparent 70%);
   animation: drift-b 32s ease-in-out infinite alternate;
 }
 @keyframes drift-a {
@@ -100,25 +96,25 @@ body::after {
 }
 @keyframes pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgb(190 24 93 / 0.45);
+    box-shadow: 0 0 0 0 rgb(124 58 237 / 0.45);
   }
   100% {
-    box-shadow: 0 0 0 14px rgb(190 24 93 / 0);
+    box-shadow: 0 0 0 14px rgb(124 58 237 / 0);
   }
 }
 
-/* Animated violet → fuchsia → rose gradient. White text on it keeps AA contrast (darkest-to-mid stops only). */
+/* Animated navy → indigo → bright purple gradient. White text on it keeps AA contrast (every stop is dark enough). */
 .bg-vivid {
-  background: linear-gradient(120deg, #5b21b6, #a21caf, #be123c, #6d28d9);
+  background: linear-gradient(120deg, #0b1f4d, #1e3a8a, #5b21b6, #7c3aed, #1e3a8a);
   background-size: 300% 300%;
   animation: gradient-shift 16s ease infinite;
   color: #fff;
 }
 .btn-vivid {
-  background: linear-gradient(120deg, #6d28d9, #a21caf 55%, #be185d);
+  background: linear-gradient(120deg, #1e3a8a, #5b21b6 50%, #7c3aed);
   background-size: 200% 200%;
   color: #fff;
-  box-shadow: 0 6px 16px rgb(109 40 217 / 0.35);
+  box-shadow: 0 6px 16px rgb(30 58 138 / 0.35);
   transition:
     transform 0.2s,
     box-shadow 0.2s,
@@ -128,7 +124,7 @@ body::after {
 }
 .btn-vivid:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgb(190 24 93 / 0.4);
+  box-shadow: 0 10px 24px rgb(124 58 237 / 0.4);
   background-position: 100% 50%;
 }
 .btn-vivid::after {
@@ -144,13 +140,13 @@ body::after {
   animation: shine 0.9s ease;
 }
 .text-gradient {
-  background: linear-gradient(100deg, #5b21b6, #a21caf 50%, #be185d);
+  background: linear-gradient(100deg, #0b1f4d, #4c1d95 50%, #7c3aed);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 .glass {
-  background: rgb(255 255 255 / 0.72);
+  background: rgb(255 255 255 / 0.9);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
   backdrop-filter: blur(14px) saturate(160%);
 }
@@ -181,7 +177,7 @@ body::after {
   margin-inline-end: 0.6rem;
   vertical-align: -0.15em;
   border-radius: 9999px;
-  background: linear-gradient(180deg, #6d28d9, #be185d);
+  background: linear-gradient(180deg, #7c3aed, #1e3a8a);
 }
 .sparkle {
   position: absolute;
@@ -217,4 +213,38 @@ body::after {
   .btn-vivid:hover {
     transform: none;
   }
+}
+
+/* ------------------------------------------------------------ brand details: navy → bright purple hairlines */
+.brand-line-bottom,
+.brand-line-top {
+  position: relative;
+}
+.brand-line-bottom::after,
+.brand-line-top::before {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  block-size: 3px;
+  background: linear-gradient(90deg, #0b1f4d, #1e3a8a 30%, #7c3aed 70%, #a78bfa);
+  pointer-events: none;
+}
+.brand-line-bottom::after {
+  inset-block-end: -1px;
+}
+.brand-line-top::before {
+  inset-block-start: -1px;
+}
+/* Cards on the white canvas: soft navy-tinted depth instead of flat grey. */
+.card-soft {
+  background: #fff;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+/* White is always the page background: no tinted drifting fields. */
+body::before,
+body::after {
+  display: none;
 }

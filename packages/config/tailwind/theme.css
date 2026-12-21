@@ -1,16 +1,16 @@
-/* Shomer design tokens — Tailwind v4 CSS-first theme (SPEC 1.3 + 7.2). Bright, colourful light theme. */
+/* Shomer design tokens — Tailwind v4 CSS-first theme (SPEC 1.3 + 7.2). White canvas with a navy-to-bright-purple brand. */
 @theme {
-  --color-bg: #f7f4ff;
+  --color-bg: #ffffff;
   --color-surface: #ffffff;
-  --color-surface-2: #efeaff;
-  --color-border: #ddd3f7;
+  --color-surface-2: #f1f4fc;
+  --color-border: #d9e0f0;
   --color-primary: #6d28d9;
   --color-primary-hover: #5b21b6;
-  --color-accent: #be185d;
-  --color-accent-2: #0e7490;
-  --color-text: #1e1b3a;
-  --color-text-2: #4b4770;
-  --color-muted: #625e85;
+  --color-accent: #7c3aed;
+  --color-accent-2: #1e3a8a;
+  --color-text: #0b1533;
+  --color-text-2: #3a4566;
+  --color-muted: #566080;
   --color-success: #15803d;
   --color-warning: #b45309;
   --color-danger: #b91c1c;
@@ -25,9 +25,9 @@
   --radius-md: 10px;
   --radius-lg: 16px;
 
-  --shadow-sm: 0 1px 3px rgb(76 29 149 / 0.12);
-  --shadow-md: 0 8px 22px rgb(76 29 149 / 0.16);
-  --shadow-lg: 0 20px 50px rgb(76 29 149 / 0.22);
+  --shadow-sm: 0 1px 3px rgb(11 31 77 / 0.12);
+  --shadow-md: 0 8px 22px rgb(11 31 77 / 0.16);
+  --shadow-lg: 0 20px 50px rgb(11 31 77 / 0.22);
 
   --spacing: 0.25rem; /* 4px base */
 

@@ -17,7 +17,7 @@ const config: ExpoConfig = {
   orientation: "default",
   userInterfaceStyle: "light",
   icon: "./assets/icon.png",
-  backgroundColor: "#F7F4FF",
+  backgroundColor: "#FFFFFF",
   ios: {
     bundleIdentifier: "app.shomer.mobile",
     buildNumber: "1",
@@ -32,7 +32,7 @@ const config: ExpoConfig = {
   android: {
     package: "app.shomer.mobile",
     versionCode: 1,
-    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#F7F4FF" },
+    adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#FFFFFF" },
     permissions: ["POST_NOTIFICATIONS"],
     // Release builds must never allow cleartext traffic; the dev client does.
     intentFilters: [
@@ -49,7 +49,7 @@ const config: ExpoConfig = {
     "expo-secure-store",
     "expo-localization",
     ["expo-video", { supportsBackgroundPlayback: true, supportsPictureInPicture: true }],
-    ["expo-notifications", { color: "#F2A93B" }],
+    ["expo-notifications", { color: "#7C3AED" }],
     // Chromecast via the default media receiver; discovery starts only after the first tap on the Cast button.
     [
       "react-native-google-cast",

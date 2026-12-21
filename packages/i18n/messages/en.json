@@ -795,7 +795,10 @@
       "rightsSummary": "Rights",
       "noRights": "No rights record yet.",
       "manageRights": "Manage rights",
-      "drm": "Protected playback (DRM): needs a licence server; no downloads"
+      "drm": "Protected playback (DRM): needs a licence server; no downloads",
+      "artDrop": "Drag an image here or choose one.",
+      "artBadType": "Use a JPEG, PNG or WebP image.",
+      "artTooLarge": "The image is larger than 10 MB."
     },
     "rights": {
       "title": "Rights",
@@ -1076,6 +1079,49 @@
       "statusCol": "Status",
       "updated": "Updated",
       "replied": "Reply sent."
+    },
+    "import": {
+      "link": "Import CSV",
+      "title": "Import titles from CSV",
+      "intro": "Create many draft titles at once (up to {max} rows). The file is checked first and nothing is saved until you choose Import. Imported titles are drafts: rights, video and publishing still follow the normal review steps.",
+      "columns": "Columns: slug, type, title (required); locale, year, age_rating, free, tagline, synopsis (optional). age_rating is all, 7, 10, 13 or 16. free is yes or no.",
+      "template": "Download a template",
+      "drop": "Drop a CSV file here, or choose one",
+      "chosen": "Selected: {name}",
+      "validate": "Check file",
+      "import": "Import valid rows",
+      "working": "Working…",
+      "line": "Line",
+      "slug": "Slug",
+      "result": "Result",
+      "okRow": "Valid",
+      "summaryValidate": "{valid} of {total} rows are valid. Nothing was saved.",
+      "summaryImport": "{created} titles created. {failed} failed. {valid} of {total} rows were valid.",
+      "unknownColumns": "Ignored columns",
+      "warnings": "Note",
+      "fileErrors": {
+        "EMPTY": "The file is empty.",
+        "NO_ROWS": "The file has a header but no rows.",
+        "TOO_MANY_ROWS": "Too many rows in one file.",
+        "MISSING_COLUMN": "A required column is missing (slug, type and title are required).",
+        "NO_FILE": "Choose a CSV file first.",
+        "FILE_TOO_LARGE": "The file is larger than 1 MB."
+      },
+      "rowErrors": {
+        "SLUG": "slug must be lowercase letters, digits and hyphens",
+        "SLUG_EXISTS": "slug already used by another title",
+        "SLUG_DUPLICATE": "slug repeated in this file",
+        "TYPE": "unknown type",
+        "TITLE": "title is required (200 characters max)",
+        "LOCALE": "invalid locale",
+        "YEAR": "year must be 1900–2100",
+        "AGE_RATING": "age_rating must be all, 7, 10, 13 or 16",
+        "FREE": "free must be yes or no",
+        "TAGLINE": "tagline is longer than 200 characters",
+        "SYNOPSIS": "synopsis is longer than 4000 characters",
+        "INSERT_FAILED": "could not be saved",
+        "KIDS_AGE_CAPPED": "kids titles are capped at age 10"
+      }
     }
   },
   "Billing": {
@@ -1529,8 +1575,24 @@
       "badType": "Use an MP4, MOV or MKV video file.",
       "tooLarge": "The file is larger than 5 GB.",
       "failed": "The upload failed. Check your connection and try again.",
-      "offline": "You are offline. Reconnect and try again."
-    }
+      "offline": "You are offline. Reconnect and try again.",
+      "drop": "Drag a video file here, or choose one",
+      "cancel": "Cancel upload",
+      "cancelled": "Upload cancelled.",
+      "retry": "Try again",
+      "remove": "Remove file",
+      "progress": "Upload progress"
+    },
+    "range": "Time range",
+    "lastDays": "Last {n} days",
+    "kpiViews": "Plays",
+    "kpiHours": "Hours watched",
+    "kpiViewers": "Viewers",
+    "chartLabel": "Plays per day, last {n} days",
+    "statsViews": "{views, plural, one {# play} other {# plays}}",
+    "colTitle": "Title",
+    "statsPrivacy": "Aggregated figures only; no viewer is identified. “Viewers” counts distinct profiles per title, so one person watching two titles counts twice.",
+    "exportCsv": "Download as CSV"
   },
   "Music": {
     "region": "Music player",

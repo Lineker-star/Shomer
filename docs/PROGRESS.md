@@ -222,6 +222,14 @@
 - Tests: DB test 16 (support, search log, overview, popular, screen-time column); e2e phase13. The demo-seed DB test now checks minimums because `pnpm seed:demo` adds titles.
 - Not built: CSV metadata import, partner view/watch-time statistics, email or push notification of support replies. The settings page already shows which providers are configured.
 
+## Phase 14 — CSV import, partner statistics, uploads, rebrand
+
+- [x] Admin → Titles → Import CSV: drag-and-drop a file (≤ 500 rows, ≤ 1 MB), "Check file" saves nothing and reports every problem by line, "Import valid rows" creates draft titles (translation + access rule included) and reports failures per row. Parser and validation live in packages/core with tests. Columns: slug, type, title (required); locale, year, age_rating, free, tagline, synopsis.
+- [x] Partner statistics: 7/30/90-day range, plays/hours/viewers, a per-day chart, a per-title table with names and status, and CSV download. Aggregated only; the figures come from partner-checked SQL functions. "By country" is not offered: playback does not record the viewer's country.
+- [x] Uploads: partner master upload now has drag and drop, a live progress bar, cancel, retry and file size display (direct to private storage as before). Admin artwork upload has drag and drop, instant preview and client-side type/size checks (the server still validates).
+- [x] Rebrand: white page background everywhere, navy → indigo → bright purple gradient for the hero, buttons, chart bars and accents (web, mobile theme, logo, share image, manifest). Tokens in packages/config/tailwind/theme.css. Contrast checks (axe) pass on the pages covered by the e2e suites.
+- Tests: core csv-import (7), DB test 17 (partner stats functions), e2e phase14. Demo artwork still uses the earlier multi-colour gradients; re-seeding in the new palette is not done.
+
 ## Next step
 
 - Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining work is verification with real services and devices (see each section) and owner account setup.

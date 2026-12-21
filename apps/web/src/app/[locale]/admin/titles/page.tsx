@@ -51,7 +51,12 @@ export default async function AdminTitles({ params, searchParams }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-fluid-xl font-semibold">{t("titles.title")}</h1>
         {ctx.has("super_admin", "content_admin") ? (
-          <ButtonLink href="/admin/titles/new">{t("titles.new")}</ButtonLink>
+          <div className="flex gap-2">
+            <ButtonLink href="/admin/titles/import" variant="secondary">
+              {t("import.link")}
+            </ButtonLink>
+            <ButtonLink href="/admin/titles/new">{t("titles.new")}</ButtonLink>
+          </div>
         ) : null}
       </div>
       <Flash locale={locale} ok={first(sp.ok)} err={first(sp.err)} />

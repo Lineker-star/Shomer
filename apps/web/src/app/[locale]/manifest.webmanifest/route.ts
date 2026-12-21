@@ -20,8 +20,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
     lang: locale,
     dir: meta.dir,
     display: "standalone",
-    background_color: "#0B1020",
-    theme_color: "#0B1020",
+    background_color: "#ffffff",
+    theme_color: "#1e3a8a",
     categories: ["entertainment", "lifestyle"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },

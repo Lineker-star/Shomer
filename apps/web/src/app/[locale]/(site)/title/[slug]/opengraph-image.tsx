@@ -25,11 +25,11 @@ export default async function OgImage({
         flexDirection: "column",
         justifyContent: "space-between",
         padding: 72,
-        background: "#0B1020",
-        color: "#F4F1EA",
+        background: "linear-gradient(135deg, #0b1f4d, #1e3a8a 55%, #6d28d9)",
+        color: "#ffffff",
       }}
     >
-      <div style={{ display: "flex", fontSize: 34, letterSpacing: 12, color: "#F2A93B" }}>
+      <div style={{ display: "flex", fontSize: 34, letterSpacing: 12, color: "#c4b5fd" }}>
         SHOMER
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
@@ -37,10 +37,10 @@ export default async function OgImage({
           {latin ? title : "Shomer"}
         </div>
         {d?.tagline && latin ? (
-          <div style={{ display: "flex", fontSize: 36, color: "#E8C77A" }}>{d.tagline}</div>
+          <div style={{ display: "flex", fontSize: 36, color: "#ddd6fe" }}>{d.tagline}</div>
         ) : null}
       </div>
-      <div style={{ display: "flex", fontSize: 28, color: "#9AA3B8" }}>
+      <div style={{ display: "flex", fontSize: 28, color: "#c7d2fe" }}>
         Guarding hearts. Transforming lives.
       </div>
     </div>,
