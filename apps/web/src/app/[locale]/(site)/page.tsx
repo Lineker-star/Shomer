@@ -9,6 +9,8 @@ import {
   getBecauseYouWatched,
   getContinueWatching,
   getHomeRails,
+  getNewEpisodesFromFollowed,
+  getPopularThisWeek,
   listCollections,
 } from "@/lib/catalog";
 import { getActiveProfile } from "@/lib/session";
@@ -35,6 +37,10 @@ export default async function HomePage({ params }: Props) {
   ]);
   const continueItems = profile ? await getContinueWatching(locale, profile) : [];
   const because = profile ? await getBecauseYouWatched(locale, profile) : null;
+  const [popular, freshEpisodes] = await Promise.all([
+    getPopularThisWeek(locale),
+    profile && !profile.isKids ? getNewEpisodesFromFollowed(locale, profile) : Promise.resolve([]),
+  ]);
 
   const heroCards = rails.ok
     ? [...rails.data.featured, ...rails.data.films, ...rails.data.newest]
@@ -137,6 +143,12 @@ export default async function HomePage({ params }: Props) {
               cards={because.cards}
               locale={locale}
             />
+          ) : null}
+          {freshEpisodes.length > 0 ? (
+            <CatalogRail title={t("Social.newEpisodes")} cards={freshEpisodes} locale={locale} />
+          ) : null}
+          {popular.length > 0 ? (
+            <CatalogRail title={t("Rails.popular")} cards={popular} locale={locale} />
           ) : null}
           <CatalogRail title={t("Rails.featured")} cards={rails.data.featured} locale={locale} />
           <CatalogRail

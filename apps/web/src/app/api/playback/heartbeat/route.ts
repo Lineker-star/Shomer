@@ -43,6 +43,22 @@ export async function POST(req: NextRequest) {
     .update(b.end ? { last_heartbeat_at: now, ended_at: now } : { last_heartbeat_at: now })
     .eq("id", ps.id);
 
+  // Screen-time limit reached mid-stream: end the session and tell the player.
+  if (!b.end && profile.isKids) {
+    const { data: lim } = await admin
+      .from("viewer_profiles")
+      .select("daily_limit_min")
+      .eq("id", profile.id)
+      .maybeSingle();
+    if (lim?.daily_limit_min != null) {
+      const { data: used } = await admin.rpc("profile_screen_seconds", { p_profile: profile.id });
+      if ((used ?? 0) >= lim.daily_limit_min * 60) {
+        await admin.from("playback_sessions").update({ ended_at: now }).eq("id", ps.id);
+        return apiError(403, "SCREEN_TIME_LIMIT");
+      }
+    }
+  }
+
   const position = Math.floor(b.positionS);
   const duration = b.durationS ? Math.floor(b.durationS) : null;
   const completed = isCompleted({ positionS: position, durationS: duration });

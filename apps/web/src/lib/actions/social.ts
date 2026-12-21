@@ -47,6 +47,33 @@ export async function toggleFollowAction(fd: FormData) {
   redirect(to);
 }
 
+/** Follow / unfollow a series for the active profile (new-episode rail). */
+export async function toggleFollowSeriesAction(fd: FormData) {
+  const slug = String(fd.get("slug") ?? "");
+  const { to, profile, db } = await ctx(fd, (l) => `/${l}/title/${SLUG.test(slug) ? slug : ""}`);
+  if (!SLUG.test(slug) || profile.isKids) redirect(to);
+  const { data: t } = (await publicClient()
+    ?.from("titles")
+    .select("id,type")
+    .eq("slug", slug)
+    .eq("status", "published")
+    .maybeSingle()) ?? { data: null };
+  if (t && (t.type === "series" || t.type === "kids_series")) {
+    if (fd.get("intent") === "unfollow")
+      await db.from("follows").delete().eq("profile_id", profile.id).eq("series_title_id", t.id);
+    else {
+      const { data: have } = await db
+        .from("follows")
+        .select("profile_id")
+        .eq("profile_id", profile.id)
+        .eq("series_title_id", t.id)
+        .maybeSingle();
+      if (!have) await db.from("follows").insert({ profile_id: profile.id, series_title_id: t.id });
+    }
+  }
+  redirect(to);
+}
+
 export async function createPlaylistAction(fd: FormData) {
   const { locale, db } = await ctx(fd, (l) => `/${l}/playlists`);
   const session = await getSession();

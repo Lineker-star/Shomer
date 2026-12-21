@@ -5,6 +5,7 @@ import { getActiveProfile } from "@/lib/session";
 import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogCard } from "@/components/CatalogCard";
 import { searchTitles } from "@/lib/catalog";
+import { logSearchMiss } from "@/lib/search-miss";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = {
@@ -32,6 +33,8 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const t = await getTranslations({ locale, namespace: "Search" });
   const common = await getTranslations({ locale, namespace: "Common" });
   const result = q.length >= 2 ? await searchTitles(locale, q) : null;
+  // Anonymous log of searches that found nothing (no account, IP or profile is stored).
+  if (result?.ok && result.data.length === 0 && q.length >= 3) await logSearchMiss(q, locale);
 
   return (
     <div className="grid gap-6">

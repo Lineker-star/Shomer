@@ -240,7 +240,11 @@ export function Player(props: {
         body,
         keepalive: true,
       }).then((r) => {
-        if (r.status === 410) {
+        if (r.status === 403) {
+          video.current?.pause();
+          setErrCode("SCREEN_TIME_LIMIT");
+          setState("error");
+        } else if (r.status === 410) {
           setErrCode("SESSION_ENDED");
           setState("error");
         }

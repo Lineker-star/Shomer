@@ -176,6 +176,22 @@ export async function ProfileForm({
         <span>{t("Profiles.dataSaver")}</span>
       </label>
 
+      <Field id="dailyLimit" label={t("Profiles.dailyLimit")} hint={t("Profiles.dailyLimitHint")}>
+        <select
+          id="dailyLimit"
+          name="dailyLimit"
+          defaultValue={profile?.dailyLimitMin ? String(profile.dailyLimitMin) : ""}
+          className={inputClass}
+        >
+          <option value="">{t("Profiles.noLimit")}</option>
+          {[30, 60, 90, 120, 180].map((m) => (
+            <option key={m} value={m}>
+              {t("Profiles.minutesPerDay", { n: m })}
+            </option>
+          ))}
+        </select>
+      </Field>
+
       <div>
         <SubmitButton>{isEdit ? t("Profiles.save") : t("Profiles.create")}</SubmitButton>
       </div>

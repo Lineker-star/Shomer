@@ -983,3 +983,41 @@ export async function setLiveReplayAction(fd: FormData) {
   if (error) return fail(locale, "/live", errorCode(error.message, error.code));
   return ok(locale, "/live", "saved");
 }
+
+// ------------------------------------------------------------------ support
+
+const SUPPORT: Role[] = ["super_admin", "support_agent"];
+
+export async function replyTicketAdminAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, SUPPORT);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const body = z.string().trim().min(1).max(5000).safeParse(fd.get("body"));
+  if (!id.success || !body.success) return fail(locale, "/support", "invalid");
+  const { error } = await ctx.db
+    .from("support_replies")
+    .insert({ ticket_id: id.data, author_id: ctx.session.userId, is_staff: true, body: body.data });
+  if (error)
+    return done(locale, "/support", { t: id.data, err: errorCode(error.message, error.code) });
+  await ctx.db
+    .from("support_tickets")
+    .update({
+      status: "pending",
+      assigned_to: ctx.session.userId,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id.data);
+  return done(locale, "/support", { t: id.data, ok: "ticketReplied" });
+}
+
+export async function setTicketStatusAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, SUPPORT);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const status = z.enum(["open", "pending", "resolved", "closed"]).safeParse(fd.get("status"));
+  if (!id.success || !status.success) return fail(locale, "/support", "invalid");
+  const { error } = await ctx.db
+    .from("support_tickets")
+    .update({ status: status.data, updated_at: new Date().toISOString() })
+    .eq("id", id.data);
+  if (error) return fail(locale, "/support", errorCode(error.message, error.code));
+  return done(locale, "/support", { t: id.data, ok: "ticketUpdated" });
+}

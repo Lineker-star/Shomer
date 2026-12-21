@@ -5,6 +5,7 @@ import { Notice } from "@/components/forms";
 import { ProfileForm } from "@/components/ProfileForm";
 import { first } from "@/lib/auth-errors";
 import { hasPin } from "@/lib/pin-server";
+import { userClient } from "@/lib/supabase-server";
 import { pageMetadata } from "@/lib/seo";
 import { getActiveProfile, listMyProfiles, requireSession } from "@/lib/session";
 
@@ -41,6 +42,23 @@ export default async function EditProfilePage({ params, searchParams }: Props) {
   const err = first(sp.error);
   const key = err ? (ERR[err] ?? "errGeneric") : null;
 
+  let recent: { id: number; at: string; secs: number; title: string }[] = [];
+  if (profile.isKids) {
+    const db = await userClient();
+    const { data } = await (db as NonNullable<typeof db>)
+      .from("watch_history")
+      .select("id,watched_at,seconds_watched,titles(original_title)")
+      .eq("profile_id", id)
+      .order("watched_at", { ascending: false })
+      .limit(20);
+    recent = (data ?? []).map((r) => ({
+      id: r.id,
+      at: r.watched_at,
+      secs: r.seconds_watched,
+      title: r.titles?.original_title ?? "",
+    }));
+  }
+
   return (
     <div className="mx-auto grid max-w-xl gap-5">
       <h1 className="text-fluid-xl font-semibold">{t("editTitle")}</h1>
@@ -51,6 +69,28 @@ export default async function EditProfilePage({ params, searchParams }: Props) {
         needsNewPin={!(await hasPin(session.userId))}
         isEdit
       />
+      {profile.isKids ? (
+        <section aria-labelledby="kids-activity" className="grid gap-2">
+          <h2 id="kids-activity" className="text-lg font-semibold">
+            {t("recentActivity")}
+          </h2>
+          {recent.length === 0 ? (
+            <p className="text-sm text-text-muted">{t("recentEmpty")}</p>
+          ) : (
+            <ul className="divide-y divide-border rounded-md border border-border bg-surface text-sm">
+              {recent.map((r) => (
+                <li key={r.id} className="flex justify-between gap-3 p-3">
+                  <span>{r.title}</span>
+                  <span className="text-text-muted">
+                    {new Date(r.at).toLocaleDateString(locale)} ·{" "}
+                    {t("minutesShort", { n: Math.max(1, Math.round(r.secs / 60)) })}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
     </div>
   );
 }

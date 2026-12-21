@@ -59,7 +59,8 @@ export type StartResult =
         | "NO_VIDEO"
         | "UNCONFIGURED"
         | "DRM_UNAVAILABLE"
-        | "DRM_NO_OFFLINE";
+        | "DRM_NO_OFFLINE"
+        | "SCREEN_TIME_LIMIT";
     };
 
 const DENY_STATUS: Partial<Record<DenyReason, number>> = {
@@ -251,6 +252,22 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   });
   if (!decision.allowed) {
     return { ok: false, status: DENY_STATUS[decision.reason] ?? 403, code: decision.reason };
+  }
+
+  // Kids screen-time limit (set by the guardian): enforced here, never on the client.
+  if (input.profile.isKids && input.action !== "download") {
+    const { data: lim } = await db
+      .from("viewer_profiles")
+      .select("daily_limit_min")
+      .eq("id", input.profile.id)
+      .maybeSingle();
+    if (lim?.daily_limit_min != null) {
+      const { data: used } = await db.rpc("profile_screen_seconds", {
+        p_profile: input.profile.id,
+      });
+      if ((used ?? 0) >= lim.daily_limit_min * 60)
+        return { ok: false, status: 403, code: "SCREEN_TIME_LIMIT" };
+    }
   }
 
   // Protected titles: no offline copies (offline DRM licences are not implemented) and never served without a DRM provider in production.

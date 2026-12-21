@@ -99,6 +99,7 @@ const profileSchema = z.object({
     .nullable(),
   autoplay: z.boolean(),
   dataSaver: z.boolean(),
+  dailyLimit: z.union([z.literal(null), z.number().int().min(10).max(600)]),
 });
 
 const opt = (v: FormDataEntryValue | null) => (typeof v === "string" && v !== "" ? v : null);
@@ -125,6 +126,7 @@ export async function saveProfileAction(fd: FormData) {
     subtitles: opt(fd.get("subtitles")),
     autoplay: fd.get("autoplay") === "on",
     dataSaver: fd.get("dataSaver") === "on",
+    dailyLimit: opt(fd.get("dailyLimit")) === null ? null : Number(fd.get("dailyLimit")),
   });
   if (!parsed.success) return back("generic");
   const v = parsed.data;
@@ -165,6 +167,7 @@ export async function saveProfileAction(fd: FormData) {
     subtitle_locale: v.subtitles,
     autoplay: v.autoplay,
     data_saver: v.dataSaver,
+    daily_limit_min: v.isKids ? v.dailyLimit : null,
     ...(becomesKids ? { guardian_confirmed_at: new Date().toISOString() } : {}),
   };
   if (id) {

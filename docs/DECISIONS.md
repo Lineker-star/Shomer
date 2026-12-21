@@ -259,3 +259,15 @@ A member gets their own `subscriptions` row (provider "group") with the owner's 
 ## ADR-0059 — Live chat is server-mediated polling
 
 No direct table access for viewers. Reads and writes go through an API that requires an open live session with a fresh heartbeat. Polling was chosen over Realtime to keep every access decision on the server. Kids profiles are excluded as for live events.
+
+## ADR-0060 — Screen time is measured from playback sessions
+
+Watch time for the limit is the span of today's playback sessions (start to end or last heartbeat), computed in SQL and checked by the server at session start and on every heartbeat. A paused player still counts until its session ends, which errs on the side of the child's limit. It is a guardian convenience, not a tamper-proof control on a shared device.
+
+## ADR-0061 — "Popular" is k-anonymous and never padded
+
+The popular rail comes from a function that returns a title only when at least 3 distinct non-kids profiles watched it for a minute in the last 7 days. Below that the rail is hidden rather than filled with invented numbers.
+
+## ADR-0062 — Search misses and support replies are server-written or RLS-scoped
+
+`search_misses` stores only the lowercase query and locale, is written with the service role and readable by content and analyst staff. Support replies are readable by the ticket owner and support staff; customers can only insert non-staff replies on their own open tickets.

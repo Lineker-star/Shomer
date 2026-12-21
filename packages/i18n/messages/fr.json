@@ -156,6 +156,7 @@
       "RATE_LIMITED": "Trop de tentatives. Patientez un instant puis réessayez.",
       "UNCONFIGURED": "La lecture n’est pas configurée sur ce serveur.",
       "SESSION_ENDED": "La lecture s’est arrêtée : ce flux a été lancé ailleurs ou a expiré.",
+      "SCREEN_TIME_LIMIT": "Le temps d’écran du jour est épuisé pour ce profil. Revenez demain.",
       "FORBIDDEN": "Ce lien de lecture n’est plus valide.",
       "UNSUPPORTED": "Votre navigateur ne peut pas lire cette vidéo.",
       "DRM_UNAVAILABLE": "La lecture protégée n’est pas encore disponible. Réessayez plus tard."
@@ -257,7 +258,8 @@
     "newest": "Nouveautés",
     "continue": "Reprendre la lecture",
     "removeProgress": "Retirer",
-    "progressLabel": "{percent} % regardé"
+    "progressLabel": "{percent} % regardé",
+    "popular": "Populaire cette semaine"
   },
   "Types": {
     "film": "Film",
@@ -526,7 +528,14 @@
       "wave": "Vague",
       "sun": "Soleil",
       "leaf": "Feuille"
-    }
+    },
+    "dailyLimit": "Temps d’écran quotidien",
+    "dailyLimitHint": "Profils enfants uniquement. La lecture s’arrête quand la limite du jour est atteinte.",
+    "noLimit": "Aucune limite",
+    "minutesPerDay": "{n} minutes par jour",
+    "recentActivity": "Visionnage récent",
+    "recentEmpty": "Rien n’a encore été regardé.",
+    "minutesShort": "{n} min"
   },
   "Account": {
     "title": "Mon Shomer",
@@ -577,7 +586,8 @@
     "pushEnabled": "Les notifications sont activées pour ce navigateur.",
     "pushDenied": "Les notifications sont bloquées dans les réglages du navigateur.",
     "pushUnsupported": "Ce navigateur ne prend pas en charge les notifications.",
-    "pushFailed": "Impossible d'activer les notifications. Réessayez."
+    "pushFailed": "Impossible d'activer les notifications. Réessayez.",
+    "supportLink": "Aide et assistance"
   },
   "MyList": {
     "title": "Ma liste",
@@ -628,7 +638,8 @@
       "vouchers": "Bons",
       "partners": "Partenaires",
       "live": "Événements en direct",
-      "promos": "Codes promo"
+      "promos": "Codes promo",
+      "support": "Assistance"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -691,7 +702,17 @@
       "inReview": "En revue",
       "pendingKids": "En attente de revue enfants",
       "pendingRights": "Droits en attente de revue",
-      "expiringRights": "Droits expirant sous 30 jours"
+      "expiringRights": "Droits expirant sous 30 jours",
+      "accounts": "Comptes",
+      "subscribers": "Abonnés actifs",
+      "sessions30": "Lectures (30 jours)",
+      "hours30": "Heures regardées (30 jours)",
+      "topTitles": "Les plus regardés (30 jours)",
+      "noViewing": "Aucun visionnage enregistré.",
+      "views": "{n} lectures",
+      "hoursShort": "{n} h",
+      "noResultSearches": "Recherches sans résultat",
+      "noMisses": "Aucune recherche vide enregistrée."
     },
     "titles": {
       "title": "Titres",
@@ -1033,6 +1054,28 @@
       "chatDisable": "Désactiver le chat",
       "chatHide": "Masquer",
       "chatHideBan": "Masquer et bannir l'auteur"
+    },
+    "support": {
+      "title": "Assistance",
+      "filter": "Filtrer les demandes",
+      "all": "Toutes",
+      "status": {
+        "open": "Ouverte",
+        "pending": "Répondue",
+        "resolved": "Résolue",
+        "closed": "Close"
+      },
+      "staff": "Assistance",
+      "customer": "Client",
+      "reply": "Répondre au client",
+      "send": "Envoyer la réponse",
+      "setStatus": "Statut",
+      "update": "Mettre à jour le statut",
+      "empty": "Aucune demande.",
+      "subject": "Objet",
+      "statusCol": "Statut",
+      "updated": "Mise à jour",
+      "replied": "Réponse envoyée."
     }
   },
   "Billing": {
@@ -1413,7 +1456,10 @@
     "kidsNoPlaylists": "Les listes de lecture ne sont pas disponibles sur les profils enfants.",
     "choosePlaylist": "Choisir une liste",
     "addToPlaylist": "Ajouter à la liste",
-    "becauseYouWatched": "Parce que vous avez regardé {title}"
+    "becauseYouWatched": "Parce que vous avez regardé {title}",
+    "newEpisodes": "Nouveaux épisodes des séries que vous suivez",
+    "followSeries": "Suivre la série",
+    "unfollowSeries": "Suivie"
   },
   "Partner": {
     "title": "Espace partenaire",
@@ -1558,6 +1604,34 @@
         "RATE_LIMITED": "Vous envoyez des messages trop vite.",
         "generic": "Votre message n'a pas pu être envoyé."
       }
+    }
+  },
+  "Support": {
+    "title": "Aide et assistance",
+    "intro": "Dites-nous ce qui ne va pas ou ce dont vous avez besoin. Nous répondons ici, sur cette page.",
+    "newTitle": "Nouvelle demande",
+    "subject": "Objet",
+    "message": "Comment pouvons-nous vous aider ?",
+    "submit": "Envoyer la demande",
+    "mine": "Mes demandes",
+    "empty": "Vous n’avez encore envoyé aucune demande.",
+    "reply": "Votre réponse",
+    "send": "Envoyer la réponse",
+    "you": "Vous",
+    "staff": "Assistance Shomer",
+    "closedNote": "Cette demande est close. Ouvrez-en une nouvelle si vous avez encore besoin d’aide.",
+    "created": "Votre demande a été envoyée.",
+    "replied": "Votre réponse a été envoyée.",
+    "status": {
+      "open": "Ouverte",
+      "pending": "Répondue",
+      "resolved": "Résolue",
+      "closed": "Close"
+    },
+    "err": {
+      "invalid": "Indiquez un objet (3 caractères min.) et un message (10 caractères min.).",
+      "rate": "Trop de demandes. Réessayez plus tard.",
+      "generic": "Une erreur s’est produite. Réessayez."
     }
   }
 }

@@ -777,6 +777,91 @@ export async function getBecauseYouWatched(
   return { title: toCard(seed, locale).title, cards: related.cards };
 }
 
+/** "Popular this week": real viewing only, k-anonymous in SQL (≥3 distinct non-kids profiles), never padded with fake data. */
+export async function getPopularThisWeek(rawLocale: string): Promise<CardModel[]> {
+  const locale = safe(rawLocale);
+  const db = publicClient();
+  if (!db) return [];
+  const { data: pop } = await db.rpc("popular_titles", { p_days: 7, p_min_viewers: 3 });
+  const ids = (pop ?? []).map((r) => r.title_id);
+  if (ids.length === 0) return [];
+  const profile = await getActiveProfile();
+  let q = db
+    .from("titles")
+    .select(`id,${CARD_SELECT}`)
+    .in("id", ids)
+    .eq("status", "published")
+    .is("deleted_at", null);
+  if (!showDemoContent()) q = q.eq("is_demo", false);
+  if (profile?.isKids) q = q.eq("is_kids_safe", true).eq("kids_review_status", "approved");
+  const { data } = await q;
+  const order = new Map(ids.map((id, i) => [id, i]));
+  const rows = ((data ?? []) as unknown as (TitleRow & { id: string })[])
+    .sort((x, y) => (order.get(x.id) ?? 0) - (order.get(y.id) ?? 0))
+    .map((r) => toCard(r, locale))
+    .filter((c) => allowedForProfile(c, profile));
+  return rows.slice(0, 12);
+}
+
+/** Series the active profile follows that got an episode in the last 30 days. */
+export async function getNewEpisodesFromFollowed(
+  rawLocale: string,
+  profile: ViewerProfile,
+): Promise<CardModel[]> {
+  const locale = safe(rawLocale);
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return [];
+  const { data: f } = await db
+    .from("follows")
+    .select("series_title_id")
+    .eq("profile_id", profile.id)
+    .not("series_title_id", "is", null);
+  const ids = (f ?? []).map((r) => r.series_title_id!).filter(Boolean);
+  if (ids.length === 0) return [];
+  const since = new Date(Date.now() - 30 * 86_400_000).toISOString();
+  const { data: eps } = await db
+    .from("episodes")
+    .select("series_seasons!inner(series_title_id)")
+    .eq("status", "published")
+    .gte("published_at", since)
+    .in("series_seasons.series_title_id", ids);
+  const fresh = [
+    ...new Set(
+      (eps ?? []).map(
+        (e) =>
+          (e as unknown as { series_seasons: { series_title_id: string } }).series_seasons
+            .series_title_id,
+      ),
+    ),
+  ];
+  if (fresh.length === 0) return [];
+  const { data } = await db
+    .from("titles")
+    .select(CARD_SELECT)
+    .in("id", fresh)
+    .eq("status", "published")
+    .is("deleted_at", null);
+  return ((data ?? []) as unknown as TitleRow[])
+    .map((r) => toCard(r, locale))
+    .filter((c) => allowedForProfile(c, profile));
+}
+
+export async function isFollowingSeries(profileId: string, slug: string): Promise<boolean> {
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return false;
+  const { data: t } = await db.from("titles").select("id").eq("slug", slug).maybeSingle();
+  if (!t) return false;
+  const { data } = await db
+    .from("follows")
+    .select("profile_id")
+    .eq("profile_id", profileId)
+    .eq("series_title_id", t.id)
+    .maybeSingle();
+  return Boolean(data);
+}
+
 export async function isFollowingArtist(profileId: string, artistSlug: string): Promise<boolean> {
   const { userClient } = await import("./supabase-server");
   const db = await userClient();

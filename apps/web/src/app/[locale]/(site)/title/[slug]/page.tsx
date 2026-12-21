@@ -6,7 +6,7 @@ import { Badge, Button, EpisodeList } from "@shomer/ui";
 import { decideAccess } from "@shomer/core";
 import { getLocaleMeta } from "@shomer/i18n";
 import { toggleListAction } from "@/lib/actions/mylist";
-import { addToPlaylistAction } from "@/lib/actions/social";
+import { addToPlaylistAction, toggleFollowSeriesAction } from "@/lib/actions/social";
 import { getActiveProfile, getSession } from "@/lib/session";
 import { userClient } from "@/lib/supabase-server";
 import { ButtonLink } from "@/components/ButtonLink";
@@ -17,6 +17,7 @@ import {
   getAlsoWatched,
   getRelated,
   getTitleDetail,
+  isFollowingSeries,
   isInMyList,
   listPlaylists,
   type TitleDetail,
@@ -135,6 +136,10 @@ export default async function TitlePage({ params }: Props) {
     );
   }
   const inList = profile ? await isInMyList(profile.id, d.slug) : false;
+  const followingSeries =
+    profile && !profile.isKids && (d.type === "series" || d.type === "kids_series")
+      ? await isFollowingSeries(profile.id, d.slug)
+      : false;
   const related = await getRelated(locale, d);
   const alsoWatched = await getAlsoWatched(locale, d.slug);
   const playlists =
@@ -283,6 +288,23 @@ export default async function TitlePage({ params }: Props) {
                 {tt("Common.addToList")}
               </Button>
             )}
+            {session &&
+            profile &&
+            !profile.isKids &&
+            (d.type === "series" || d.type === "kids_series") ? (
+              <form action={toggleFollowSeriesAction}>
+                <input type="hidden" name="locale" value={locale} />
+                <input type="hidden" name="slug" value={d.slug} />
+                <input
+                  type="hidden"
+                  name="intent"
+                  value={followingSeries ? "unfollow" : "follow"}
+                />
+                <Button type="submit" variant="secondary">
+                  {followingSeries ? tt("Social.unfollowSeries") : tt("Social.followSeries")}
+                </Button>
+              </form>
+            ) : null}
             {session && profile && !profile.isKids && d.type === "music_video" ? (
               <QueueButtons
                 single

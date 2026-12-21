@@ -65,6 +65,9 @@ export default async function AccountPage({ params, searchParams }: Props) {
         <div>
           <ButtonLink href="/account/billing" variant="secondary">
             {t("billingLink")}
+          </ButtonLink>{" "}
+          <ButtonLink href="/account/support" variant="secondary">
+            {t("supportLink")}
           </ButtonLink>
         </div>
       )}

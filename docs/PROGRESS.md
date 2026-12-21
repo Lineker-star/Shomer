@@ -211,6 +211,17 @@
 - [x] Demo content: `pnpm seed:demo` adds fictional films, a documentary, a teaching, a kids film, four artists and eight music videos, and generates original gradient artwork (poster, backdrop, artist portrait) for every demo title. Idempotent. The title page now shows the poster and backdrop.
 - Not built: offline DRM licences, Whisper captions, smart-TV app, emailing gifts (see Phase 12).
 
+## Phase 13 — screen time, support, insights
+
+- [x] Kids screen-time limit: a parent sets a daily limit (30–180 min) on a kids profile. The server refuses to start playback once today's watch time (from playback sessions, UTC day) reaches it, and the heartbeat ends the session mid-stream (player shows a message). A parent sees the kids profile's recent watching on the profile page. Not covered by an automated end-to-end test (only the DB function and the column constraint are tested).
+- [x] Support: Account → Help and support (tickets with replies) and Admin → Support (reply, change status). Staff replies are audited by role only through RLS; there is no email notification (no email provider).
+- [x] Admin dashboard: accounts, active subscribers, plays and hours watched (30 days), most watched titles, and the searches that found nothing. Figures come from a staff-only SQL function; everything shown is real data.
+- [x] "Popular this week" rail on the home page, shown only when at least 3 different non-kids profiles watched a title for 60 s or more. Empty catalogues or new installs simply do not show it.
+- [x] Follow a series (title page) and a "New episodes from series you follow" rail (episodes published in the last 30 days).
+- [x] Anonymous log of searches with no result (no account, IP or profile stored; throttled).
+- Tests: DB test 16 (support, search log, overview, popular, screen-time column); e2e phase13. The demo-seed DB test now checks minimums because `pnpm seed:demo` adds titles.
+- Not built: CSV metadata import, partner view/watch-time statistics, email or push notification of support replies. The settings page already shows which providers are configured.
+
 ## Next step
 
 - Owner: complete the setup in docs/LAUNCH.md and docs/MOBILE_RELEASES.md, then verify on a real device and with real R2/NotchPay. Remaining work is verification with real services and devices (see each section) and owner account setup.

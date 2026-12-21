@@ -1939,6 +1939,28 @@ export type Database = {
           },
         ];
       };
+      search_misses: {
+        Row: {
+          created_at: string;
+          id: number;
+          locale: string;
+          query: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          locale: string;
+          query: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          locale?: string;
+          query?: string;
+        };
+        Relationships: [];
+      };
       search_queries_anon: {
         Row: {
           day: string;
@@ -2096,6 +2118,42 @@ export type Database = {
             columns: ["title_id"];
             isOneToOne: false;
             referencedRelation: "titles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      support_replies: {
+        Row: {
+          author_id: string | null;
+          body: string;
+          created_at: string;
+          id: string;
+          is_staff: boolean;
+          ticket_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          author_id?: string | null;
+          body: string;
+          created_at?: string;
+          id?: string;
+          is_staff?: boolean;
+          ticket_id: string;
+        };
+        Update: {
+          author_id?: string | null;
+          body?: string;
+          created_at?: string;
+          id?: string;
+          is_staff?: boolean;
+          ticket_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "support_replies_ticket_id_fkey";
+            columns: ["ticket_id"];
+            isOneToOne: false;
+            referencedRelation: "support_tickets";
             referencedColumns: ["id"];
           },
         ];
@@ -2729,6 +2787,7 @@ export type Database = {
           autoplay: boolean;
           avatar: string | null;
           created_at: string;
+          daily_limit_min: number | null;
           data_saver: boolean;
           guardian_confirmed_at: string | null;
           id: string;
@@ -2746,6 +2805,7 @@ export type Database = {
           autoplay?: boolean;
           avatar?: string | null;
           created_at?: string;
+          daily_limit_min?: number | null;
           data_saver?: boolean;
           guardian_confirmed_at?: string | null;
           id?: string;
@@ -2762,6 +2822,7 @@ export type Database = {
           autoplay?: boolean;
           avatar?: string | null;
           created_at?: string;
+          daily_limit_min?: number | null;
           data_saver?: boolean;
           guardian_confirmed_at?: string | null;
           id?: string;
@@ -2975,6 +3036,7 @@ export type Database = {
       [_ in never]: never;
     };
     Functions: {
+      admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       also_watched: {
         Args: { p_min?: number; p_title: string };
         Returns: {
@@ -3093,6 +3155,14 @@ export type Database = {
           watch_seconds: number;
         }[];
       };
+      popular_titles: {
+        Args: { p_days?: number; p_min_viewers?: number };
+        Returns: {
+          title_id: string;
+          viewers: number;
+        }[];
+      };
+      profile_screen_seconds: { Args: { p_profile: string }; Returns: number };
       quote_promo: {
         Args: {
           p_account: string;

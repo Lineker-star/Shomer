@@ -156,6 +156,7 @@
       "RATE_LIMITED": "Too many attempts. Wait a moment and try again.",
       "UNCONFIGURED": "Playback is not configured on this server.",
       "SESSION_ENDED": "Playback stopped because this stream was started elsewhere or timed out.",
+      "SCREEN_TIME_LIMIT": "Today’s screen time for this profile is used up. Come back tomorrow.",
       "FORBIDDEN": "This stream link is no longer valid.",
       "UNSUPPORTED": "Your browser cannot play this video.",
       "DRM_UNAVAILABLE": "Protected playback is not available yet. Please try again later."
@@ -257,7 +258,8 @@
     "newest": "New",
     "continue": "Continue watching",
     "removeProgress": "Remove",
-    "progressLabel": "{percent}% watched"
+    "progressLabel": "{percent}% watched",
+    "popular": "Popular this week"
   },
   "Types": {
     "film": "Film",
@@ -526,7 +528,14 @@
       "wave": "Wave",
       "sun": "Sun",
       "leaf": "Leaf"
-    }
+    },
+    "dailyLimit": "Daily screen time",
+    "dailyLimitHint": "Kids profiles only. Playback stops when the daily limit is reached.",
+    "noLimit": "No limit",
+    "minutesPerDay": "{n} minutes per day",
+    "recentActivity": "Recent watching",
+    "recentEmpty": "Nothing watched yet.",
+    "minutesShort": "{n} min"
   },
   "Account": {
     "title": "My Shomer",
@@ -577,7 +586,8 @@
     "pushEnabled": "Notifications are on for this browser.",
     "pushDenied": "Notifications are blocked in your browser settings.",
     "pushUnsupported": "This browser doesn't support notifications.",
-    "pushFailed": "Could not turn on notifications. Try again."
+    "pushFailed": "Could not turn on notifications. Try again.",
+    "supportLink": "Help and support"
   },
   "MyList": {
     "title": "My List",
@@ -628,7 +638,8 @@
       "vouchers": "Vouchers",
       "partners": "Partners",
       "live": "Live events",
-      "promos": "Promo codes"
+      "promos": "Promo codes",
+      "support": "Support"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -691,7 +702,17 @@
       "inReview": "In review",
       "pendingKids": "Awaiting kids review",
       "pendingRights": "Rights awaiting review",
-      "expiringRights": "Rights expiring in 30 days"
+      "expiringRights": "Rights expiring in 30 days",
+      "accounts": "Accounts",
+      "subscribers": "Active subscribers",
+      "sessions30": "Playbacks (30 days)",
+      "hours30": "Hours watched (30 days)",
+      "topTitles": "Most watched (30 days)",
+      "noViewing": "No viewing recorded yet.",
+      "views": "{n} plays",
+      "hoursShort": "{n} h",
+      "noResultSearches": "Searches with no result",
+      "noMisses": "No empty searches recorded yet."
     },
     "titles": {
       "title": "Titles",
@@ -1033,6 +1054,28 @@
       "chatDisable": "Turn chat off",
       "chatHide": "Hide",
       "chatHideBan": "Hide and ban author"
+    },
+    "support": {
+      "title": "Support",
+      "filter": "Filter tickets",
+      "all": "All",
+      "status": {
+        "open": "Open",
+        "pending": "Answered",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "staff": "Support",
+      "customer": "Customer",
+      "reply": "Reply to the customer",
+      "send": "Send reply",
+      "setStatus": "Status",
+      "update": "Update status",
+      "empty": "No tickets.",
+      "subject": "Subject",
+      "statusCol": "Status",
+      "updated": "Updated",
+      "replied": "Reply sent."
     }
   },
   "Billing": {
@@ -1413,7 +1456,10 @@
     "kidsNoPlaylists": "Playlists are not available on Kids profiles.",
     "choosePlaylist": "Choose a playlist",
     "addToPlaylist": "Add to playlist",
-    "becauseYouWatched": "Because you watched {title}"
+    "becauseYouWatched": "Because you watched {title}",
+    "newEpisodes": "New episodes from series you follow",
+    "followSeries": "Follow series",
+    "unfollowSeries": "Following"
   },
   "Partner": {
     "title": "Partner portal",
@@ -1558,6 +1604,34 @@
         "RATE_LIMITED": "You are sending messages too fast.",
         "generic": "Your message could not be sent."
       }
+    }
+  },
+  "Support": {
+    "title": "Help and support",
+    "intro": "Tell us what went wrong or what you need. We answer here, on this page.",
+    "newTitle": "New request",
+    "subject": "Subject",
+    "message": "How can we help?",
+    "submit": "Send request",
+    "mine": "My requests",
+    "empty": "You have not sent any request yet.",
+    "reply": "Your reply",
+    "send": "Send reply",
+    "you": "You",
+    "staff": "Shomer support",
+    "closedNote": "This request is closed. Open a new one if you still need help.",
+    "created": "Your request was sent.",
+    "replied": "Your reply was sent.",
+    "status": {
+      "open": "Open",
+      "pending": "Answered",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "err": {
+      "invalid": "Please fill in a subject (3+ characters) and a message (10+ characters).",
+      "rate": "Too many requests. Please try again later.",
+      "generic": "Something went wrong. Please try again."
     }
   }
 }

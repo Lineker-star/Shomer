@@ -78,6 +78,7 @@ export const MODULE_ROLES: Record<string, Role[]> = {
   transactions: ["super_admin", "finance"],
   vouchers: ["super_admin", "finance"],
   promos: ["super_admin", "finance"],
+  support: ["super_admin", "support_agent"],
   audit: ["super_admin"],
   settings: ["super_admin"],
   partners: ["super_admin", "content_admin"],

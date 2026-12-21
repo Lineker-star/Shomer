@@ -19,6 +19,8 @@ export interface ViewerProfile {
   subtitleLocale: string | null;
   autoplay: boolean;
   dataSaver: boolean;
+  /** Guardian-set daily screen-time cap in minutes (kids profiles); null = no cap. */
+  dailyLimitMin: number | null;
 }
 
 export interface Session {
@@ -48,7 +50,7 @@ export const getSession = cache(async (): Promise<Session | null> => {
 });
 
 const PROFILE_SELECT =
-  "id,name,avatar,is_kids,max_age_rating,ui_locale,audio_locale,subtitle_locale,autoplay,data_saver";
+  "id,name,avatar,is_kids,max_age_rating,ui_locale,audio_locale,subtitle_locale,autoplay,data_saver,daily_limit_min";
 
 type Row = {
   id: string;
@@ -61,6 +63,7 @@ type Row = {
   subtitle_locale: string | null;
   autoplay: boolean;
   data_saver: boolean;
+  daily_limit_min: number | null;
 };
 
 export const toViewerProfile = (r: Row): ViewerProfile => ({
@@ -74,6 +77,7 @@ export const toViewerProfile = (r: Row): ViewerProfile => ({
   subtitleLocale: r.subtitle_locale,
   autoplay: r.autoplay,
   dataSaver: r.data_saver,
+  dailyLimitMin: r.daily_limit_min,
 });
 
 export const listMyProfiles = cache(async (): Promise<ViewerProfile[]> => {

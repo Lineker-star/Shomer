@@ -24,6 +24,8 @@ const OK_MESSAGE: Record<string, string> = {
   subsApproved: "video.subsApproved",
   partnerInvited: "partners.invited",
   reviewed: "partners.reviewed",
+  ticketReplied: "support.replied",
+  ticketUpdated: "support.updated",
 };
 
 /** Result banner driven by ?ok= / ?err= (set by the server actions). */
