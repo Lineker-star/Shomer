@@ -12,6 +12,7 @@ const svc = () =>
   });
 // Same derivation as lib/playback.ts outside production.
 const secret = () =>
+  process.env.PLAYBACK_JWT_SECRET ||
   createHash("sha256")
     .update(`shomer-dev-playback:${process.env.SUPABASE_SERVICE_ROLE_KEY}`)
     .digest("hex");

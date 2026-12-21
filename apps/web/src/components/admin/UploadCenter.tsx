@@ -100,16 +100,18 @@ export function UploadCenter({
     setRows((r) => [...r, ...added]);
   }
 
-  function put(url: string, f: File, id: number): Promise<void> {
+  function put(url: string, f: File, id: number, direct: boolean): Promise<void> {
     return new Promise((resolve, reject) => {
       const x = new XMLHttpRequest();
       xhrs.current.set(id, x);
       x.open("PUT", url);
-      x.setRequestHeader("apikey", anonKey);
-      x.setRequestHeader("authorization", `Bearer ${anonKey}`);
-      x.setRequestHeader("x-upsert", "false");
+      if (!direct) {
+        x.setRequestHeader("apikey", anonKey);
+        x.setRequestHeader("authorization", `Bearer ${anonKey}`);
+        x.setRequestHeader("x-upsert", "false");
+        x.setRequestHeader("cache-control", "max-age=3600");
+      }
       x.setRequestHeader("content-type", f.type);
-      x.setRequestHeader("cache-control", "max-age=3600");
       x.upload.onprogress = (e) =>
         e.lengthComputable && patch(id, { pct: Math.round((e.loaded / e.total) * 100) });
       x.onload = () =>
@@ -141,13 +143,16 @@ export function UploadCenter({
         titleId: string;
         assetId: string;
         path: string;
-        token: string;
-        bucket: string;
+        token?: string;
+        bucket?: string;
+        url?: string;
       };
       assetId = s.assetId;
       patch(r.id, { titleId: s.titleId });
-      const url = `${supabaseUrl}/storage/v1/object/upload/sign/${s.bucket}/${s.path.split("/").map(encodeURIComponent).join("/")}?token=${encodeURIComponent(s.token)}`;
-      await put(url, r.file, r.id);
+      const url =
+        s.url ??
+        `${supabaseUrl}/storage/v1/object/upload/sign/${s.bucket}/${s.path.split("/").map(encodeURIComponent).join("/")}?token=${encodeURIComponent(s.token ?? "")}`;
+      await put(url, r.file, r.id, Boolean(s.url));
       const done = await fetch("/api/admin/upload/complete", {
         method: "POST",
         headers: { "content-type": "application/json" },

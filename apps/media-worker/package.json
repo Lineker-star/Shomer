@@ -12,7 +12,8 @@
     "transcode": "node --experimental-strip-types src/transcode.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12"
+    "@types/node": "^26.6.12",
+    "wrangler": "^4.45.0"
   },
   "dependencies": {
     "@shomer/core": "workspace:*"

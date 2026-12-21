@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, apiOk, readJson, sameOrigin } from "@/lib/api";
+import { r2 } from "@/lib/r2";
 import { canUpload, STAFF_BUCKET, STAFF_PROVIDER } from "@/lib/staff-upload";
 import { adminClient } from "@/lib/supabase-server";
 
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
     .maybeSingle();
   if (
     !asset ||
-    asset.provider !== STAFF_PROVIDER ||
+    (asset.provider !== STAFF_PROVIDER && asset.provider !== "r2hls") ||
     !asset.r2_prefix ||
     asset.status !== "awaiting_upload"
   )
@@ -32,6 +33,19 @@ export async function POST(req: NextRequest) {
       .update({ status: "failed", error: "upload interrupted" })
       .eq("id", asset.id);
     return apiOk({ ok: true });
+  }
+  if (asset.provider === "r2hls") {
+    const store = r2();
+    if (!store) return apiError(503, "UNAVAILABLE");
+    const size = await store.masterSize(asset.r2_prefix);
+    if (!size) return apiError(404, "NOT_UPLOADED");
+    const { error: e1 } = await svc
+      .from("video_assets")
+      .update({ status: "queued", size_bytes: size })
+      .eq("id", asset.id);
+    const { error: e2 } = await svc.from("video_jobs").insert({ asset_id: asset.id });
+    if (e1 || e2) return apiError(500, "ERROR");
+    return apiOk({ ok: true, size });
   }
   const slash = asset.r2_prefix.lastIndexOf("/");
   const dir = asset.r2_prefix.slice(0, slash);

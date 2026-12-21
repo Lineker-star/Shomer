@@ -278,3 +278,11 @@
 
 - `GetTheApp` adds "Install on Android" and "Install on iPhone / iPad" to the landing hero and the top of `/download`. A published Play Store, APK or App Store link opens directly. Without one, Android fires the browser's install prompt and iOS shows the Safari "Add to Home Screen" steps. Once installed, it shows "installed" instead.
 - Installed (standalone) mode hides install prompts and uses native-style touch behaviour. e2e `get-app.spec.ts` covers it.
+
+### Phase 17c — upload to R2 and automatic conversion
+
+- Staff uploads go straight from the browser to the private R2 `masters` bucket with a one-hour signed URL (`lib/r2.ts`; falls back to Supabase Storage when R2 is not configured). Completing an upload queues a `video_jobs` row.
+- `services/transcoder/src/runner.ts` (run `pnpm --filter @shomer/transcoder start`, or `run once`) claims jobs, downloads the master, runs FFmpeg (`apps/media-worker/src/transcode.ts`), uploads HLS to the R2 `media` bucket under `assets/<id>/` and marks the asset ready. Audio files are converted audio-only.
+- Verified live: an 8 s test clip uploaded with a signed URL, converted, and served through the deployed media worker (master, variant, segment and thumbnails all 200, correct CORS). Test data was removed afterwards.
+- Not verified: the browser upload through the admin screen against R2 (the e2e server uses Supabase Storage), AES-128 encryption (off by default), large files, and the worker's production origin.
+- Owner steps: R2 CORS on `shomer-masters` must list the site's origin (done for localhost 3000-3004 with `wrangler r2 bucket cors set`); add the production origin when deploying.

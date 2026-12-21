@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, apiOk, readJson, sameOrigin } from "@/lib/api";
+import { r2 } from "@/lib/r2";
 import { rateLimit } from "@/lib/ratelimit";
 import { getSession } from "@/lib/session";
 import {
@@ -92,14 +93,15 @@ export async function POST(req: NextRequest) {
     if (!titleId) return apiError(409, "SLUG_TAKEN");
   }
 
-  const path = `titles/${titleId}/${randomUUID()}.${STAFF_TYPES[b.contentType]}`;
+  const store = r2();
+  const path = `${store ? "masters/" : ""}titles/${titleId}/${randomUUID()}.${STAFF_TYPES[b.contentType]}`;
   const { data: asset, error: aerr } = await svc
     .from("video_assets")
     .insert({
       title_id: titleId,
       kind: "main",
       status: "awaiting_upload",
-      provider: STAFF_PROVIDER,
+      provider: store ? "r2hls" : STAFF_PROVIDER,
       r2_prefix: path,
       source_filename: b.filename.slice(0, 255),
       size_bytes: b.size,
@@ -109,6 +111,11 @@ export async function POST(req: NextRequest) {
   if (aerr || !asset) {
     console.error("staff upload: asset insert failed", aerr?.code, aerr?.message);
     return apiError(500, "ERROR");
+  }
+  if (store) {
+    // Cloudflare R2: the browser uploads straight to the private masters bucket with a one-hour signed URL.
+    const url = await store.presignPut(path, b.contentType);
+    return apiOk({ titleId, slug, assetId: asset.id, path, url });
   }
   const { data: signed, error } = await svc.storage.from(STAFF_BUCKET).createSignedUploadUrl(path);
   if (error || !signed) {

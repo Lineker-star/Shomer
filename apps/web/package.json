@@ -12,6 +12,8 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1194.0",
+    "@aws-sdk/s3-request-presigner": "^3.1194.0",
     "@shomer/core": "workspace:*",
     "@shomer/db": "workspace:*",
     "@shomer/i18n": "workspace:*",

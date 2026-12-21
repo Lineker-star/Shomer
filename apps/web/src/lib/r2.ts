@@ -1,0 +1,38 @@
+import "server-only";
+import { HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
+
+/** Cloudflare R2 over its S3 API. Returns null when R2 is not configured (callers fall back or refuse). */
+export function r2() {
+  const account = process.env.R2_ACCOUNT_ID?.trim();
+  const accessKeyId = process.env.R2_ACCESS_KEY_ID?.trim();
+  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY?.trim();
+  const masters = process.env.R2_BUCKET_MASTERS?.trim();
+  if (!account || !accessKeyId || !secretAccessKey || !masters) return null;
+  const client = new S3Client({
+    region: "auto",
+    endpoint: `https://${account}.r2.cloudflarestorage.com`,
+    credentials: { accessKeyId, secretAccessKey },
+  });
+  return {
+    masters,
+    /** One short-lived PUT URL (R2 allows up to 5 GiB in a single PUT). */
+    presignPut: (key: string, contentType: string) =>
+      getSignedUrl(
+        client,
+        new PutObjectCommand({ Bucket: masters, Key: key, ContentType: contentType }),
+        {
+          expiresIn: 3600,
+        },
+      ),
+    /** Size of an uploaded master, or null when it does not exist. */
+    masterSize: async (key: string) => {
+      try {
+        const h = await client.send(new HeadObjectCommand({ Bucket: masters, Key: key }));
+        return Number(h.ContentLength ?? 0);
+      } catch {
+        return null;
+      }
+    },
+  };
+}

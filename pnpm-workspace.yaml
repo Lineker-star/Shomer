@@ -10,6 +10,7 @@ allowBuilds:
   supabase: true
   "@parcel/watcher": false
   "@swc/core": false
+  workerd: true
 
 # Security: Next pins an old postcss (build-time CSS tooling) with published advisories; use the patched line.
 overrides:

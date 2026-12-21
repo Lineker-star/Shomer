@@ -26,6 +26,9 @@ export default defineConfig({
       E2E_NO_RATELIMIT: "1",
       // The secret admin door (set in .env.local for real use) would 404 the admin pages under test.
       ADMIN_SECRET_PATH: "",
+      // Tests must not write to the real R2 buckets: uploads fall back to Supabase Storage.
+      R2_ACCOUNT_ID: "",
+      VIDEO_PROVIDER: "mock",
       CRON_SECRET: "e2e-cron-secret-0123456789abcdef",
     },
   },
