@@ -3,6 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ContinueRail } from "@/components/ContinueRail";
 import { CatalogRail } from "@/components/CatalogRail";
+import { GetTheApp } from "@/components/GetTheApp";
 import { InstallSection } from "@/components/InstallSection";
 import { Link } from "@/i18n/navigation";
 import {
@@ -50,6 +51,10 @@ export default async function HomePage({ params }: Props) {
         )
         .slice(0, 3)
     : [];
+  const https = (v: string | undefined) => (v && /^https:\/\//.test(v) ? v : null);
+  const androidUrl =
+    https(process.env.NEXT_PUBLIC_PLAY_STORE_URL) ?? https(process.env.NEXT_PUBLIC_ANDROID_APK_URL);
+  const iosUrl = https(process.env.NEXT_PUBLIC_APP_STORE_URL);
   const benefits = [1, 2, 3, 4, 5] as const;
   const faqs = [1, 2, 3, 4] as const;
 
@@ -98,6 +103,10 @@ export default async function HomePage({ params }: Props) {
               >
                 {t("Home.ctaKids")}
               </Link>
+            </div>
+            <div className="hide-in-app grid gap-2">
+              <p className="font-semibold text-white">{t("Download.getTitle")}</p>
+              <GetTheApp tone="hero" androidUrl={androidUrl} iosUrl={iosUrl} />
             </div>
           </div>
           {heroCards.length > 0 ? (

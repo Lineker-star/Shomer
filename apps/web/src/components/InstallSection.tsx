@@ -33,7 +33,7 @@ export function InstallSection() {
   return (
     <section
       aria-labelledby="install"
-      className="grid gap-3 rounded-lg border border-border bg-surface p-6"
+      className="hide-in-app grid gap-3 rounded-lg border border-border bg-surface p-6"
     >
       <h2 id="install" className="text-fluid-lg font-semibold">
         {t("title")}

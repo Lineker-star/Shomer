@@ -273,3 +273,8 @@
 - Playwright: the full run hit network time-outs against the hosted dev database, so the failing specs were rerun on a clean `.next`. Admin, commerce, phase13, phase14, phase16 and public specs pass.
 - Found and fixed: with `ADMIN_SECRET_PATH` set in `.env.local`, the e2e server returned 404 for every admin page. `playwright.config.ts` now blanks it for the test server only.
 - Not verified: anything on a real phone or tablet, native Android/iOS builds, payments, DRM, live, Google sign-in, SMS and Web Push against real services.
+
+### Phase 17b — install buttons on the landing page
+
+- `GetTheApp` adds "Install on Android" and "Install on iPhone / iPad" to the landing hero and the top of `/download`. A published Play Store, APK or App Store link opens directly. Without one, Android fires the browser's install prompt and iOS shows the Safari "Add to Home Screen" steps. Once installed, it shows "installed" instead.
+- Installed (standalone) mode hides install prompts and uses native-style touch behaviour. e2e `get-app.spec.ts` covers it.

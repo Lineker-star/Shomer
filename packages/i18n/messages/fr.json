@@ -1777,6 +1777,23 @@
     "androidSoon": "L’application Android n’est pas encore publiée. Vous pouvez déjà installer l’application web ci-dessous.",
     "appStore": "Télécharger sur l’App Store",
     "iosSoon": "L’application iPhone et iPad n’est pas encore publiée. Vous pouvez déjà ajouter l’application web à l’écran d’accueil (Safari → Partager → Sur l’écran d’accueil).",
-    "webAppNote": "En attendant la publication des applications, l’application web installable ci-dessous fonctionne sur tous les téléphones, tablettes et ordinateurs."
+    "webAppNote": "En attendant la publication des applications, l’application web installable ci-dessous fonctionne sur tous les téléphones, tablettes et ordinateurs.",
+    "getTitle": "Obtenez l’application Shomer",
+    "getBody": "Installez-la sur votre téléphone ou tablette. Elle s’ouvre en plein écran, fonctionne comme une application classique et vous garde connecté.",
+    "forAndroid": "Installer sur Android",
+    "forIos": "Installer sur iPhone / iPad",
+    "installed": "Shomer est installée sur cet appareil.",
+    "installing": "Installation…",
+    "stepsTitle": "Installer Shomer",
+    "stepsAndroid1": "Ouvrez cette page dans Chrome.",
+    "stepsAndroid2": "Touchez le menu ⋮, puis « Installer l’application » (ou « Ajouter à l’écran d’accueil »).",
+    "stepsAndroid3": "Ouvrez Shomer depuis votre écran d’accueil.",
+    "stepsIos1": "Ouvrez cette page dans Safari.",
+    "stepsIos2": "Touchez le bouton Partager (le carré avec une flèche).",
+    "stepsIos3": "Choisissez « Sur l’écran d’accueil », puis touchez Ajouter.",
+    "stepsIos4": "Ouvrez Shomer depuis votre écran d’accueil.",
+    "stepsNote": "Les versions des boutiques seront annoncées ici dès leur publication.",
+    "close": "Fermer",
+    "openSafari": "Sur iPhone et iPad, l’installation ne fonctionne que depuis Safari."
   }
 }

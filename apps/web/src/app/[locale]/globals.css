@@ -255,6 +255,18 @@ html {
   -webkit-text-size-adjust: 100%;
 }
 @media (display-mode: standalone) {
+  /* Installed app: no install prompts (legal links stay in the footer), native-style touch behaviour. */
+  .hide-in-app {
+    display: none !important;
+  }
+  img,
+  a {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+  }
+  main {
+    padding-block-start: env(safe-area-inset-top);
+  }
   body {
     overscroll-behavior-y: none;
     -webkit-user-select: none;

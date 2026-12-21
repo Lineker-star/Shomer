@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { GetTheApp } from "@/components/GetTheApp";
 import { InstallSection } from "@/components/InstallSection";
 import { pageMetadata } from "@/lib/seo";
 
@@ -32,6 +33,8 @@ export default async function DownloadPage({ params }: Props) {
         <h1 className="text-fluid-xl font-semibold">{t("title")}</h1>
         <p className="max-w-prose text-text-2">{t("intro")}</p>
       </header>
+
+      <GetTheApp androidUrl={play ?? apk} iosUrl={store} />
 
       <div className="grid gap-4 md:grid-cols-2">
         <section aria-labelledby="dl-android" className="card-soft grid content-start gap-3 p-5">

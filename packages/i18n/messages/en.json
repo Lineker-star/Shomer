@@ -1777,6 +1777,23 @@
     "androidSoon": "The Android app is not published yet. You can already install the web app below.",
     "appStore": "Download on the App Store",
     "iosSoon": "The iPhone and iPad app is not published yet. You can already add the web app to your Home Screen (Safari → Share → Add to Home Screen).",
-    "webAppNote": "Until the store apps are published, the installable web app below works on every phone, tablet and computer."
+    "webAppNote": "Until the store apps are published, the installable web app below works on every phone, tablet and computer.",
+    "getTitle": "Get the Shomer app",
+    "getBody": "Install it on your phone or tablet. It opens full-screen, works like any other app and keeps you signed in.",
+    "forAndroid": "Install on Android",
+    "forIos": "Install on iPhone / iPad",
+    "installed": "Shomer is installed on this device.",
+    "installing": "Installing…",
+    "stepsTitle": "Install Shomer",
+    "stepsAndroid1": "Open this page in Chrome.",
+    "stepsAndroid2": "Tap the ⋮ menu, then “Install app” (or “Add to Home screen”).",
+    "stepsAndroid3": "Open Shomer from your home screen.",
+    "stepsIos1": "Open this page in Safari.",
+    "stepsIos2": "Tap the Share button (the square with an arrow).",
+    "stepsIos3": "Choose “Add to Home Screen”, then tap Add.",
+    "stepsIos4": "Open Shomer from your home screen.",
+    "stepsNote": "Store versions of the app are announced here when they are published.",
+    "close": "Close",
+    "openSafari": "On iPhone and iPad, installing only works from Safari."
   }
 }
