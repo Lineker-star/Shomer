@@ -21,7 +21,11 @@ const nextConfig: NextConfig = {
       isDev: process.env.NODE_ENV !== "production",
       supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL,
       mediaOrigin: process.env.MEDIA_WORKER_URL,
-      extraConnect: [process.env.NEXT_PUBLIC_POSTHOG_HOST ?? ""].filter(Boolean),
+      // Browser uploads go straight to the private R2 masters bucket with a signed URL.
+      extraConnect: [
+        process.env.NEXT_PUBLIC_POSTHOG_HOST ?? "",
+        process.env.R2_ACCOUNT_ID ? "https://*.r2.cloudflarestorage.com" : "",
+      ].filter(Boolean),
     });
     return [
       { source: "/:path*", headers: hdrs },

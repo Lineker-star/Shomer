@@ -12,7 +12,7 @@ const schema = z.object({
     z.enum(["development", "staging", "production"]).default("development"),
   ),
   NEXT_PUBLIC_APP_URL: z.preprocess(empty, z.url().default("http://localhost:3000")),
-  NEXT_PUBLIC_APP_NAME: z.preprocess(empty, z.string().default("Shomer")),
+  NEXT_PUBLIC_APP_NAME: z.preprocess(empty, z.string().default("Shomerr")),
   NEXT_PUBLIC_DEFAULT_LOCALE: z.preprocess(empty, z.enum(LOCALE_CODES).default("en")),
   NEXT_PUBLIC_ENABLED_LOCALES: z.preprocess(empty, z.string().default(LOCALE_CODES.join(","))),
   ALLOW_DEMO_CONTENT: z.preprocess(empty, z.enum(["true", "false"]).default("false")),
@@ -63,6 +63,7 @@ const schema = z.object({
   CINETPAY_SECRET_KEY: str(),
 
   RESEND_API_KEY: str(),
+  ADMIN_EMAIL_2FA: str(),
   EMAIL_FROM: str(),
 
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: str(),

@@ -29,7 +29,10 @@ export default async function Security({ params, searchParams }: Props) {
   if (!verified) {
     for (const f of factors?.all ?? [])
       if (f.status === "unverified") await db.auth.mfa.unenroll({ factorId: f.id });
-    const { data } = await db.auth.mfa.enroll({ factorType: "totp", friendlyName: "Shomer admin" });
+    const { data } = await db.auth.mfa.enroll({
+      factorType: "totp",
+      friendlyName: "Shomerr admin",
+    });
     if (data) enrol = { id: data.id, qr: data.totp.qr_code, secret: data.totp.secret };
   }
 

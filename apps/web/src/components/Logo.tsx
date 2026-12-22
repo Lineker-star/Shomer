@@ -1,4 +1,4 @@
-/** Original Shomer mark: a watchtower lamp with a flame (the watchman's light). */
+/** Original Shomerr mark: a watchtower lamp with a flame (the watchman's light). */
 export function LogoMark({ size = 48, title }: { size?: number; title?: string }) {
   return (
     <svg
@@ -33,7 +33,7 @@ export function LogoMark({ size = 48, title }: { size?: number; title?: string }
 export function Wordmark({ className = "" }: { className?: string }) {
   return (
     <span className={`font-semibold uppercase tracking-[0.35em] ${className}`} dir="ltr">
-      Shomer
+      Shomerr
     </span>
   );
 }

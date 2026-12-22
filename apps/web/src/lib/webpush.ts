@@ -101,7 +101,7 @@ export async function pushPendingNotifications(): Promise<number> {
     const text = msgs.Notifications?.messages?.[key];
     if (!text) continue;
     const ok = await sendPushToAccount(n.account_id, {
-      title: "Shomer",
+      title: "Shomerr",
       body: text,
       url: `/${locale}/notifications`,
       tag: n.id,

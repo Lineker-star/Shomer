@@ -11,8 +11,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
   const t = await getTranslations({ locale, namespace: "Nav" });
   const meta = getLocaleMeta(locale);
   const manifest = {
-    name: "Shomer",
-    short_name: "Shomer",
+    name: "Shomerr",
+    short_name: "Shomerr",
     description: (await getTranslations({ locale, namespace: "Meta" }))("description"),
     id: `/${locale}`,
     start_url: `/${locale}?source=pwa`,

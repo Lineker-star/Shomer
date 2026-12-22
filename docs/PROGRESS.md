@@ -286,3 +286,10 @@
 - Verified live: an 8 s test clip uploaded with a signed URL, converted, and served through the deployed media worker (master, variant, segment and thumbnails all 200, correct CORS). Test data was removed afterwards.
 - Not verified: the browser upload through the admin screen against R2 (the e2e server uses Supabase Storage), AES-128 encryption (off by default), large files, and the worker's production origin.
 - Owner steps: R2 CORS on `shomer-masters` must list the site's origin (done for localhost 3000-3004 with `wrangler r2 bucket cors set`); add the production origin when deploying.
+
+### Phase 18 — rebrand to Shomerr, admin email 2FA, upload fix
+
+- Visible brand is now **Shomerr** (site shomerr.site). Internal identifiers (`@shomer/*` packages, cookies, storage keys, bucket names) keep the old spelling on purpose.
+- Admin email second factor: with `ADMIN_EMAIL_2FA=true` every admin page and `/api/admin/*` route needs a 6-digit code emailed to the admin (table `admin_email_codes`, 10-minute codes, 5 tries, 8-hour verified cookie). Needs `RESEND_API_KEY`; without it the admin sees "email not set up" (fail closed).
+- Fixed: the Content-Security-Policy blocked browser uploads to R2 (`connect-src`). A real browser upload (Playwright, real R2, real converter) now goes queued → converted → ready.
+- Fixed: the `security_audit` migration had never been applied remotely; it now drops and recreates the function.

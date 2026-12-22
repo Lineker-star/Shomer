@@ -124,7 +124,7 @@ test("PWA: manifest, icons, service worker and offline page are served", async (
   expect(res.status()).toBe(200);
   const m = await res.json();
   expect(m).toMatchObject({
-    name: "Shomer",
+    name: "Shomerr",
     display: "standalone",
     lang: "fr",
     start_url: "/fr?source=pwa",

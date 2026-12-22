@@ -181,7 +181,7 @@ export async function startCheckout(
     const minor = refs?.[req.currency]?.minor;
     if (!minor || minor <= 0) throw new BillingError("NO_PRICE");
     amountMinor = minor;
-    description = rule.titles?.original_title ?? "Shomer";
+    description = rule.titles?.original_title ?? "Shomerr";
     metadata.title_id = req.titleId;
     metadata.rental_hours = rule.rental_hours ?? 48;
     target = req.titleId;

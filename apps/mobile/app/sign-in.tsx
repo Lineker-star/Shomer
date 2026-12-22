@@ -66,7 +66,7 @@ export default function SignIn() {
 
   return (
     <View style={[s.screen, s.pad, { gap: 12 }]}>
-      <Text style={s.h1}>Shomer</Text>
+      <Text style={s.h1}>Shomerr</Text>
       {!configured ? <Text style={{ color: c.danger }}>{t("notConfigured")}</Text> : null}
       <TextInput
         style={s.input}

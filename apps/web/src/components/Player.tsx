@@ -375,7 +375,7 @@ export function Player(props: {
   // Media Session (lock-screen metadata on mobile browsers).
   useEffect(() => {
     if (!("mediaSession" in navigator) || !meta) return;
-    navigator.mediaSession.metadata = new MediaMetadata({ title: props.title, artist: "Shomer" });
+    navigator.mediaSession.metadata = new MediaMetadata({ title: props.title, artist: "Shomerr" });
     navigator.mediaSession.setActionHandler("play", () => void video.current?.play());
     navigator.mediaSession.setActionHandler("pause", () => video.current?.pause());
     navigator.mediaSession.setActionHandler("seekbackward", () => seekBy(-10));

@@ -1,6 +1,7 @@
 -- Self-check used by tests and by the owner: lists public tables without row-level security and
 -- public tables where the anonymous role holds write privileges. Both lists must be empty.
-create or replace function public.security_audit()
+drop function if exists public.security_audit();
+create function public.security_audit()
 returns table (issue text, relation text)
 language sql stable security definer set search_path = public, pg_catalog as $$
   select 'rls_disabled'::text, c.relname::text

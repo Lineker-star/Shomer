@@ -25,7 +25,7 @@ export function pageMetadata(opts: {
     title,
     description,
     alternates: { canonical: `/${locale}${path}`, languages },
-    openGraph: { title, description, type, url: `/${locale}${path}`, siteName: "Shomer", locale },
+    openGraph: { title, description, type, url: `/${locale}${path}`, siteName: "Shomerr", locale },
     twitter: { card: "summary_large_image", title, description },
     robots: noindex ? { index: false, follow: true } : undefined,
   };

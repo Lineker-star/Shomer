@@ -7,10 +7,10 @@ import type { ExpoConfig } from "expo/config";
  * Deep links: `shomer://` plus Android App Links and iOS universal links for https://$APP_LINK_HOST (the web app serves
  * /.well-known/assetlinks.json and /.well-known/apple-app-site-association once ANDROID_CERT_SHA256 / APPLE_TEAM_ID are set).
  */
-const host = process.env.APP_LINK_HOST ?? "shomer.example.com";
+const host = process.env.APP_LINK_HOST ?? "shomerr.site";
 
 const config: ExpoConfig = {
-  name: "Shomer",
+  name: "Shomerr",
   slug: "shomer",
   version: "0.1.0",
   scheme: "shomer",

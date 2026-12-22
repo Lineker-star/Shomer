@@ -1,4 +1,4 @@
-/* Shomer service worker — app shell + static assets ONLY (SPEC 9.12).
+/* Shomerr service worker — app shell + static assets ONLY (SPEC 9.12).
  * It never caches API responses, Supabase calls, playback tokens or video segments:
  * only same-origin GET requests for /_next/static, /icons and the per-locale offline page. */
 const VERSION = "v1";
@@ -82,7 +82,7 @@ self.addEventListener("push", (event) => {
   } catch {
     data = {};
   }
-  const title = typeof data.title === "string" ? data.title.slice(0, 80) : "Shomer";
+  const title = typeof data.title === "string" ? data.title.slice(0, 80) : "Shomerr";
   const options = {
     body: typeof data.body === "string" ? data.body.slice(0, 200) : "",
     icon: "/icons/icon-192.png",

@@ -26,7 +26,7 @@ export async function registerDevice(isKids: boolean): Promise<void> {
     }
     const res = await api<{ deviceId: string }>("/api/me/device", {
       deviceId: saved,
-      name: `Shomer app · ${Platform.OS}`,
+      name: `Shomerr app · ${Platform.OS}`,
       platform: "android",
       pushToken,
     });

@@ -47,7 +47,7 @@ test.describe("support tickets", () => {
     await cu.goto("/en/account/support");
     await cu.getByRole("link", { name: subject }).click();
     await expect(cu.getByText("Please update the app and try again.")).toBeVisible();
-    await expect(cu.getByText("Shomer support").first()).toBeVisible();
+    await expect(cu.getByText("Shomerr support").first()).toBeVisible();
     await cu.close();
     await ag.close();
   });

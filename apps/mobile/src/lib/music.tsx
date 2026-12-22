@@ -116,8 +116,8 @@ export function MusicProvider({ children }: { children: ReactNode }) {
         await player.replaceAsync({
           uri: absolute(s.manifestUrl),
           metadata: {
-            title: live.current.queue[live.current.index]?.title ?? "Shomer",
-            artist: "Shomer",
+            title: live.current.queue[live.current.index]?.title ?? "Shomerr",
+            artist: "Shomerr",
           },
         });
         if (!alive) return;

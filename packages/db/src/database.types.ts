@@ -78,6 +78,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      admin_email_codes: {
+        Row: {
+          attempts: number;
+          code_hash: string;
+          created_at: string;
+          expires_at: string;
+          id: string;
+          used_at: string | null;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          code_hash: string;
+          created_at?: string;
+          expires_at: string;
+          id?: string;
+          used_at?: string | null;
+          user_id: string;
+        };
+        Update: {
+          attempts?: number;
+          code_hash?: string;
+          created_at?: string;
+          expires_at?: string;
+          id?: string;
+          used_at?: string | null;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       app_config: {
         Row: {
           description: string | null;
@@ -3250,8 +3281,8 @@ export type Database = {
       security_audit: {
         Args: Record<PropertyKey, never>;
         Returns: {
-          kind: string;
-          object: string;
+          issue: string;
+          relation: string;
         }[];
       };
       sync_group_seats: { Args: Record<PropertyKey, never>; Returns: number };

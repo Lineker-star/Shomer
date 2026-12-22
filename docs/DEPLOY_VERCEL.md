@@ -39,3 +39,9 @@ Production refuses the mock payment provider and the mock video provider. Config
 
 ## 5. The converter
 Uploaded films are converted by `services/transcoder` on a computer with FFmpeg (it starts at Windows sign-in via `scripts/install-autostart.ps1`). It needs `apps/web/.env.local` on that computer; it is not part of the Vercel deployment.
+
+## 6. Domain shomerr.site and the emailed admin code
+1. Vercel → Project → Settings → Domains: add `shomerr.site` and `www.shomerr.site`; set the DNS records Vercel shows at your domain registrar.
+2. Set `NEXT_PUBLIC_APP_URL=https://shomerr.site`; redeploy. Supabase Site URL and redirect URLs: add both domains.
+3. Create a free resend.com account with the admin email, create an API key, and add `RESEND_API_KEY` and `ADMIN_EMAIL_2FA=true` in Vercel. Until the domain is verified in Resend, codes can only be sent to the Resend account owner's email.
+4. Set a new `ADMIN_SECRET_PATH` in Vercel (the secret door) and redeploy.

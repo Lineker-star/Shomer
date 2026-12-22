@@ -28,7 +28,7 @@ function printable(
   const cards = codes
     .map(
       (c) =>
-        `<article><h2>Shomer</h2><p class="c" dir="ltr">${esc(c)}</p><p>${o.days} days</p><p class="u" dir="ltr">${esc(o.url)}</p>${o.expires ? `<p class="u">${esc(o.expires)}</p>` : ""}</article>`,
+        `<article><h2>Shomerr</h2><p class="c" dir="ltr">${esc(c)}</p><p>${o.days} days</p><p class="u" dir="ltr">${esc(o.url)}</p>${o.expires ? `<p class="u">${esc(o.expires)}</p>` : ""}</article>`,
     )
     .join("");
   const css =

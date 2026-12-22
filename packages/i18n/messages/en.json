@@ -1,22 +1,22 @@
 {
   "Meta": {
-    "title": "Shomer — Guarding hearts. Transforming lives.",
+    "title": "Shomerr — Guarding hearts. Transforming lives.",
     "description": "A guardian for your home: Christian films, series, kids cartoons and worship music from Africa and around the world."
   },
   "Brand": {
     "tagline": "Guarding hearts. Transforming lives.",
-    "logoLabel": "Shomer logo"
+    "logoLabel": "Shomerr logo"
   },
   "Home": {
     "eyebrow": "Coming soon",
     "headline": "A guardian for your home",
-    "body": "Shomer is a safe, high-quality place to watch life-transforming Christian films, series, cartoons and music from Africa and the world.",
+    "body": "Shomerr is a safe, high-quality place to watch life-transforming Christian films, series, cartoons and music from Africa and the world.",
     "status": "We are building the foundation. The catalogue is not open yet.",
     "languageLabel": "Language",
-    "heroTitle": "Shomer — a guardian for your home",
+    "heroTitle": "Shomerr — a guardian for your home",
     "heroBody": "Christian films, series, kids’ cartoons and worship music from Africa and around the world, in a space you can trust.",
     "ctaBrowse": "Browse the catalogue",
-    "ctaKids": "Shomer Kids",
+    "ctaKids": "Shomerr Kids",
     "catalogEmpty": "The catalogue is being prepared. Please check back soon.",
     "catalogError": "We could not load the catalogue right now.",
     "benefitsTitle": "Made for families",
@@ -31,11 +31,11 @@
     "benefit5Title": "Mobile Money (coming)",
     "benefit5Body": "Local payment options arrive with our payments release.",
     "faqTitle": "Questions",
-    "faq1Q": "What can I find on Shomer?",
+    "faq1Q": "What can I find on Shomerr?",
     "faq1A": "Christian films, series, documentaries, teaching, kids’ shows and worship music. Every title has verified rights before it is published.",
     "faq2Q": "Is it safe for children?",
     "faq2A": "Yes. Kids profiles only show titles reviewed by our team as safe for children, and leaving a kids profile needs a parent PIN.",
-    "faq3Q": "Is Shomer free?",
+    "faq3Q": "Is Shomerr free?",
     "faq3A": "Some titles are free. Plans and prices will be shown here in your local currency when payments open.",
     "faq4Q": "Which languages are supported?",
     "faq4A": "The interface is available in 12 languages. Titles show subtitles and audio languages where they exist.",
@@ -91,7 +91,7 @@
     "music": "Music",
     "explore": "Explore",
     "myList": "My List",
-    "myShomer": "My Shomer",
+    "myShomer": "My Shomerr",
     "notifications": "Notifications",
     "profile": "Profile",
     "plans": "Plans",
@@ -242,7 +242,7 @@
     "contentPolicy": "Content policy",
     "takedown": "Rights and takedown",
     "refund": "Refund policy",
-    "copyright": "© {year} Shomer",
+    "copyright": "© {year} Shomerr",
     "demoNotice": "Demo catalogue — every title shown here is fictional.",
     "signIn": "Sign in",
     "signInLater": "Accounts arrive in a later phase",
@@ -368,8 +368,8 @@
   "Legal": {
     "draftNotice": "DRAFT — this text is a placeholder pending legal review. It is not final terms or advice.",
     "about": {
-      "title": "About Shomer",
-      "body": "Shomer is a Christian streaming platform: films, series, kids’ cartoons and worship music from Africa and around the world. We publish only content whose rights we have verified."
+      "title": "About Shomerr",
+      "body": "Shomerr is a Christian streaming platform: films, series, kids’ cartoons and worship music from Africa and around the world. We publish only content whose rights we have verified."
     },
     "contact": {
       "title": "Contact",
@@ -385,7 +385,7 @@
     },
     "privacy": {
       "title": "Privacy",
-      "body": "The privacy notice will be published here after legal review. Shomer collects only the data it needs."
+      "body": "The privacy notice will be published here after legal review. Shomerr collects only the data it needs."
     },
     "kids-privacy": {
       "title": "Kids privacy",
@@ -393,7 +393,7 @@
     },
     "content-policy": {
       "title": "Content policy",
-      "body": "Shomer carries Christian-themed content only. Every title needs verified rights, and kids titles need a safety review before publication."
+      "body": "Shomerr carries Christian-themed content only. Every title needs verified rights, and kids titles need a safety review before publication."
     },
     "takedown": {
       "title": "Rights and takedown",
@@ -405,8 +405,8 @@
     }
   },
   "Install": {
-    "title": "Install Shomer",
-    "body": "Add Shomer to your home screen for quick access.",
+    "title": "Install Shomerr",
+    "body": "Add Shomerr to your home screen for quick access.",
     "button": "Install app",
     "ios": "On iPhone or iPad (Safari): tap Share, then “Add to Home Screen”.",
     "android": "On Android (Chrome): open the menu, then “Install app” or “Add to Home screen”.",
@@ -458,7 +458,7 @@
     "checkEmailTitle": "Check your email",
     "checkEmailBody": "We sent a confirmation link to the address you entered. Open it to finish creating your account.",
     "haveAccount": "Already have an account?",
-    "noAccount": "New to Shomer?",
+    "noAccount": "New to Shomerr?",
     "signOut": "Sign out",
     "legalNote": "By creating an account you agree to the Terms of use and Privacy notice (both drafts for now).",
     "errInvalid": "Incorrect email or password.",
@@ -540,7 +540,7 @@
     "minutesShort": "{n} min"
   },
   "Account": {
-    "title": "My Shomer",
+    "title": "My Shomerr",
     "email": "Email",
     "profilesLink": "Manage profiles",
     "passwordTitle": "Change password",
@@ -604,24 +604,24 @@
     "markAllRead": "Mark all as read",
     "unread": "Unread",
     "messages": {
-      "welcome": "Welcome to Shomer. Your account is ready.",
+      "welcome": "Welcome to Shomerr. Your account is ready.",
       "renewal3d": "Your plan renews in 3 days. Pay with Mobile Money to keep access.",
       "renewal1d": "Your plan ends tomorrow. Renew with Mobile Money to keep access.",
-      "liveSoon": "A live event you asked about is about to start. Open Shomer to join."
+      "liveSoon": "A live event you asked about is about to start. Open Shomerr to join."
     },
     "unknown": "You have a new notification.",
     "ago": "{date}"
   },
   "Kids": {
-    "label": "Shomer Kids",
+    "label": "Shomerr Kids",
     "exit": "Exit Kids mode",
-    "reviewed": "Titles here were reviewed by Shomer editors.",
+    "reviewed": "Titles here were reviewed by Shomerr editors.",
     "blockedTitle": "Not available on this profile",
     "blockedBody": "This title is not available for the current profile.",
     "switchHint": "Ask a grown-up to switch profiles."
   },
   "Admin": {
-    "appName": "Shomer Admin",
+    "appName": "Shomerr Admin",
     "backToSite": "View site",
     "signedInAs": "Signed in as {email}",
     "noAccess": "You do not have access to the admin area.",
@@ -1018,7 +1018,7 @@
       "invited": "Partner invited.",
       "reviewed": "Review saved.",
       "invite": "Invite a partner",
-      "inviteHint": "The person must already have a Shomer account. They get the partner role and can submit titles for review; they can never publish.",
+      "inviteHint": "The person must already have a Shomerr account. They get the partner role and can submit titles for review; they can never publish.",
       "email": "Account email",
       "name": "Partner name",
       "inviteButton": "Invite partner",
@@ -1185,6 +1185,23 @@
       "tooLarge": "The file is larger than 5 GB.",
       "note": "Titles cannot be published until the video has been processed (this needs the media worker and Cloudflare R2, see the owner checklist), rights are approved and, for kids content, the kids review is passed.",
       "empty": "No files yet."
+    },
+    "verify": {
+      "title": "Confirm it is you",
+      "body": "For your security, we email a 6-digit code to {email}. Request a code, then enter it below.",
+      "send": "Email me a code",
+      "resend": "Send a new code",
+      "sent": "Code sent. It is valid for 10 minutes.",
+      "code": "6-digit code",
+      "verify": "Verify and continue",
+      "err": {
+        "rate": "Too many attempts. Wait a few minutes.",
+        "unconfigured": "Email sending is not set up yet (RESEND_API_KEY). Ask the site owner.",
+        "failed": "The code could not be sent. Try again.",
+        "wrong": "That code is not correct.",
+        "expired": "The code expired or was not requested. Send a new one.",
+        "locked": "Too many wrong codes. Send a new code."
+      }
     }
   },
   "Billing": {
@@ -1347,7 +1364,7 @@
     "gift": {
       "title": "Gifts",
       "summary": "Gift: {plan}",
-      "intro": "Give someone a month or a year of Shomer. After payment you get a code to share; whoever redeems it gets the plan.",
+      "intro": "Give someone a month or a year of Shomerr. After payment you get a code to share; whoever redeems it gets the plan.",
       "buy": "Buy a gift",
       "empty": "You have not bought any gifts yet.",
       "days": "{count} days",
@@ -1403,8 +1420,8 @@
     "explore": "Explore",
     "kids": "Kids",
     "music": "Music",
-    "me": "My Shomer",
-    "railNew": "New on Shomer",
+    "me": "My Shomerr",
+    "railNew": "New on Shomerr",
     "railFilms": "Films",
     "railSeries": "Series",
     "searchPlaceholder": "Search titles",
@@ -1420,7 +1437,7 @@
     "forgotPassword": "Forgot password?",
     "whoIsWatching": "Who's watching?",
     "noProfiles": "No profiles yet",
-    "noProfilesBody": "Create a profile on the Shomer website, then come back.",
+    "noProfilesBody": "Create a profile on the Shomerr website, then come back.",
     "enterPin": "Enter the parental PIN to leave the kids profile",
     "pinWrong": "Wrong PIN.",
     "pinLocked": "Too many attempts. Try again in 15 minutes.",
@@ -1441,8 +1458,8 @@
     "testMode": "TEST MODE",
     "deniedSignIn": "Sign in to watch",
     "deniedPlan": "A plan is required to watch this",
-    "deniedPlanBody": "Choose a plan or redeem a voucher on the Shomer website, then return here.",
-    "deniedPlanStoreBody": "Manage your plan on the Shomer website, then return here.",
+    "deniedPlanBody": "Choose a plan or redeem a voucher on the Shomerr website, then return here.",
+    "deniedPlanStoreBody": "Manage your plan on the Shomerr website, then return here.",
     "deniedStreams": "Too many screens are watching",
     "deniedTerritory": "Not available in your country",
     "deniedGeneric": "You can't watch this right now",
@@ -1601,7 +1618,7 @@
     "okSaved": "Saved.",
     "okSubmitted": "Submitted for review.",
     "statusLabel": "Status",
-    "reviewNote": "Note from the Shomer team",
+    "reviewNote": "Note from the Shomerr team",
     "readOnly": "This submission is being reviewed or is closed, so it cannot be edited.",
     "fTitle": "Title",
     "fType": "Type",
@@ -1631,7 +1648,7 @@
     },
     "master": {
       "title": "Upload the master file",
-      "hint": "MP4, MOV or MKV, up to 5 GB. It goes straight to private storage and is only visible to Shomer staff.",
+      "hint": "MP4, MOV or MKV, up to 5 GB. It goes straight to private storage and is only visible to Shomerr staff.",
       "saveFirst": "Save the draft first, then you can upload the master file here.",
       "choose": "Choose a video file",
       "upload": "Upload master",
@@ -1746,7 +1763,7 @@
     "reply": "Your reply",
     "send": "Send reply",
     "you": "You",
-    "staff": "Shomer support",
+    "staff": "Shomerr support",
     "closedNote": "This request is closed. Open a new one if you still need help.",
     "created": "Your request was sent.",
     "replied": "Your reply was sent.",
@@ -1767,8 +1784,8 @@
     "toLight": "Switch to light mode"
   },
   "Download": {
-    "title": "Get the Shomer app",
-    "intro": "Install Shomer on your phone or tablet. It opens full-screen like any other app, and you can also watch in any browser.",
+    "title": "Get the Shomerr app",
+    "intro": "Install Shomerr on your phone or tablet. It opens full-screen like any other app, and you can also watch in any browser.",
     "android": "Android",
     "ios": "iPhone and iPad",
     "playStore": "Get it on Google Play",
@@ -1778,20 +1795,20 @@
     "appStore": "Download on the App Store",
     "iosSoon": "The iPhone and iPad app is not published yet. You can already add the web app to your Home Screen (Safari → Share → Add to Home Screen).",
     "webAppNote": "Until the store apps are published, the installable web app below works on every phone, tablet and computer.",
-    "getTitle": "Get the Shomer app",
+    "getTitle": "Get the Shomerr app",
     "getBody": "Install it on your phone or tablet. It opens full-screen, works like any other app and keeps you signed in.",
     "forAndroid": "Install on Android",
     "forIos": "Install on iPhone / iPad",
-    "installed": "Shomer is installed on this device.",
+    "installed": "Shomerr is installed on this device.",
     "installing": "Installing…",
-    "stepsTitle": "Install Shomer",
+    "stepsTitle": "Install Shomerr",
     "stepsAndroid1": "Open this page in Chrome.",
     "stepsAndroid2": "Tap the ⋮ menu, then “Install app” (or “Add to Home screen”).",
-    "stepsAndroid3": "Open Shomer from your home screen.",
+    "stepsAndroid3": "Open Shomerr from your home screen.",
     "stepsIos1": "Open this page in Safari.",
     "stepsIos2": "Tap the Share button (the square with an arrow).",
     "stepsIos3": "Choose “Add to Home Screen”, then tap Add.",
-    "stepsIos4": "Open Shomer from your home screen.",
+    "stepsIos4": "Open Shomerr from your home screen.",
     "stepsNote": "Store versions of the app are announced here when they are published.",
     "close": "Close",
     "openSafari": "On iPhone and iPad, installing only works from Safari."

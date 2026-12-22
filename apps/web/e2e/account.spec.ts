@@ -141,7 +141,7 @@ test.describe.serial("profiles, Kids mode and account", () => {
     await signIn(page, acc);
     await page.getByRole("button", { name: /Little Lamp/ }).click();
     await expect(page).toHaveURL(/explore\?type=kids/);
-    await expect(page.getByText("Shomer Kids").first()).toBeVisible();
+    await expect(page.getByText("Shomerr Kids").first()).toBeVisible();
     await expect(page.getByRole("searchbox")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /Pip/ }).first()).toBeVisible();
     await axe(page);

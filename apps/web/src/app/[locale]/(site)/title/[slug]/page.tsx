@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   if (!SLUG.test(slug)) return {};
   const res = await getTitleDetail(locale, slug);
-  if (!res.ok || !res.data) return { title: "Shomer", robots: { index: false } };
+  if (!res.ok || !res.data) return { title: "Shomerr", robots: { index: false } };
   const d = res.data;
   return pageMetadata({
     locale,

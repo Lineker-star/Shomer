@@ -5,7 +5,7 @@ test("landing page offers Android and iPhone install buttons", async ({ page }) 
   await page.goto("/en");
   await expect(page.getByRole("button", { name: "Install on Android" })).toBeVisible();
   await page.getByRole("button", { name: "Install on iPhone / iPad" }).click();
-  const dlg = page.getByRole("dialog", { name: "Install Shomer" });
+  const dlg = page.getByRole("dialog", { name: "Install Shomerr" });
   await expect(dlg).toBeVisible();
   await expect(dlg.getByText("Add to Home Screen")).toBeVisible();
   const axe = await new AxeBuilder({ page }).include("dialog").analyze();

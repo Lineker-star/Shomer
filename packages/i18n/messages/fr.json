@@ -1,22 +1,22 @@
 {
   "Meta": {
-    "title": "Shomer — Garder les cœurs. Transformer les vies.",
+    "title": "Shomerr — Garder les cœurs. Transformer les vies.",
     "description": "Un gardien pour votre foyer : films, séries, dessins animés et musique de louange chrétiens d'Afrique et du monde entier."
   },
   "Brand": {
     "tagline": "Garder les cœurs. Transformer les vies.",
-    "logoLabel": "Logo Shomer"
+    "logoLabel": "Logo Shomerr"
   },
   "Home": {
     "eyebrow": "Bientôt disponible",
     "headline": "Un gardien pour votre foyer",
-    "body": "Shomer est un lieu sûr et de qualité pour regarder des films, séries, dessins animés et musiques chrétiens qui transforment les vies, d'Afrique et du monde entier.",
+    "body": "Shomerr est un lieu sûr et de qualité pour regarder des films, séries, dessins animés et musiques chrétiens qui transforment les vies, d'Afrique et du monde entier.",
     "status": "Nous construisons les fondations. Le catalogue n'est pas encore ouvert.",
     "languageLabel": "Langue",
-    "heroTitle": "Shomer — un gardien pour votre foyer",
+    "heroTitle": "Shomerr — un gardien pour votre foyer",
     "heroBody": "Des films, séries, dessins animés et musiques de louange chrétiens d’Afrique et du monde entier, dans un espace de confiance.",
     "ctaBrowse": "Parcourir le catalogue",
-    "ctaKids": "Shomer Kids",
+    "ctaKids": "Shomerr Kids",
     "catalogEmpty": "Le catalogue est en préparation. Revenez bientôt.",
     "catalogError": "Impossible de charger le catalogue pour le moment.",
     "benefitsTitle": "Pensé pour les familles",
@@ -31,11 +31,11 @@
     "benefit5Title": "Mobile Money (bientôt)",
     "benefit5Body": "Les paiements locaux arrivent avec notre version dédiée aux paiements.",
     "faqTitle": "Questions",
-    "faq1Q": "Que trouve-t-on sur Shomer ?",
+    "faq1Q": "Que trouve-t-on sur Shomerr ?",
     "faq1A": "Des films, séries, documentaires, enseignements, programmes pour enfants et musiques de louange chrétiens. Chaque titre a des droits vérifiés avant publication.",
     "faq2Q": "Est-ce sûr pour les enfants ?",
     "faq2A": "Oui. Les profils enfants n’affichent que des titres examinés par notre équipe, et quitter un profil enfant demande un code parental.",
-    "faq3Q": "Shomer est-il gratuit ?",
+    "faq3Q": "Shomerr est-il gratuit ?",
     "faq3A": "Certains titres sont gratuits. Les offres et prix seront affichés ici dans votre devise à l’ouverture des paiements.",
     "faq4Q": "Quelles langues sont disponibles ?",
     "faq4A": "L’interface existe en 12 langues. Les titres proposent sous-titres et langues audio lorsqu’ils existent.",
@@ -91,7 +91,7 @@
     "music": "Musique",
     "explore": "Explorer",
     "myList": "Ma liste",
-    "myShomer": "Mon Shomer",
+    "myShomer": "Mon Shomerr",
     "notifications": "Notifications",
     "profile": "Profil",
     "plans": "Offres",
@@ -242,7 +242,7 @@
     "contentPolicy": "Politique de contenu",
     "takedown": "Droits et retrait",
     "refund": "Politique de remboursement",
-    "copyright": "© {year} Shomer",
+    "copyright": "© {year} Shomerr",
     "demoNotice": "Catalogue de démonstration — tous les titres présentés ici sont fictifs.",
     "signIn": "Se connecter",
     "signInLater": "Les comptes arrivent dans une prochaine phase",
@@ -368,8 +368,8 @@
   "Legal": {
     "draftNotice": "BROUILLON — ce texte est un emplacement en attente de validation juridique. Ce ne sont ni des conditions définitives ni un avis juridique.",
     "about": {
-      "title": "À propos de Shomer",
-      "body": "Shomer est une plateforme de streaming chrétienne : films, séries, dessins animés et musiques de louange d’Afrique et du monde entier. Nous ne publions que des contenus dont les droits sont vérifiés."
+      "title": "À propos de Shomerr",
+      "body": "Shomerr est une plateforme de streaming chrétienne : films, séries, dessins animés et musiques de louange d’Afrique et du monde entier. Nous ne publions que des contenus dont les droits sont vérifiés."
     },
     "contact": {
       "title": "Contact",
@@ -385,7 +385,7 @@
     },
     "privacy": {
       "title": "Confidentialité",
-      "body": "L’avis de confidentialité sera publié ici après validation juridique. Shomer ne collecte que les données nécessaires."
+      "body": "L’avis de confidentialité sera publié ici après validation juridique. Shomerr ne collecte que les données nécessaires."
     },
     "kids-privacy": {
       "title": "Confidentialité des enfants",
@@ -393,7 +393,7 @@
     },
     "content-policy": {
       "title": "Politique de contenu",
-      "body": "Shomer ne propose que des contenus à thématique chrétienne. Chaque titre exige des droits vérifiés, et les titres pour enfants passent une revue de sécurité avant publication."
+      "body": "Shomerr ne propose que des contenus à thématique chrétienne. Chaque titre exige des droits vérifiés, et les titres pour enfants passent une revue de sécurité avant publication."
     },
     "takedown": {
       "title": "Droits et retrait",
@@ -405,8 +405,8 @@
     }
   },
   "Install": {
-    "title": "Installer Shomer",
-    "body": "Ajoutez Shomer à votre écran d’accueil pour un accès rapide.",
+    "title": "Installer Shomerr",
+    "body": "Ajoutez Shomerr à votre écran d’accueil pour un accès rapide.",
     "button": "Installer l’application",
     "ios": "Sur iPhone ou iPad (Safari) : touchez Partager, puis « Sur l’écran d’accueil ».",
     "android": "Sur Android (Chrome) : ouvrez le menu, puis « Installer l’application » ou « Ajouter à l’écran d’accueil ».",
@@ -458,7 +458,7 @@
     "checkEmailTitle": "Vérifiez vos e-mails",
     "checkEmailBody": "Nous avons envoyé un lien de confirmation à l’adresse saisie. Ouvrez-le pour terminer la création du compte.",
     "haveAccount": "Vous avez déjà un compte ?",
-    "noAccount": "Nouveau sur Shomer ?",
+    "noAccount": "Nouveau sur Shomerr ?",
     "signOut": "Se déconnecter",
     "legalNote": "En créant un compte, vous acceptez les Conditions d’utilisation et l’avis de confidentialité (pour l’instant des brouillons).",
     "errInvalid": "E-mail ou mot de passe incorrect.",
@@ -540,7 +540,7 @@
     "minutesShort": "{n} min"
   },
   "Account": {
-    "title": "Mon Shomer",
+    "title": "Mon Shomerr",
     "email": "E-mail",
     "profilesLink": "Gérer les profils",
     "passwordTitle": "Changer le mot de passe",
@@ -604,24 +604,24 @@
     "markAllRead": "Tout marquer comme lu",
     "unread": "Non lu",
     "messages": {
-      "welcome": "Bienvenue sur Shomer. Votre compte est prêt.",
+      "welcome": "Bienvenue sur Shomerr. Votre compte est prêt.",
       "renewal3d": "Votre offre se renouvelle dans 3 jours. Payez par Mobile Money pour garder l’accès.",
       "renewal1d": "Votre offre se termine demain. Renouvelez par Mobile Money pour garder l’accès.",
-      "liveSoon": "Un événement en direct qui vous intéresse va bientôt commencer. Ouvrez Shomer pour le rejoindre."
+      "liveSoon": "Un événement en direct qui vous intéresse va bientôt commencer. Ouvrez Shomerr pour le rejoindre."
     },
     "unknown": "Vous avez une nouvelle notification.",
     "ago": "{date}"
   },
   "Kids": {
-    "label": "Shomer Kids",
+    "label": "Shomerr Kids",
     "exit": "Quitter le mode enfant",
-    "reviewed": "Les titres ici ont été examinés par les éditeurs de Shomer.",
+    "reviewed": "Les titres ici ont été examinés par les éditeurs de Shomerr.",
     "blockedTitle": "Indisponible sur ce profil",
     "blockedBody": "Ce titre n’est pas disponible pour le profil actuel.",
     "switchHint": "Demandez à un adulte de changer de profil."
   },
   "Admin": {
-    "appName": "Shomer Admin",
+    "appName": "Shomerr Admin",
     "backToSite": "Voir le site",
     "signedInAs": "Connecté en tant que {email}",
     "noAccess": "Vous n’avez pas accès à l’espace d’administration.",
@@ -1018,7 +1018,7 @@
       "invited": "Partenaire invité.",
       "reviewed": "Évaluation enregistrée.",
       "invite": "Inviter un partenaire",
-      "inviteHint": "La personne doit déjà avoir un compte Shomer. Elle reçoit le rôle partenaire et peut soumettre des titres pour examen ; elle ne peut jamais publier.",
+      "inviteHint": "La personne doit déjà avoir un compte Shomerr. Elle reçoit le rôle partenaire et peut soumettre des titres pour examen ; elle ne peut jamais publier.",
       "email": "E-mail du compte",
       "name": "Nom du partenaire",
       "inviteButton": "Inviter le partenaire",
@@ -1185,6 +1185,23 @@
       "tooLarge": "Le fichier dépasse 5 Go.",
       "note": "Un titre ne peut pas être publié tant que la vidéo n’est pas traitée (il faut le media worker et Cloudflare R2, voir la liste du propriétaire), que les droits ne sont pas approuvés et, pour les enfants, que la relecture n’est pas validée.",
       "empty": "Aucun fichier pour l’instant."
+    },
+    "verify": {
+      "title": "Confirmez votre identité",
+      "body": "Pour votre sécurité, nous envoyons un code à 6 chiffres à {email}. Demandez un code, puis saisissez-le ci-dessous.",
+      "send": "Envoyez-moi un code",
+      "resend": "Envoyer un nouveau code",
+      "sent": "Code envoyé. Il est valable 10 minutes.",
+      "code": "Code à 6 chiffres",
+      "verify": "Vérifier et continuer",
+      "err": {
+        "rate": "Trop de tentatives. Patientez quelques minutes.",
+        "unconfigured": "L’envoi d’e-mails n’est pas encore configuré (RESEND_API_KEY). Contactez le propriétaire du site.",
+        "failed": "Le code n’a pas pu être envoyé. Réessayez.",
+        "wrong": "Ce code est incorrect.",
+        "expired": "Le code a expiré ou n’a pas été demandé. Envoyez-en un nouveau.",
+        "locked": "Trop de codes erronés. Envoyez un nouveau code."
+      }
     }
   },
   "Billing": {
@@ -1347,7 +1364,7 @@
     "gift": {
       "title": "Cadeaux",
       "summary": "Cadeau : {plan}",
-      "intro": "Offrez un mois ou un an de Shomer. Après le paiement, vous recevez un code à partager ; la personne qui l'utilise reçoit l'abonnement.",
+      "intro": "Offrez un mois ou un an de Shomerr. Après le paiement, vous recevez un code à partager ; la personne qui l'utilise reçoit l'abonnement.",
       "buy": "Offrir un abonnement",
       "empty": "Vous n'avez pas encore acheté de cadeau.",
       "days": "{count} jours",
@@ -1403,8 +1420,8 @@
     "explore": "Explorer",
     "kids": "Enfants",
     "music": "Musique",
-    "me": "Mon Shomer",
-    "railNew": "Nouveautés Shomer",
+    "me": "Mon Shomerr",
+    "railNew": "Nouveautés Shomerr",
     "railFilms": "Films",
     "railSeries": "Séries",
     "searchPlaceholder": "Rechercher un titre",
@@ -1420,7 +1437,7 @@
     "forgotPassword": "Mot de passe oublié ?",
     "whoIsWatching": "Qui regarde ?",
     "noProfiles": "Aucun profil",
-    "noProfilesBody": "Créez un profil sur le site Shomer, puis revenez.",
+    "noProfilesBody": "Créez un profil sur le site Shomerr, puis revenez.",
     "enterPin": "Saisissez le code parental pour quitter le profil enfant",
     "pinWrong": "Code incorrect.",
     "pinLocked": "Trop de tentatives. Réessayez dans 15 minutes.",
@@ -1441,8 +1458,8 @@
     "testMode": "MODE TEST",
     "deniedSignIn": "Connectez-vous pour regarder",
     "deniedPlan": "Une offre est requise pour regarder ceci",
-    "deniedPlanBody": "Choisissez une offre ou utilisez un bon sur le site Shomer, puis revenez ici.",
-    "deniedPlanStoreBody": "Gérez votre offre sur le site Shomer, puis revenez ici.",
+    "deniedPlanBody": "Choisissez une offre ou utilisez un bon sur le site Shomerr, puis revenez ici.",
+    "deniedPlanStoreBody": "Gérez votre offre sur le site Shomerr, puis revenez ici.",
     "deniedStreams": "Trop d'écrans regardent en même temps",
     "deniedTerritory": "Indisponible dans votre pays",
     "deniedGeneric": "Vous ne pouvez pas regarder ceci pour le moment",
@@ -1601,7 +1618,7 @@
     "okSaved": "Enregistré.",
     "okSubmitted": "Soumis pour examen.",
     "statusLabel": "Statut",
-    "reviewNote": "Note de l’équipe Shomer",
+    "reviewNote": "Note de l’équipe Shomerr",
     "readOnly": "Cette soumission est en cours d’examen ou clôturée ; elle ne peut pas être modifiée.",
     "fTitle": "Titre",
     "fType": "Type",
@@ -1631,7 +1648,7 @@
     },
     "master": {
       "title": "Envoyer le fichier master",
-      "hint": "MP4, MOV ou MKV, jusqu’à 5 Go. Il va directement dans un stockage privé et n’est visible que par l’équipe Shomer.",
+      "hint": "MP4, MOV ou MKV, jusqu’à 5 Go. Il va directement dans un stockage privé et n’est visible que par l’équipe Shomerr.",
       "saveFirst": "Enregistrez d’abord le brouillon, puis vous pourrez envoyer le fichier master ici.",
       "choose": "Choisir un fichier vidéo",
       "upload": "Envoyer le master",
@@ -1746,7 +1763,7 @@
     "reply": "Votre réponse",
     "send": "Envoyer la réponse",
     "you": "Vous",
-    "staff": "Assistance Shomer",
+    "staff": "Assistance Shomerr",
     "closedNote": "Cette demande est close. Ouvrez-en une nouvelle si vous avez encore besoin d’aide.",
     "created": "Votre demande a été envoyée.",
     "replied": "Votre réponse a été envoyée.",
@@ -1767,8 +1784,8 @@
     "toLight": "Passer en mode clair"
   },
   "Download": {
-    "title": "Obtenir l’application Shomer",
-    "intro": "Installez Shomer sur votre téléphone ou tablette. Elle s’ouvre en plein écran comme n’importe quelle application, et vous pouvez aussi regarder dans un navigateur.",
+    "title": "Obtenir l’application Shomerr",
+    "intro": "Installez Shomerr sur votre téléphone ou tablette. Elle s’ouvre en plein écran comme n’importe quelle application, et vous pouvez aussi regarder dans un navigateur.",
     "android": "Android",
     "ios": "iPhone et iPad",
     "playStore": "Disponible sur Google Play",
@@ -1778,20 +1795,20 @@
     "appStore": "Télécharger sur l’App Store",
     "iosSoon": "L’application iPhone et iPad n’est pas encore publiée. Vous pouvez déjà ajouter l’application web à l’écran d’accueil (Safari → Partager → Sur l’écran d’accueil).",
     "webAppNote": "En attendant la publication des applications, l’application web installable ci-dessous fonctionne sur tous les téléphones, tablettes et ordinateurs.",
-    "getTitle": "Obtenez l’application Shomer",
+    "getTitle": "Obtenez l’application Shomerr",
     "getBody": "Installez-la sur votre téléphone ou tablette. Elle s’ouvre en plein écran, fonctionne comme une application classique et vous garde connecté.",
     "forAndroid": "Installer sur Android",
     "forIos": "Installer sur iPhone / iPad",
-    "installed": "Shomer est installée sur cet appareil.",
+    "installed": "Shomerr est installée sur cet appareil.",
     "installing": "Installation…",
-    "stepsTitle": "Installer Shomer",
+    "stepsTitle": "Installer Shomerr",
     "stepsAndroid1": "Ouvrez cette page dans Chrome.",
     "stepsAndroid2": "Touchez le menu ⋮, puis « Installer l’application » (ou « Ajouter à l’écran d’accueil »).",
-    "stepsAndroid3": "Ouvrez Shomer depuis votre écran d’accueil.",
+    "stepsAndroid3": "Ouvrez Shomerr depuis votre écran d’accueil.",
     "stepsIos1": "Ouvrez cette page dans Safari.",
     "stepsIos2": "Touchez le bouton Partager (le carré avec une flèche).",
     "stepsIos3": "Choisissez « Sur l’écran d’accueil », puis touchez Ajouter.",
-    "stepsIos4": "Ouvrez Shomer depuis votre écran d’accueil.",
+    "stepsIos4": "Ouvrez Shomerr depuis votre écran d’accueil.",
     "stepsNote": "Les versions des boutiques seront annoncées ici dès leur publication.",
     "close": "Fermer",
     "openSafari": "Sur iPhone et iPad, l’installation ne fonctionne que depuis Safari."

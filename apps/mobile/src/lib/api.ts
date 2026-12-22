@@ -31,7 +31,7 @@ export class ApiError extends Error {
   }
 }
 
-/** Calls the Shomer web API as the signed-in user (bearer token; the server re-checks everything: access, limits, profile). */
+/** Calls the Shomerr web API as the signed-in user (bearer token; the server re-checks everything: access, limits, profile). */
 export async function api<T>(path: string, body?: unknown): Promise<T> {
   const { data } = await supabase.auth.getSession();
   const token = data.session?.access_token;

@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@shomer/db";
 import { getEnv } from "@/env";
 import { getSession, type Session } from "../session";
+import { email2faSatisfied } from "./email-2fa";
 import { userClient } from "../supabase-server";
 
 export type Role = Database["public"]["Enums"]["app_role"];
@@ -29,7 +30,8 @@ export interface AdminCtx {
   has: (...r: Role[]) => boolean;
 }
 
-export const getMyRoles = cache(async (): Promise<Role[]> => {
+/** Roles ignoring the emailed second factor (only the verify page and requireAdmin use this). */
+const getRawRoles = cache(async (): Promise<Role[]> => {
   const session = await getSession();
   const db = await userClient();
   if (!session || !db) return [];
@@ -39,6 +41,14 @@ export const getMyRoles = cache(async (): Promise<Role[]> => {
     .eq("user_id", session.userId)
     .is("revoked_at", null);
   return (data ?? []).map((r) => r.role);
+});
+
+/** Roles of the signed-in user; empty until the emailed admin code is verified (when ADMIN_EMAIL_2FA=true), so API routes also refuse. */
+export const getMyRoles = cache(async (): Promise<Role[]> => {
+  const session = await getSession();
+  if (!session) return [];
+  if (!(await email2faSatisfied(session.userId))) return [];
+  return getRawRoles();
 });
 
 /** Staff sessions must be MFA-verified (aal2) in production (SPEC 16). Returns true when satisfied or not required. */
@@ -55,14 +65,16 @@ export async function mfaSatisfied(db: SupabaseClient<Database>): Promise<boolea
 export async function requireAdmin(
   locale: string,
   allowed: Role[] = STAFF_ROLES,
-  opts: { skipMfa?: boolean } = {},
+  opts: { skipMfa?: boolean; skipEmail2fa?: boolean } = {},
 ): Promise<AdminCtx> {
   const session = await getSession();
   if (!session) redirect(`/${locale}/sign-in?next=${encodeURIComponent(`/${locale}/admin`)}`);
   const db = (await userClient())!;
-  const roles = await getMyRoles();
+  const roles = await getRawRoles();
   const permitted = roles.some((r) => allowed.includes(r));
   if (!permitted) redirect(`/${locale}/admin/forbidden`);
+  if (!opts.skipEmail2fa && !(await email2faSatisfied(session.userId)))
+    redirect(`/${locale}/admin/verify`);
   if (!opts.skipMfa && !(await mfaSatisfied(db))) redirect(`/${locale}/admin/security?required=1`);
   return { session, roles, db, has: (...r) => r.some((x) => roles.includes(x)) };
 }

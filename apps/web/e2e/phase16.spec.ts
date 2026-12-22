@@ -25,7 +25,7 @@ test.describe("phone layout and app download", () => {
   }
   test("download page explains installing and has no axe violations", async ({ page }) => {
     await page.goto("/en/download");
-    await expect(page.getByRole("heading", { name: "Get the Shomer app" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Get the Shomerr app" })).toBeVisible();
     await expect(page.getByText(/not published yet/).first()).toBeVisible();
     const r = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag22aa"]).analyze();
     expect(r.violations.map((v) => v.id)).toEqual([]);

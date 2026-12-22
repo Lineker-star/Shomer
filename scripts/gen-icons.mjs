@@ -1,4 +1,4 @@
-// Generates PWA icons from the original Shomer mark. Run: node scripts/gen-icons.mjs
+// Generates PWA icons from the original Shomerr mark. Run: node scripts/gen-icons.mjs
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 const require = createRequire(new URL("../apps/web/package.json", import.meta.url));

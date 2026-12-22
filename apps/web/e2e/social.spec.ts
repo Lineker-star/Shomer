@@ -111,7 +111,7 @@ test.describe("follow, playlists, history-based rail, reset", () => {
     await player.getByRole("button", { name: "Shuffle" }).click();
     await player.getByRole("button", { name: "Queue" }).click();
     await expect(player.getByRole("listitem")).toHaveCount(1);
-    await page.getByRole("link", { name: "Shomer" }).first().click();
+    await page.getByRole("link", { name: "Shomerr" }).first().click();
     await expect(player).toContainText("E2E Song A");
     await page.goto("/en/playlists");
     await page.getByRole("link", { name: /E2E Worship/ }).click();

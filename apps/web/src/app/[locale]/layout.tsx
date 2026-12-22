@@ -56,11 +56,11 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   if (!isLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: "Meta" });
   return {
-    title: { default: t("title"), template: "%s · Shomer" },
+    title: { default: t("title"), template: "%s · Shomerr" },
     description: t("description"),
     metadataBase: new URL(siteUrl()),
     manifest: `/${locale}/manifest.webmanifest`,
-    applicationName: "Shomer",
+    applicationName: "Shomerr",
     icons: {
       icon: [
         { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
@@ -68,7 +68,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
       ],
       apple: "/icons/apple-touch-icon.png",
     },
-    appleWebApp: { capable: true, title: "Shomer", statusBarStyle: "black-translucent" },
+    appleWebApp: { capable: true, title: "Shomerr", statusBarStyle: "black-translucent" },
   };
 }
 

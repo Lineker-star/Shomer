@@ -13,7 +13,7 @@ export async function POST(req: NextRequest) {
   if (!(await rateLimit(`pushtest:${session.userId}`, 5, 60 * 60_000)).ok)
     return apiError(429, "RATE_LIMITED");
   const sent = await sendPushToAccount(session.userId, {
-    title: "Shomer",
+    title: "Shomerr",
     body: "Notifications are on.",
     url: "/notifications",
     tag: "test",

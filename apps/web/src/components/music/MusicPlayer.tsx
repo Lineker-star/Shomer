@@ -231,7 +231,7 @@ export function MusicProvider({ labels, children }: { labels: MusicLabels; child
   useEffect(() => {
     if (!("mediaSession" in navigator)) return;
     const ms = navigator.mediaSession;
-    ms.metadata = track ? new MediaMetadata({ title: track.title, artist: "Shomer" }) : null;
+    ms.metadata = track ? new MediaMetadata({ title: track.title, artist: "Shomerr" }) : null;
     ms.setActionHandler("play", () => void audio.current?.play());
     ms.setActionHandler("pause", () => audio.current?.pause());
     ms.setActionHandler("nexttrack", () => step(1));

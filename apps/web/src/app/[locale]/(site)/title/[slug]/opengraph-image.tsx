@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 import { getTitleDetail } from "@/lib/catalog";
 
-export const alt = "Shomer";
+export const alt = "Shomerr";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -14,7 +14,7 @@ export default async function OgImage({
   const { slug } = await params;
   const res = await getTitleDetail("en", slug);
   const d = res.ok ? res.data : null;
-  const title = d?.title ?? "Shomer";
+  const title = d?.title ?? "Shomerr";
   const latin = /^[\p{Script=Latin}\p{N}\p{P}\p{Z}]+$/u.test(title);
   return new ImageResponse(
     <div
@@ -30,11 +30,11 @@ export default async function OgImage({
       }}
     >
       <div style={{ display: "flex", fontSize: 34, letterSpacing: 12, color: "#c4b5fd" }}>
-        SHOMER
+        SHOMERR
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
         <div style={{ display: "flex", fontSize: 84, fontWeight: 700, lineHeight: 1.1 }}>
-          {latin ? title : "Shomer"}
+          {latin ? title : "Shomerr"}
         </div>
         {d?.tagline && latin ? (
           <div style={{ display: "flex", fontSize: 36, color: "#ddd6fe" }}>{d.tagline}</div>
