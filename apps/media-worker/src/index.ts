@@ -61,8 +61,11 @@ export function filterMaster(text: string, maxHeight: number): string {
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
+    // ALLOWED_ORIGIN may list several origins, comma separated; the request's own origin is echoed only if listed.
+    const allowed = env.ALLOWED_ORIGIN.split(",").map((o) => o.trim());
+    const origin = req.headers.get("Origin") ?? "";
     const cors = {
-      "Access-Control-Allow-Origin": env.ALLOWED_ORIGIN,
+      "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : (allowed[0] ?? ""),
       "Access-Control-Allow-Headers": "Range",
       "Access-Control-Expose-Headers": "Content-Range, Accept-Ranges, Content-Length",
       Vary: "Origin",

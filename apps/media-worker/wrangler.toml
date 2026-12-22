@@ -13,7 +13,7 @@ binding = "KEYS"
 bucket_name = "shomer-keys"
 
 [vars]
-ALLOWED_ORIGIN = "http://localhost:3000"
+ALLOWED_ORIGIN = "https://shomer-kappa.vercel.app,http://localhost:3000,http://localhost:3002"
 
 # Environments. Bucket names / origins are placeholders until the owner creates the Cloudflare resources.
 [env.staging]
