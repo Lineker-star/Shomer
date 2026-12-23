@@ -313,3 +313,8 @@
 - `admin_engagement(p_days)` RPC (DAU/WAU/MAU, viewers, plays, avg session, 8-week retention cohorts, revenue by title; super_admin/finance/analyst only). Reports page shows engagement cards, revenue by title and retention table (en/fr/ar). DB test `19-admin-reports`, e2e `phase19`.
 - Offline download path verified against real R2 via the deployed media worker: a freshly converted clip served `offline.mp4` with `Range: bytes=0-1023` → 206 + Content-Range. Worker fixed to support suffix ranges (`bytes=-N`) and send Content-Length on full responses; redeployed.
 - Not verified: the Expo offline-download UI on a physical device.
+
+## Phase 22 — Quiet hours and push preferences
+- Account page: per-category Push switch plus a quiet-hours window (From/To, wraps midnight) saved on `notification_prefs`; the browser's time zone is stored on `profiles.timezone` (migration `quiet_hours_timezone`).
+- `isQuietHour` / `hourInZone` in `packages/core` (tested). The maintenance push job holds notifications back during quiet hours and sends them on a later run while they are still unread and under 6 hours old. Strings in en/fr/ar.
+- E2E `account.spec.ts` covers saving the window. The Kids-mode test in that file timed out once under dev-server load (unrelated redirect wait); not changed.

@@ -129,6 +129,15 @@ test.describe.serial("profiles, Kids mode and account", () => {
     });
     expect(bad.status()).toBe(403);
 
+    await page.locator("select[name=quietStart]").selectOption("22");
+    await page.locator("select[name=quietEnd]").selectOption("7");
+    await page.getByRole("checkbox", { name: "Push" }).first().check();
+    await page.getByRole("button", { name: "Save preferences" }).click();
+    await expect(page.getByText("Preferences saved.")).toBeVisible();
+    await expect(page.locator("select[name=quietStart]")).toHaveValue("22");
+    await expect(page.locator("select[name=quietEnd]")).toHaveValue("7");
+    await expect(page.getByRole("checkbox", { name: "Push" }).first()).toBeChecked();
+
     await page.getByRole("button", { name: "Request account deletion" }).click();
     await expect(page.getByText(/Deletion requested/)).toBeVisible();
     await page.getByRole("button", { name: "Cancel deletion" }).click();

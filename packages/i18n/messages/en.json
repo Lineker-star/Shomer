@@ -590,7 +590,13 @@
     "pushDenied": "Notifications are blocked in your browser settings.",
     "pushUnsupported": "This browser doesn't support notifications.",
     "pushFailed": "Could not turn on notifications. Try again.",
-    "supportLink": "Help and support"
+    "supportLink": "Help and support",
+    "byPush": "Push",
+    "quietTitle": "Quiet hours",
+    "quietHelp": "Push notifications are held back during these hours, in your own time zone, and sent afterwards.",
+    "quietFrom": "From",
+    "quietTo": "To",
+    "quietOff": "Off"
   },
   "MyList": {
     "title": "My List",

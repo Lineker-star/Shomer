@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TimezoneField } from "@/components/TimezoneField";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cookies } from "next/headers";
 import { ButtonLink } from "@/components/ButtonLink";
@@ -51,8 +52,17 @@ export default async function AccountPage({ params, searchParams }: Props) {
       .from("devices")
       .select("id,name,platform,last_seen_at")
       .order("last_seen_at", { ascending: false }),
-    db.from("notification_prefs").select("category,in_app,email"),
+    db
+      .from("notification_prefs")
+      .select("category,in_app,email,push,quiet_hours_start,quiet_hours_end"),
   ]);
+  const quiet = prefs?.find((p) => p.quiet_hours_start != null);
+  const { data: tzRow } = await db
+    .from("profiles")
+    .select("timezone")
+    .eq("id", session.userId)
+    .maybeSingle();
+  const tzStored = tzRow?.timezone ?? null;
   const pref = (c: string) => prefs?.find((p) => p.category === c);
   const deletionDate = session.deletionRequestedAt
     ? fmt.format(new Date(new Date(session.deletionRequestedAt).getTime() + 30 * 86_400_000))
@@ -237,8 +247,43 @@ export default async function AccountPage({ params, searchParams }: Props) {
                 />
                 {t("byEmail")}
               </label>
+              <label className="flex min-h-11 items-center gap-2">
+                <input
+                  type="checkbox"
+                  name={`${c}.push`}
+                  defaultChecked={pref(c)?.push ?? false}
+                  className="size-5"
+                />
+                {t("byPush")}
+              </label>
             </fieldset>
           ))}
+          <fieldset className="grid gap-2 rounded-lg border border-border bg-surface p-3">
+            <legend className="px-1 text-sm font-medium">{t("quietTitle")}</legend>
+            <p className="text-sm text-text-2">{t("quietHelp")}</p>
+            <TimezoneField initial={tzStored} />
+            <div className="flex flex-wrap gap-4">
+              {(["quietStart", "quietEnd"] as const).map((k) => (
+                <label key={k} className="grid gap-1 text-sm">
+                  {t(k === "quietStart" ? "quietFrom" : "quietTo")}
+                  <select
+                    name={k}
+                    defaultValue={
+                      (k === "quietStart" ? quiet?.quiet_hours_start : quiet?.quiet_hours_end) ?? ""
+                    }
+                    className="min-h-11 rounded-lg border border-border bg-surface px-3"
+                  >
+                    <option value="">{t("quietOff")}</option>
+                    {Array.from({ length: 24 }, (_, h) => (
+                      <option key={h} value={h}>
+                        {String(h).padStart(2, "0")}:00
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              ))}
+            </div>
+          </fieldset>
           <div>
             <SubmitButton>{t("savePrefs")}</SubmitButton>
           </div>

@@ -51,11 +51,37 @@ export async function savePrefsAction(fd: FormData) {
   const session = await getSession();
   if (!session) return go(locale, "/sign-in");
   const db = await userClient();
+  const hour = (k: string) => {
+    const raw = fd.get(k);
+    if (raw === null || raw === "") return null;
+    const n = Number(raw);
+    return Number.isInteger(n) && n >= 0 && n <= 23 ? n : null;
+  };
+  let qStart = hour("quietStart");
+  let qEnd = hour("quietEnd");
+  if (qStart === null || qEnd === null || qStart === qEnd) {
+    qStart = null;
+    qEnd = null;
+  }
+  const tz = String(fd.get("timezone") ?? "");
+  const validTz = (() => {
+    if (!tz || tz.length > 64) return null;
+    try {
+      new Intl.DateTimeFormat("en", { timeZone: tz });
+      return tz;
+    } catch {
+      return null;
+    }
+  })();
+  if (validTz) await db!.from("profiles").update({ timezone: validTz }).eq("id", session.userId);
   const rows = PREF_CATEGORIES.map((c) => ({
     account_id: session.userId,
     category: c,
     in_app: ALWAYS_IN_APP.has(c) || fd.get(`${c}.inApp`) === "on",
     email: fd.get(`${c}.email`) === "on",
+    push: fd.get(`${c}.push`) === "on",
+    quiet_hours_start: qStart,
+    quiet_hours_end: qEnd,
   }));
   await db!.from("notification_prefs").upsert(rows, { onConflict: "account_id,category" });
   return go(locale, "/account", { prefs: "1" });

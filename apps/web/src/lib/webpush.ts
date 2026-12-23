@@ -1,5 +1,6 @@
 import "server-only";
 import type * as webpushTypes from "web-push";
+import { hourInZone, isQuietHour } from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale, rawMessages } from "@shomer/i18n";
 import { adminClient } from "./supabase-server";
 
@@ -84,11 +85,27 @@ export async function pushPendingNotifications(): Promise<number> {
     if (!key) continue;
     const { data: prefs } = await db
       .from("notification_prefs")
-      .select("push")
+      .select("push,quiet_hours_start,quiet_hours_end")
       .eq("account_id", n.account_id)
       .eq("category", n.category)
       .maybeSingle();
     if (prefs && prefs.push === false) continue;
+    if (prefs && prefs.quiet_hours_start != null) {
+      const { data: acct } = await db
+        .from("profiles")
+        .select("timezone")
+        .eq("id", n.account_id)
+        .maybeSingle();
+      if (
+        isQuietHour(
+          hourInZone(new Date(), acct?.timezone),
+          prefs.quiet_hours_start,
+          prefs.quiet_hours_end,
+        )
+      ) {
+        continue; // held back: sent on a later run while still unread and recent
+      }
+    }
     const { data: prof } = await db
       .from("viewer_profiles")
       .select("ui_locale,is_kids")

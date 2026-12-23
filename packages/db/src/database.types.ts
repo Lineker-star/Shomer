@@ -1642,6 +1642,7 @@ export type Database = {
           id: string;
           status: Database["public"]["Enums"]["account_status"];
           suspended_reason: string | null;
+          timezone: string | null;
           updated_at: string;
         };
         ComputedFields: never;
@@ -1654,6 +1655,7 @@ export type Database = {
           id: string;
           status?: Database["public"]["Enums"]["account_status"];
           suspended_reason?: string | null;
+          timezone?: string | null;
           updated_at?: string;
         };
         Update: {
@@ -1665,6 +1667,7 @@ export type Database = {
           id?: string;
           status?: Database["public"]["Enums"]["account_status"];
           suspended_reason?: string | null;
+          timezone?: string | null;
           updated_at?: string;
         };
         Relationships: [];

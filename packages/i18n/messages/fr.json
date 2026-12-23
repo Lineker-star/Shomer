@@ -590,7 +590,13 @@
     "pushDenied": "Les notifications sont bloquées dans les réglages du navigateur.",
     "pushUnsupported": "Ce navigateur ne prend pas en charge les notifications.",
     "pushFailed": "Impossible d'activer les notifications. Réessayez.",
-    "supportLink": "Aide et assistance"
+    "supportLink": "Aide et assistance",
+    "byPush": "Notification push",
+    "quietTitle": "Heures calmes",
+    "quietHelp": "Les notifications push sont retenues pendant ces heures, dans votre fuseau horaire, puis envoyées ensuite.",
+    "quietFrom": "De",
+    "quietTo": "À",
+    "quietOff": "Désactivé"
   },
   "MyList": {
     "title": "Ma liste",
