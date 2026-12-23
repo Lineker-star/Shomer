@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getActiveProfile } from "@/lib/session";
 import { MusicProvider } from "@/components/music/MusicPlayer";
 import { MobileTabs } from "@/components/MobileTabs";
+import { NativeBackBar, PullToRefresh } from "@/components/NativeChrome";
 import { PwaClient } from "@/components/PwaClient";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -47,6 +48,7 @@ export default async function SiteLayout({
         {t("skipToContent")}
       </a>
       <SiteHeader locale={locale} />
+      {kids ? null : <NativeBackBar />}
       <main
         id="main"
         data-kids={kids || undefined}
@@ -67,6 +69,7 @@ export default async function SiteLayout({
           ]}
         />
       )}
+      {kids ? null : <PullToRefresh label={t("refreshing")} />}
       <PwaClient />
     </MusicProvider>
   );

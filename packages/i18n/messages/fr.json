@@ -247,7 +247,8 @@
     "signIn": "Se connecter",
     "signInLater": "Les comptes arrivent dans une prochaine phase",
     "download": "Obtenir l’application",
-    "mobileNav": "Onglets principaux"
+    "mobileNav": "Onglets principaux",
+    "refreshing": "Actualisation…"
   },
   "Rails": {
     "featured": "À la une",

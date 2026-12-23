@@ -33,8 +33,15 @@ export function MobileTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
               <Link
                 href={tab.href}
                 aria-current={on ? "page" : undefined}
-                className={`flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium ${on ? "text-primary" : "text-text-2"}`}
+                onClick={() => navigator.vibrate?.(8)}
+                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium transition-colors ${on ? "text-primary" : "text-text-2"}`}
               >
+                {on ? (
+                  <span
+                    aria-hidden
+                    className="absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-primary"
+                  />
+                ) : null}
                 <svg
                   width="22"
                   height="22"

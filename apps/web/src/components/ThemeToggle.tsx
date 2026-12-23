@@ -20,6 +20,10 @@ export function ThemeToggle({
   function flip() {
     const next = dark ? "light" : "dark";
     document.documentElement.dataset.theme = next;
+    // Keep the phone's status bar colour in step with the theme.
+    document
+      .querySelectorAll('meta[name="theme-color"]')
+      .forEach((m) => m.setAttribute("content", next === "dark" ? "#0b1220" : "#ffffff"));
     try {
       localStorage.setItem("shomer-theme", next);
     } catch {

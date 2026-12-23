@@ -182,6 +182,22 @@ export default async function TitlePage({ params }: Props) {
   const minutes = d.durationS ? Math.round(d.durationS / 60) : null;
   const dir = getLocaleMeta(locale).dir;
 
+  const primaryCta = !session ? (
+    <ButtonLink href={`/sign-in?next=${encodeURIComponent(`/${locale}/title/${d.slug}`)}`}>
+      {t("signInToPlay")}
+    </ButtonLink>
+  ) : !profile ? (
+    <ButtonLink href="/profiles">{t("profileToPlay")}</ButtonLink>
+  ) : firstEpisode ? (
+    <ButtonLink href={`/watch/${d.slug}${firstEpisode.id ? `?e=${firstEpisode.id}` : ""}`}>
+      {t("play")}
+    </ButtonLink>
+  ) : (
+    <Button disabled reason={t("noEpisodes")}>
+      {t("play")}
+    </Button>
+  );
+
   return (
     <article className="grid gap-8" dir={dir}>
       <script
@@ -233,6 +249,9 @@ export default async function TitlePage({ params }: Props) {
             {d.isFree ? <Badge tone="success">{tt("Badges.free")}</Badge> : null}
             {d.isDemo ? <Badge>{t("demo")}</Badge> : null}
           </div>
+          <div className="fixed inset-x-3 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-40 grid lg:hidden [&_a]:min-h-12 [&_a]:w-full [&_a]:rounded-full [&_a]:text-base [&_a]:shadow-lg [&_button]:min-h-12 [&_button]:w-full">
+            {primaryCta}
+          </div>
           <h1 className="text-fluid-xl font-semibold">{d.title}</h1>
           {d.tagline ? <p className="text-fluid-base text-accent">{d.tagline}</p> : null}
           <p className="text-sm text-text-2">
@@ -246,25 +265,7 @@ export default async function TitlePage({ params }: Props) {
           </p>
           <p className="text-sm">{access}</p>
           <div className="flex flex-wrap items-center gap-3">
-            {!session ? (
-              <ButtonLink
-                href={`/sign-in?next=${encodeURIComponent(`/${locale}/title/${d.slug}`)}`}
-              >
-                {t("signInToPlay")}
-              </ButtonLink>
-            ) : !profile ? (
-              <ButtonLink href="/profiles">{t("profileToPlay")}</ButtonLink>
-            ) : firstEpisode ? (
-              <ButtonLink
-                href={`/watch/${d.slug}${firstEpisode.id ? `?e=${firstEpisode.id}` : ""}`}
-              >
-                {t("play")}
-              </ButtonLink>
-            ) : (
-              <Button disabled reason={t("noEpisodes")}>
-                {t("play")}
-              </Button>
-            )}
+            <span className="hidden lg:contents">{primaryCta}</span>
             {session &&
             profile &&
             !profile.isKids &&

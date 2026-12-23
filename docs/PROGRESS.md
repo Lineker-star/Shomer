@@ -300,3 +300,11 @@
 - Admin dashboard shows the conversion queue (waiting / converting / failed) and warns when the oldest upload has waited 10+ minutes (converter off).
 - Verified with real services (opt-in specs, `REAL_UPLOAD=1`): browser upload → R2 → converter → ready → delete; and a converted film playing in the real web player through the deployed media worker (hls.js, currentTime advancing). Test objects are cleaned by the specs.
 - Media worker also allows `http://localhost:3100` (the e2e port).
+
+### Phase 20 — poster frames, admin reports, native-style phone and tablet chrome
+
+- Converter: when a film has no artwork, one frame (10% in) becomes a draft poster (2:3 crop) and backdrop (16:9) as WebP variants (never overwrites editor artwork; failures never fail the conversion).
+- Admin → Reports (super admin, finance, analyst): revenue per day, by type and by provider, refunds, subscribers per plan, new accounts and subscriptions, plays by content type, top titles, catalogue by status; period switcher (7/30/90/365 days) and a revenue CSV. One security-definer RPC (`admin_report`).
+- Phones and tablets: back bar with the page title on inner pages (the site header is hidden there), pull-to-refresh, page fade-in, skeleton screens on explore/search/my list/account, press feedback, tab bar active marker and haptic tick (Android), pinned full-width Play button on title pages, status-bar colour follows the theme.
+- Learned: a route-level `loading.tsx` makes unknown titles answer 200 instead of 404, so skeletons are only used on routes that never 404.
+- Tests: e2e `native-feel` (phone chrome, pinned play, desktop unaffected) and `phase19` (reports, role refusal, CSV).

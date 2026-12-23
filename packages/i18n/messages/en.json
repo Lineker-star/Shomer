@@ -247,7 +247,8 @@
     "signIn": "Sign in",
     "signInLater": "Accounts arrive in a later phase",
     "download": "Get the app",
-    "mobileNav": "Main tabs"
+    "mobileNav": "Main tabs",
+    "refreshing": "Refreshing…"
   },
   "Rails": {
     "featured": "Featured",
