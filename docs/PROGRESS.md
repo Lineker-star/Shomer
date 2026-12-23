@@ -308,3 +308,8 @@
 - Phones and tablets: back bar with the page title on inner pages (the site header is hidden there), pull-to-refresh, page fade-in, skeleton screens on explore/search/my list/account, press feedback, tab bar active marker and haptic tick (Android), pinned full-width Play button on title pages, status-bar colour follows the theme.
 - Learned: a route-level `loading.tsx` makes unknown titles answer 200 instead of 404, so skeletons are only used on routes that never 404.
 - Tests: e2e `native-feel` (phone chrome, pinned play, desktop unaffected) and `phase19` (reports, role refusal, CSV).
+
+## Phase 21 — Report and download polish
+- `admin_engagement(p_days)` RPC (DAU/WAU/MAU, viewers, plays, avg session, 8-week retention cohorts, revenue by title; super_admin/finance/analyst only). Reports page shows engagement cards, revenue by title and retention table (en/fr/ar). DB test `19-admin-reports`, e2e `phase19`.
+- Offline download path verified against real R2 via the deployed media worker: a freshly converted clip served `offline.mp4` with `Range: bytes=0-1023` → 206 + Content-Range. Worker fixed to support suffix ranges (`bytes=-N`) and send Content-Length on full responses; redeployed.
+- Not verified: the Expo offline-download UI on a physical device.

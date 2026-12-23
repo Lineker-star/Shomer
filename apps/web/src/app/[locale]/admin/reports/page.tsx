@@ -22,6 +22,16 @@ type Report = {
   titles_by_status: { status: string; n: number }[];
   new_accounts: number;
 };
+type Engagement = {
+  dau: number;
+  wau: number;
+  mau: number;
+  viewers: number;
+  plays: number;
+  avg_minutes: number;
+  cohorts: { week: string; size: number; w1: number; w2: number; w3: number; w4: number }[];
+  title_revenue: { title: string; currency: string; amount_minor: number; sales: number }[];
+};
 const RANGES = [7, 30, 90, 365];
 
 export default async function Reports({ params, searchParams }: Props) {
@@ -32,8 +42,13 @@ export default async function Reports({ params, searchParams }: Props) {
   const t = await getTranslations({ locale, namespace: "Admin.reports" });
   const picked = Number(first(sp.days));
   const days = RANGES.includes(picked) ? picked : 30;
-  const { data } = await db.rpc("admin_report", { p_days: days });
+  const [{ data }, { data: eng }] = await Promise.all([
+    db.rpc("admin_report", { p_days: days }),
+    db.rpc("admin_engagement", { p_days: days }),
+  ]);
   const r = data as Report | null;
+  const e = eng as Engagement | null;
+  const pct = (n: number, of: number) => (of > 0 ? `${Math.round((n / of) * 100)}%` : "—");
   const money = (m: { currency: string; amount_minor: number }) =>
     new Intl.NumberFormat(locale, { style: "currency", currency: m.currency }).format(
       m.amount_minor / (["XAF", "XOF", "JPY", "KRW"].includes(m.currency) ? 1 : 100),
@@ -105,6 +120,25 @@ export default async function Reports({ params, searchParams }: Props) {
               </div>
             ))}
           </dl>
+          {e ? (
+            <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                [t("dau"), String(e.dau)],
+                [t("wau"), String(e.wau)],
+                [t("mau"), String(e.mau)],
+                [t("stickiness"), pct(e.dau, e.mau)],
+                [t("viewers"), String(e.viewers)],
+                [t("playsTotal"), String(e.plays)],
+                [t("playsPerViewer"), e.viewers > 0 ? (e.plays / e.viewers).toFixed(1) : "—"],
+                [t("avgMinutes"), e.avg_minutes ? `${e.avg_minutes} ${t("min")}` : "—"],
+              ].map(([k, v]) => (
+                <div key={k} className="rounded-lg border border-border bg-surface p-4">
+                  <dt className="text-sm text-text-2">{k}</dt>
+                  <dd className="mt-1 text-fluid-lg font-semibold">{v}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
           <section className="rounded-lg border border-border bg-surface p-4">
             <h2 className="mb-2 font-semibold">{t("revenueChart", { currency: main ?? "" })}</h2>
             {main ? (
@@ -165,6 +199,48 @@ export default async function Reports({ params, searchParams }: Props) {
               cell={cell}
             />
           </div>
+          {e ? (
+            <section className="overflow-x-auto rounded-lg border border-border bg-surface p-4">
+              <h2 className="mb-1 font-semibold">{t("retention")}</h2>
+              <p className="mb-2 text-sm text-text-2">{t("retentionHelp")}</p>
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-border text-text-2">
+                    {[
+                      t("cohort"),
+                      t("newUsers"),
+                      t("week1"),
+                      t("week2"),
+                      t("week3"),
+                      t("week4"),
+                    ].map((h) => (
+                      <th key={h} scope="col" className={cell}>
+                        {h}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {e.cohorts.map((c) => {
+                    const age = Math.floor(
+                      (Date.now() - new Date(c.week).getTime()) / (7 * 86_400_000),
+                    );
+                    return (
+                      <tr key={c.week} className="border-b border-border last:border-0">
+                        <td className={cell}>{c.week.slice(0, 10)}</td>
+                        <td className={cell}>{c.size}</td>
+                        {[c.w1, c.w2, c.w3, c.w4].map((n, i) => (
+                          <td key={i} className={cell}>
+                            {age > i && c.size > 0 ? pct(n, c.size) : "—"}
+                          </td>
+                        ))}
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </section>
+          ) : null}
         </>
       )}
     </div>

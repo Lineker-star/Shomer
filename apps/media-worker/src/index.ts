@@ -19,7 +19,7 @@ interface R2ObjectBody {
 interface R2Bucket {
   get(
     key: string,
-    opts?: { range?: { offset: number; length?: number } },
+    opts?: { range?: { offset: number; length?: number } | { suffix: number } },
   ): Promise<R2ObjectBody | null>;
 }
 export interface Env {
@@ -107,16 +107,22 @@ export default {
       });
     }
 
-    const range = /^bytes=(\d+)-(\d*)$/.exec(req.headers.get("Range") ?? "");
+    const range = /^bytes=(\d*)-(\d*)$/.exec(req.headers.get("Range") ?? "");
+    const suffix = range && !range[1] && range[2] ? Number(range[2]) : null;
+    const validRange = range && (range[1] || suffix) ? range : null;
     const obj = await env.MEDIA.get(
       `assets/${aid}/${path}`,
-      range
-        ? {
-            range: {
-              offset: Number(range[1]),
-              ...(range[2] ? { length: Number(range[2]) - Number(range[1]) + 1 } : {}),
-            },
-          }
+      validRange
+        ? suffix
+          ? { range: { suffix } }
+          : {
+              range: {
+                offset: Number(validRange[1]),
+                ...(validRange[2]
+                  ? { length: Number(validRange[2]) - Number(validRange[1]) + 1 }
+                  : {}),
+              },
+            }
         : undefined,
     );
     if (!obj) return json(404, "NOT_FOUND", cors);
@@ -127,11 +133,12 @@ export default {
       ETag: obj.httpEtag,
       ...cors,
     };
-    if (range && obj.range) {
+    if (validRange && obj.range) {
       headers["Content-Range"] =
         `bytes ${obj.range.offset}-${obj.range.offset + obj.range.length - 1}/${obj.size}`;
       return new Response(obj.body, { status: 206, headers });
     }
+    headers["Content-Length"] = String(obj.size);
     return new Response(obj.body, { headers });
   },
 };

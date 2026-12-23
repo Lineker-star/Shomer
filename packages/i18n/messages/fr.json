@@ -1251,7 +1251,26 @@
       "catalogue": "Catalogue par statut",
       "status": "Statut",
       "count": "Titres",
-      "noTitles": "Aucun titre pour l’instant."
+      "noTitles": "Aucun titre pour l’instant.",
+      "dau": "Spectateurs actifs aujourd’hui",
+      "wau": "Spectateurs actifs (7 jours)",
+      "mau": "Spectateurs actifs (30 jours)",
+      "stickiness": "Quotidien / mensuel (fidélité)",
+      "viewers": "Spectateurs sur la période",
+      "playsTotal": "Lectures sur la période",
+      "playsPerViewer": "Lectures par spectateur",
+      "avgMinutes": "Durée moyenne d’une séance",
+      "min": "min",
+      "titleRevenue": "Revenus par titre (locations et achats)",
+      "sales": "Ventes",
+      "retention": "Rétention par semaine d’inscription",
+      "retentionHelp": "Part des nouveaux comptes de chaque semaine qui ont regardé quelque chose les semaines suivantes.",
+      "cohort": "Semaine d’inscription",
+      "newUsers": "Nouveaux comptes",
+      "week1": "Semaine 1",
+      "week2": "Semaine 2",
+      "week3": "Semaine 3",
+      "week4": "Semaine 4"
     }
   },
   "Billing": {

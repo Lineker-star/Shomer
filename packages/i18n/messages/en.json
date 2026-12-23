@@ -1251,7 +1251,26 @@
       "catalogue": "Catalogue by status",
       "status": "Status",
       "count": "Titles",
-      "noTitles": "No titles yet."
+      "noTitles": "No titles yet.",
+      "dau": "Active viewers today",
+      "wau": "Active viewers (7 days)",
+      "mau": "Active viewers (30 days)",
+      "stickiness": "Daily / monthly (stickiness)",
+      "viewers": "Viewers in period",
+      "playsTotal": "Plays in period",
+      "playsPerViewer": "Plays per viewer",
+      "avgMinutes": "Average watch session",
+      "min": "min",
+      "titleRevenue": "Revenue by title (rentals and purchases)",
+      "sales": "Sales",
+      "retention": "Retention by sign-up week",
+      "retentionHelp": "Share of each week’s new accounts that watched something in the weeks after signing up.",
+      "cohort": "Sign-up week",
+      "newUsers": "New accounts",
+      "week1": "Week 1",
+      "week2": "Week 2",
+      "week3": "Week 3",
+      "week4": "Week 4"
     }
   },
   "Billing": {

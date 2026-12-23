@@ -30,6 +30,7 @@ test.describe("admin reports", () => {
     await page.goto("/en/admin/reports");
     await expect(page.getByRole("heading", { name: "Reports", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Most played titles" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Retention by sign-up week" })).toBeVisible();
     await page.getByRole("link", { name: "Last 90 days" }).click();
     await expect(page).toHaveURL(/days=90/);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

@@ -3075,6 +3075,7 @@ export type Database = {
           signups: number;
         }[];
       };
+      admin_engagement: { Args: { p_days?: number }; Returns: Json };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_report: { Args: { p_days?: number }; Returns: Json };
       also_watched: {
