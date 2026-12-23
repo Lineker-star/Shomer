@@ -643,7 +643,8 @@
       "promos": "Codes promo",
       "support": "Assistance",
       "search": "Recherche",
-      "upload": "Centre d’envoi"
+      "upload": "Centre d’envoi",
+      "reports": "Rapports"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -1216,6 +1217,40 @@
         "expired": "Le code a expiré ou n’a pas été demandé. Envoyez-en un nouveau.",
         "locked": "Trop de codes erronés. Envoyez un nouveau code."
       }
+    },
+    "reports": {
+      "title": "Rapports",
+      "range": "Période du rapport",
+      "lastDays": "{n} derniers jours",
+      "exportCsv": "Télécharger le CSV des revenus",
+      "error": "Le rapport n’a pas pu être chargé. Réessayez.",
+      "revenue": "Revenus",
+      "refunds": "Remboursements",
+      "newSubs": "Nouveaux abonnements",
+      "newAccounts": "Nouveaux comptes",
+      "revenueChart": "Revenus par jour ({currency}, unités principales)",
+      "noRevenue": "Aucun paiement sur cette période.",
+      "byKind": "Revenus par type",
+      "byProvider": "Revenus par prestataire de paiement",
+      "kind": "Type",
+      "provider": "Prestataire",
+      "amount": "Montant",
+      "payments": "Paiements",
+      "subscribers": "Abonnés par formule",
+      "plan": "Formule",
+      "active": "Actifs",
+      "cancelling": "Se terminent",
+      "noSubs": "Aucun abonné pour l’instant.",
+      "playsByType": "Lectures par type de contenu",
+      "type": "Type",
+      "plays": "Lectures",
+      "noPlays": "Aucune lecture sur cette période.",
+      "topTitles": "Titres les plus lus",
+      "titleCol": "Titre",
+      "catalogue": "Catalogue par statut",
+      "status": "Statut",
+      "count": "Titres",
+      "noTitles": "Aucun titre pour l’instant."
     }
   },
   "Billing": {

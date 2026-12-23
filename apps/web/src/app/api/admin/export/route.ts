@@ -62,6 +62,17 @@ export async function GET(req: NextRequest) {
         r.updated_at,
       ]),
     );
+  } else if (kind === "revenue" && has("super_admin", "finance", "analyst")) {
+    const { db } = await requireAdmin("en");
+    const days = Math.min(365, Math.max(1, Number(req.nextUrl.searchParams.get("days")) || 30));
+    const { data } = await db.rpc("admin_report", { p_days: days });
+    const r = data as {
+      revenue_by_day: { day: string; currency: string; amount_minor: number; count: number }[];
+    } | null;
+    body = rows(
+      ["day", "currency", "amount_minor", "payments"],
+      (r?.revenue_by_day ?? []).map((x) => [x.day, x.currency, x.amount_minor, x.count]),
+    );
   } else if (kind === "transactions" && has("super_admin", "finance")) {
     const { db } = await requireAdmin("en");
     const { data } = await db
@@ -96,7 +107,7 @@ export async function GET(req: NextRequest) {
   return new NextResponse(body, {
     headers: {
       "content-type": "text/csv; charset=utf-8",
-      "content-disposition": `attachment; filename="shomer-${kind}.csv"`,
+      "content-disposition": `attachment; filename="shomerr-${kind}.csv"`,
       "cache-control": "private, no-store",
     },
   });

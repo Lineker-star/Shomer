@@ -90,10 +90,65 @@ function* walk(dir: string): Generator<string> {
   }
 }
 
+/**
+ * Poster frame: when a film has no artwork yet, one frame (10% in) becomes a draft poster (2:3 centre crop) and backdrop (16:9),
+ * stored like uploaded artwork. Never overwrites artwork an editor added; failures here never fail the conversion.
+ */
+async function posterFrames(titleId: string, src: string, work: string, durationS: number | null) {
+  const ffmpeg = process.env.FFMPEG_PATH || "ffmpeg";
+  const at = String(Math.max(1, Math.floor((durationS ?? 20) * 0.1)));
+  const widths = [160, 320, 640, 1280];
+  const kinds = [
+    { kind: "poster" as const, crop: "crop='min(iw,ih*2/3)':ih" },
+    { kind: "backdrop" as const, crop: "crop='min(iw,ih*16/9)':'min(ih,iw*9/16)'" },
+  ];
+  for (const { kind, crop } of kinds) {
+    const { data: have } = await db
+      .from("artwork")
+      .select("id")
+      .eq("title_id", titleId)
+      .eq("kind", kind)
+      .limit(1);
+    if (have?.length) continue;
+    const variants: Record<string, string> = {};
+    for (const w of widths) {
+      const out = join(work, `${kind}-${w}.webp`);
+      const r = spawnSync(ffmpeg, [
+        "-y",
+        "-loglevel",
+        "error",
+        "-ss",
+        at,
+        "-i",
+        src,
+        "-frames:v",
+        "1",
+        "-vf",
+        `${crop},scale=${w}:-2`,
+        "-q:v",
+        "4",
+        out,
+      ]);
+      if (r.status !== 0 || !existsSync(out)) throw new Error("frame extraction failed");
+      const key = `titles/${titleId}/auto-${kind}/${w}.webp`;
+      const up = await db.storage.from("artwork").upload(key, readFileSync(out), {
+        contentType: "image/webp",
+        upsert: true,
+        cacheControl: "31536000",
+      });
+      if (up.error) throw new Error("artwork upload failed");
+      variants[String(w)] = key;
+    }
+    await db
+      .from("artwork")
+      .insert({ title_id: titleId, kind, r2_key: variants["1280"] ?? null, variants });
+  }
+}
+
 async function handle(job: { id: string; asset_id: string }) {
   const { data: asset } = await db
     .from("video_assets")
-    .select("id,r2_prefix,kind")
+    .select("id,r2_prefix,kind,title_id")
     .eq("id", job.asset_id)
     .single();
   if (!asset?.r2_prefix) throw new Error("asset has no master");
@@ -134,6 +189,11 @@ async function handle(job: { id: string; asset_id: string }) {
         }),
       );
       n++;
+    }
+    if (asset.title_id && asset.kind === "main" && !AUDIO.has(ext)) {
+      await posterFrames(asset.title_id, src, work, m ? Number(m[3]) : null).catch((e) =>
+        console.error("poster frame skipped:", e instanceof Error ? e.message : String(e)),
+      );
     }
     await db
       .from("video_assets")

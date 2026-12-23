@@ -643,7 +643,8 @@
       "promos": "Promo codes",
       "support": "Support",
       "search": "Search",
-      "upload": "Upload center"
+      "upload": "Upload center",
+      "reports": "Reports"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -1216,6 +1217,40 @@
         "expired": "The code expired or was not requested. Send a new one.",
         "locked": "Too many wrong codes. Send a new code."
       }
+    },
+    "reports": {
+      "title": "Reports",
+      "range": "Report period",
+      "lastDays": "Last {n} days",
+      "exportCsv": "Download revenue CSV",
+      "error": "The report could not be loaded. Try again.",
+      "revenue": "Revenue",
+      "refunds": "Refunds",
+      "newSubs": "New subscriptions",
+      "newAccounts": "New accounts",
+      "revenueChart": "Revenue per day ({currency}, major units)",
+      "noRevenue": "No payments in this period.",
+      "byKind": "Revenue by type",
+      "byProvider": "Revenue by payment provider",
+      "kind": "Type",
+      "provider": "Provider",
+      "amount": "Amount",
+      "payments": "Payments",
+      "subscribers": "Subscribers by plan",
+      "plan": "Plan",
+      "active": "Active",
+      "cancelling": "Ending",
+      "noSubs": "No subscribers yet.",
+      "playsByType": "Plays by content type",
+      "type": "Type",
+      "plays": "Plays",
+      "noPlays": "No playback in this period.",
+      "topTitles": "Most played titles",
+      "titleCol": "Title",
+      "catalogue": "Catalogue by status",
+      "status": "Status",
+      "count": "Titles",
+      "noTitles": "No titles yet."
     }
   },
   "Billing": {

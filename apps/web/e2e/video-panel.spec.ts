@@ -60,12 +60,20 @@ test("title page uploads a video, shows conversion status, then deletes it", asy
     await expect(page.getByText(/Ready|Queued|Processing/).first()).toBeVisible({
       timeout: 90_000,
     });
-    await expect(page.getByText("Ready").first())
-      .toBeVisible({ timeout: 150_000 })
-      .catch(async () => {
-        await page.reload();
-        await expect(page.getByText("Ready").first()).toBeVisible({ timeout: 60_000 });
-      });
+    // Wait for the converter (poll the database; the word "Ready" also appears in help text).
+    await expect
+      .poll(
+        async () =>
+          (await svc().from("video_assets").select("status").eq("title_id", t!.id)).data?.[0]
+            ?.status,
+        { timeout: 150_000 },
+      )
+      .toBe("ready");
+    await page.reload();
+    await expect(page.getByRole("region", { name: "Video" }).getByText(/^Ready/)).toBeVisible();
+    // The converter drafts a poster and a backdrop from a frame of the film.
+    const art = await svc().from("artwork").select("kind").eq("title_id", t!.id);
+    expect((art.data ?? []).map((a) => a.kind).sort()).toEqual(["backdrop", "poster"]);
     await page.getByRole("button", { name: "Delete video" }).click();
     await expect(page.getByText("No video yet.")).toBeVisible({ timeout: 30_000 });
   } finally {

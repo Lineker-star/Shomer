@@ -3076,6 +3076,7 @@ export type Database = {
         }[];
       };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_report: { Args: { p_days?: number }; Returns: Json };
       also_watched: {
         Args: { p_min?: number; p_title: string };
         Returns: {
