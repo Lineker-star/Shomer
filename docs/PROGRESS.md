@@ -293,3 +293,10 @@
 - Admin email second factor: with `ADMIN_EMAIL_2FA=true` every admin page and `/api/admin/*` route needs a 6-digit code emailed to the admin (table `admin_email_codes`, 10-minute codes, 5 tries, 8-hour verified cookie). Needs `RESEND_API_KEY`; without it the admin sees "email not set up" (fail closed).
 - Fixed: the Content-Security-Policy blocked browser uploads to R2 (`connect-src`). A real browser upload (Playwright, real R2, real converter) now goes queued → converted → ready.
 - Fixed: the `security_audit` migration had never been applied remotely; it now drops and recreates the function.
+
+### Phase 19 — video management on the title page, queue health, real playback verified
+
+- Title page → Video: upload a film or an episode directly (R2 signed URL, any series episode), see status, duration, file name, size and errors; retry a failed conversion; delete a video (also removes its R2 files; refused while the title is published). Upload API accepts `episodeId`.
+- Admin dashboard shows the conversion queue (waiting / converting / failed) and warns when the oldest upload has waited 10+ minutes (converter off).
+- Verified with real services (opt-in specs, `REAL_UPLOAD=1`): browser upload → R2 → converter → ready → delete; and a converted film playing in the real web player through the deployed media worker (hls.js, currentTime advancing). Test objects are cleaned by the specs.
+- Media worker also allows `http://localhost:3100` (the e2e port).

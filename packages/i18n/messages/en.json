@@ -697,7 +697,8 @@
       "upload": "The file could not be uploaded. Use a JPEG, PNG or WebP image under 10 MB.",
       "generic": "Something went wrong. Please try again.",
       "RIGHTS_NOT_CONFIRMED": "Confirm the broadcast rights before going live.",
-      "NO_STREAM": "Add the stream URL before going live."
+      "NO_STREAM": "Add the stream URL before going live.",
+      "PUBLISHED_NEEDS_VIDEO": "This video belongs to a published title. Unpublish the title first, then delete the video."
     },
     "dashboard": {
       "title": "Dashboard",
@@ -727,7 +728,11 @@
       "qPromos": "Promo codes",
       "qVouchers": "Vouchers",
       "chartPlays": "Plays per day (30 days)",
-      "chartSignups": "New accounts per day (30 days)"
+      "chartSignups": "New accounts per day (30 days)",
+      "videoQueue": "Video conversion",
+      "queueCounts": "{queued} waiting · {processing} converting · {failed} failed",
+      "converterOffline": "The oldest upload has waited {minutes} minutes. The converter on the studio computer may be off; start it so uploads can be converted.",
+      "queueFailed": "Open the failed title and choose “Retry conversion”."
     },
     "titles": {
       "title": "Titles",
@@ -960,7 +965,16 @@
       "addMockSubs": "Add sample caption drafts",
       "subsNote": "Captions reach viewers only after a person approves them.",
       "subsAdded": "Sample caption drafts added.",
-      "subsApproved": "Captions updated."
+      "subsApproved": "Captions updated.",
+      "uploadHelp": "Upload the film or episode here. It is stored privately, converted automatically to streaming quality, and appears below when ready. For many files at once use the Upload center.",
+      "chooseFile": "Choose a video (MP4, MOV or MKV)",
+      "uploading": "Uploading",
+      "cancel": "Cancel",
+      "queuedNote": "Uploaded. Conversion starts automatically; this page shows the status.",
+      "uploadFailed": "The upload failed. Check the file type and your connection, then try again.",
+      "processingNote": "Converting to streaming quality. Larger films take longer; refresh to see progress.",
+      "retry": "Retry conversion",
+      "deleteVideo": "Delete video"
     },
     "finance": {
       "plans": "Plans and prices",

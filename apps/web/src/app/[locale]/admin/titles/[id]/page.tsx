@@ -1,4 +1,5 @@
 import { ArtworkDrop } from "@/components/admin/ArtworkDrop";
+import { VideoUploader } from "@/components/admin/VideoUploader";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { LOCALES } from "@shomer/i18n";
@@ -8,6 +9,8 @@ import {
   addEpisodeAction,
   addMockSubtitlesAction,
   addMockVideoAction,
+  deleteAssetAction,
+  retryAssetAction,
   reviewSubtitleAction,
   addRightsAction,
   addSeasonAction,
@@ -83,7 +86,7 @@ export default async function AdminTitle({ params, searchParams }: Props) {
   const [assetsRes, subsRes] = await Promise.all([
     db
       .from("video_assets")
-      .select("id,status,provider,title_id,episode_id,duration_s")
+      .select("id,status,provider,title_id,episode_id,duration_s,error,source_filename,size_bytes")
       .or(scopeFilter),
     db
       .from("subtitle_tracks")
@@ -564,7 +567,7 @@ export default async function AdminTitle({ params, searchParams }: Props) {
       ) : null}
 
       <Panel id="video" title={t("video.title")}>
-        <p className="text-sm text-text-2">{t("video.uploadDisabled")}</p>
+        <p className="text-sm text-text-2">{t("video.uploadHelp")}</p>
         {scopes.length === 0 ? <p className="text-text-2">{t("video.none")}</p> : null}
         {scopes.map((sc) => {
           const assets = (assetsRes.data ?? []).filter((a) =>
@@ -581,13 +584,56 @@ export default async function AdminTitle({ params, searchParams }: Props) {
               ) : (
                 <ul className="text-sm">
                   {assets.map((a) => (
-                    <li key={a.id}>
-                      {t(`video.statusLabels.${a.status}`)} · {t("video.provider")}: {a.provider}
-                      {a.provider === "mock" ? " · TEST MODE" : ""}
+                    <li key={a.id} className="grid gap-1 border-b border-border py-2 last:border-0">
+                      <span>
+                        {t(`video.statusLabels.${a.status}`)} · {t("video.provider")}: {a.provider}
+                        {a.provider === "mock" ? " · TEST MODE" : ""}
+                        {a.duration_s
+                          ? ` · ${Math.floor(a.duration_s / 60)}:${String(a.duration_s % 60).padStart(2, "0")}`
+                          : ""}
+                      </span>
+                      {a.source_filename ? (
+                        <span className="text-xs text-text-2">
+                          {a.source_filename}
+                          {a.size_bytes
+                            ? ` · ${(Number(a.size_bytes) / 1048576).toFixed(1)} MB`
+                            : ""}
+                        </span>
+                      ) : null}
+                      {a.status === "queued" || a.status === "processing" ? (
+                        <span className="text-xs text-text-2">{t("video.processingNote")}</span>
+                      ) : null}
+                      {a.error ? <span className="text-xs text-danger">{a.error}</span> : null}
+                      {canWrite ? (
+                        <span className="flex flex-wrap gap-2">
+                          {a.status === "failed" && a.provider === "r2hls" ? (
+                            <form action={retryAssetAction}>
+                              <input type="hidden" name="locale" value={locale} />
+                              <input type="hidden" name="id" value={id} />
+                              <input type="hidden" name="assetId" value={a.id} />
+                              <SubmitButton variant="secondary">{t("video.retry")}</SubmitButton>
+                            </form>
+                          ) : null}
+                          <form action={deleteAssetAction}>
+                            <input type="hidden" name="locale" value={locale} />
+                            <input type="hidden" name="id" value={id} />
+                            <input type="hidden" name="assetId" value={a.id} />
+                            <SubmitButton variant="secondary">
+                              {t("video.deleteVideo")}
+                            </SubmitButton>
+                          </form>
+                        </span>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
               )}
+              {canWrite && assets.every((a) => a.status === "failed") ? (
+                <VideoUploader
+                  titleId={id}
+                  {...(sc.episodeId ? { episodeId: sc.episodeId } : {})}
+                />
+              ) : null}
               {canWrite && !isProd && assets.length === 0 ? (
                 <form action={addMockVideoAction} className="grid gap-1">
                   <input type="hidden" name="locale" value={locale} />

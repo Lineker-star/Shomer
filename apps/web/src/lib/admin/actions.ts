@@ -6,6 +6,7 @@ import type { Json } from "@shomer/db";
 import { AGE_RATINGS } from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
 import { getEnv } from "@/env";
+import { r2 } from "../r2";
 import { adminClient } from "../supabase-server";
 import { processArtwork } from "./artwork";
 import { requireAdmin, type AdminCtx, type Role } from "./ctx";
@@ -580,6 +581,59 @@ export async function verifyMfaAction(fd: FormData) {
 }
 
 // ------------------------------------------------------------------ video + captions
+
+/** Puts a failed upload back in the conversion queue. */
+export async function retryAssetAction(fd: FormData) {
+  const { locale } = await gate(fd, WRITERS);
+  const assetId = z.uuid().safeParse(fd.get("assetId"));
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!assetId.success || !id.success) return fail(locale, "/titles", "notFound");
+  const back = `/titles/${id.data}`;
+  const svc = adminClient();
+  if (!svc) return fail(locale, back, "NOT_AUTHORISED");
+  const { data: a } = await svc
+    .from("video_assets")
+    .select("id,status,provider")
+    .eq("id", assetId.data)
+    .maybeSingle();
+  if (!a || a.status !== "failed" || a.provider !== "r2hls") return fail(locale, back, "notFound");
+  await svc.from("video_assets").update({ status: "queued", error: null }).eq("id", a.id);
+  await svc.from("video_jobs").delete().eq("asset_id", a.id);
+  await svc.from("video_jobs").insert({ asset_id: a.id });
+  return ok(locale, back, "saved");
+}
+
+/** Deletes one video (its row, original upload and converted files). Titles already using it simply lose their video. */
+export async function deleteAssetAction(fd: FormData) {
+  const { locale } = await gate(fd, WRITERS);
+  const assetId = z.uuid().safeParse(fd.get("assetId"));
+  const id = z.uuid().safeParse(fd.get("id"));
+  if (!assetId.success || !id.success) return fail(locale, "/titles", "notFound");
+  const back = `/titles/${id.data}`;
+  const svc = adminClient();
+  if (!svc) return fail(locale, back, "NOT_AUTHORISED");
+  const { data: a } = await svc
+    .from("video_assets")
+    .select("id,provider,r2_prefix,title_id,status")
+    .eq("id", assetId.data)
+    .maybeSingle();
+  if (!a) return fail(locale, back, "notFound");
+  // A published title must keep its video: unpublish it first.
+  if (a.title_id && a.status === "ready") {
+    const { data: t } = await svc
+      .from("titles")
+      .select("status")
+      .eq("id", a.title_id)
+      .maybeSingle();
+    if (t?.status === "published") return fail(locale, back, "PUBLISHED_NEEDS_VIDEO");
+  }
+  if (a.provider === "r2hls") {
+    const store = r2();
+    if (store) await store.deleteAsset(a.r2_prefix, a.id).catch(() => undefined);
+  }
+  await svc.from("video_assets").delete().eq("id", a.id);
+  return ok(locale, back, "saved");
+}
 
 /** TEST MODE only: attaches the bundled sample clip. Video rows are server-only writes, so the service role is used after the role check. */
 export async function addMockVideoAction(fd: FormData) {

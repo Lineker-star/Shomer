@@ -28,6 +28,7 @@ const TYPES = [
 ] as const;
 const body = z.object({
   titleId: z.uuid().optional(),
+  episodeId: z.uuid().optional(),
   title: z.string().trim().min(1).max(200).optional(),
   type: z.enum(TYPES).optional(),
   filename: z.string().max(255),
@@ -94,11 +95,21 @@ export async function POST(req: NextRequest) {
   }
 
   const store = r2();
+  // An episode upload attaches the video to that episode (it must belong to the title).
+  if (b.episodeId) {
+    const { data: ep } = await svc
+      .from("episodes")
+      .select("id,season_id,series_seasons!inner(title_id)")
+      .eq("id", b.episodeId)
+      .maybeSingle();
+    if (!ep || (ep.series_seasons as unknown as { title_id: string }).title_id !== titleId)
+      return apiError(404, "NOT_FOUND");
+  }
   const path = `${store ? "masters/" : ""}titles/${titleId}/${randomUUID()}.${STAFF_TYPES[b.contentType]}`;
   const { data: asset, error: aerr } = await svc
     .from("video_assets")
     .insert({
-      title_id: titleId,
+      ...(b.episodeId ? { episode_id: b.episodeId } : { title_id: titleId }),
       kind: "main",
       status: "awaiting_upload",
       provider: store ? "r2hls" : STAFF_PROVIDER,

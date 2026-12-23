@@ -1,5 +1,11 @@
 import "server-only";
-import { HeadObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
+import {
+  DeleteObjectsCommand,
+  HeadObjectCommand,
+  ListObjectsV2Command,
+  PutObjectCommand,
+  S3Client,
+} from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 /** Cloudflare R2 over its S3 API. Returns null when R2 is not configured (callers fall back or refuse). */
@@ -14,8 +20,26 @@ export function r2() {
     endpoint: `https://${account}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId, secretAccessKey },
   });
+  const media = process.env.R2_BUCKET_MEDIA?.trim();
+  const removeAll = async (bucket: string, prefix: string) => {
+    for (;;) {
+      const l = await client.send(new ListObjectsV2Command({ Bucket: bucket, Prefix: prefix }));
+      const keys = (l.Contents ?? []).map((o) => ({ Key: o.Key! }));
+      if (keys.length)
+        await client.send(new DeleteObjectsCommand({ Bucket: bucket, Delete: { Objects: keys } }));
+      if (!l.IsTruncated) return;
+    }
+  };
   return {
     masters,
+    /** Removes one asset's original upload and its converted files (exact key / asset prefix only). */
+    deleteAsset: async (masterKey: string | null, assetId: string) => {
+      if (masterKey)
+        await client.send(
+          new DeleteObjectsCommand({ Bucket: masters, Delete: { Objects: [{ Key: masterKey }] } }),
+        );
+      if (media) await removeAll(media, `assets/${assetId}/`);
+    },
     /** One short-lived PUT URL (R2 allows up to 5 GiB in a single PUT). */
     presignPut: (key: string, contentType: string) =>
       getSignedUrl(

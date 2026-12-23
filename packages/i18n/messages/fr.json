@@ -697,7 +697,8 @@
       "upload": "Le fichier n’a pas pu être téléversé. Utilisez une image JPEG, PNG ou WebP de moins de 10 Mo.",
       "generic": "Une erreur s’est produite. Réessayez.",
       "RIGHTS_NOT_CONFIRMED": "Confirmez les droits de diffusion avant de passer en direct.",
-      "NO_STREAM": "Ajoutez l’URL du flux avant de passer en direct."
+      "NO_STREAM": "Ajoutez l’URL du flux avant de passer en direct.",
+      "PUBLISHED_NEEDS_VIDEO": "Cette vidéo appartient à un titre publié. Dépubliez d’abord le titre, puis supprimez la vidéo."
     },
     "dashboard": {
       "title": "Tableau de bord",
@@ -727,7 +728,11 @@
       "qPromos": "Codes promo",
       "qVouchers": "Bons",
       "chartPlays": "Lectures par jour (30 jours)",
-      "chartSignups": "Nouveaux comptes par jour (30 jours)"
+      "chartSignups": "Nouveaux comptes par jour (30 jours)",
+      "videoQueue": "Conversion vidéo",
+      "queueCounts": "{queued} en attente · {processing} en conversion · {failed} en échec",
+      "converterOffline": "Le plus ancien téléversement attend depuis {minutes} minutes. Le convertisseur de l’ordinateur du studio est peut-être éteint ; démarrez-le pour convertir les envois.",
+      "queueFailed": "Ouvrez le titre en échec et choisissez « Relancer la conversion »."
     },
     "titles": {
       "title": "Titres",
@@ -960,7 +965,16 @@
       "addMockSubs": "Ajouter des brouillons de sous-titres d’exemple",
       "subsNote": "Les sous-titres n’atteignent les spectateurs qu’après approbation par une personne.",
       "subsAdded": "Brouillons d’exemple ajoutés.",
-      "subsApproved": "Sous-titres mis à jour."
+      "subsApproved": "Sous-titres mis à jour.",
+      "uploadHelp": "Téléversez le film ou l’épisode ici. Il est stocké en privé, converti automatiquement en qualité streaming, puis apparaît ci-dessous une fois prêt. Pour plusieurs fichiers à la fois, utilisez le centre de téléversement.",
+      "chooseFile": "Choisir une vidéo (MP4, MOV ou MKV)",
+      "uploading": "Téléversement",
+      "cancel": "Annuler",
+      "queuedNote": "Téléversé. La conversion démarre automatiquement ; cette page affiche l’état.",
+      "uploadFailed": "Le téléversement a échoué. Vérifiez le type de fichier et votre connexion, puis réessayez.",
+      "processingNote": "Conversion en qualité streaming. Les longs films prennent plus de temps ; actualisez pour voir l’avancement.",
+      "retry": "Relancer la conversion",
+      "deleteVideo": "Supprimer la vidéo"
     },
     "finance": {
       "plans": "Offres et prix",

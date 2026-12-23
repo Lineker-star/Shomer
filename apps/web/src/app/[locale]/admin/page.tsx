@@ -2,6 +2,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { StatsChart } from "@/components/StatsChart";
 import { Link } from "@/i18n/navigation";
 import { requireAdmin } from "@/lib/admin/ctx";
+import { adminClient } from "@/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,27 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
         .gt("ends_at", new Date().toISOString()),
     ),
   ]);
+  // Video conversion queue (service role: the role check above already passed). Real uploads only; test clips are never queued.
+  const svc = adminClient();
+  const queue = { queued: 0, processing: 0, failed: 0, oldestQueuedMin: 0 };
+  if (svc && has("super_admin", "content_admin")) {
+    const jobs = await svc
+      .from("video_assets")
+      .select("status,updated_at")
+      .eq("provider", "r2hls")
+      .in("status", ["queued", "processing", "failed"]);
+    for (const a of jobs.data ?? []) {
+      if (a.status === "queued") {
+        queue.queued++;
+        queue.oldestQueuedMin = Math.max(
+          queue.oldestQueuedMin,
+          Math.floor((Date.now() - new Date(a.updated_at).getTime()) / 60000),
+        );
+      } else if (a.status === "processing") queue.processing++;
+      else queue.failed++;
+    }
+  }
+  const showQueue = has("super_admin", "content_admin");
   const { data: ov } = await db.rpc("admin_overview");
   const o = (ov ?? null) as {
     accounts: number;
@@ -109,6 +131,29 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
             </Link>
           ))}
         </nav>
+      ) : null}
+      {showQueue ? (
+        <section
+          aria-labelledby="video-queue"
+          className="grid gap-2 rounded-lg border border-border bg-surface p-4"
+        >
+          <h2 id="video-queue" className="font-semibold">
+            {t("videoQueue")}
+          </h2>
+          <p className="text-sm text-text-2">
+            {t("queueCounts", {
+              queued: queue.queued,
+              processing: queue.processing,
+              failed: queue.failed,
+            })}
+          </p>
+          {queue.oldestQueuedMin >= 10 ? (
+            <p role="alert" className="text-sm text-danger">
+              {t("converterOffline", { minutes: queue.oldestQueuedMin })}
+            </p>
+          ) : null}
+          {queue.failed > 0 ? <p className="text-sm text-danger">{t("queueFailed")}</p> : null}
+        </section>
       ) : null}
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {stats.map(([label, n]) => (

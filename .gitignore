@@ -34,3 +34,6 @@ Thumbs.db
 test-results/
 playwright-report/
 services/transcoder/logs/
+
+.vercel
+.env*
