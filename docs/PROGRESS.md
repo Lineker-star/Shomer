@@ -327,3 +327,6 @@
 ## Phase 24 — Cinematic UI upgrade
 - Signed-in home opens with a full-bleed Billboard (featured title backdrop, Play / More info); signed-out visitors keep the brand hero. Cards get a hover/focus gradient with a play button. Titles a profile marks "Not for me" are hidden from its personalised home rails (popular, because-you-watched, new episodes).
 - E2E: phase23 and public specs pass. Billboard needs uploaded backdrop/poster artwork, so it only shows once titles have artwork (the auto poster frames provide it for converted films); not screenshot-reviewed on a real signed-in catalogue.
+
+## Phase 25 — Rails and title page polish
+- Rails: room for the hover lift (no clipping), soft edge fade, thin scrollbar, snap scrolling, wider cards on large screens. Title page header shows the backdrop sharper with a bottom-up fade on phones. Player already had speed, PiP, fullscreen and keyboard shortcuts (unchanged). Public and native-feel e2e pass.

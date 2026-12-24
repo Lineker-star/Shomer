@@ -221,11 +221,11 @@ export default async function TitlePage({ params }: Props) {
               src={d.backdropSrc}
               alt=""
               aria-hidden
-              className="absolute inset-0 -z-20 size-full object-cover opacity-60 blur-sm"
+              className="absolute inset-0 -z-20 size-full object-cover opacity-80"
             />
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-linear-to-r from-bg/95 via-bg/80 to-bg/40"
+              className="absolute inset-0 -z-10 bg-linear-to-t from-bg via-bg/80 to-bg/30 sm:bg-linear-to-r sm:from-bg/95 sm:via-bg/75 sm:to-bg/20"
             />
           </>
         ) : null}

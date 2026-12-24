@@ -343,3 +343,27 @@ summary {
     transition: transform 0.08s ease-out;
   }
 }
+
+/* Rails: room for the hover lift, soft fade at both edges, thin scrollbar. */
+.rail-scroll {
+  scrollbar-width: thin;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 1rem,
+    #000 calc(100% - 1rem),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    #000 1rem,
+    #000 calc(100% - 1rem),
+    transparent 100%
+  );
+}
+@media (hover: none) {
+  .rail-scroll {
+    scrollbar-width: none;
+  }
+}

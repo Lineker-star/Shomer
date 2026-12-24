@@ -57,10 +57,10 @@ export function ContentRail({
         ref={scroller}
         tabIndex={0}
         aria-label={scrollLabel}
-        className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-2"
+        className="rail-scroll -mx-2 flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth px-2 pb-4 pt-3"
       >
         {items.map((item, i) => (
-          <li key={i} className="w-36 shrink-0 snap-start sm:w-44">
+          <li key={i} className="w-36 shrink-0 snap-start sm:w-44 lg:w-48">
             {item}
           </li>
         ))}
