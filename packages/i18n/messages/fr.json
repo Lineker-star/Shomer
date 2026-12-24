@@ -598,7 +598,8 @@
     "quietHelp": "Les notifications push sont retenues pendant ces heures, dans votre fuseau horaire, puis envoyées ensuite.",
     "quietFrom": "De",
     "quietTo": "À",
-    "quietOff": "Désactivé"
+    "quietOff": "Désactivé",
+    "viewHistory": "Voir l’activité de visionnage"
   },
   "MyList": {
     "title": "Ma liste",
@@ -1907,5 +1908,13 @@
     "featured": "À la une",
     "play": "Lecture",
     "moreInfo": "Plus d’infos"
+  },
+  "History": {
+    "title": "Activité de visionnage",
+    "body": "Ce que ce profil a regardé. Masquez un titre pour qu’il n’influence plus vos recommandations.",
+    "empty": "Rien de regardé pour l’instant.",
+    "error": "Impossible de charger votre activité.",
+    "hide": "Masquer",
+    "minutes": "{n} min"
   }
 }

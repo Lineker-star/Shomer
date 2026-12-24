@@ -3,6 +3,7 @@ import { TimezoneField } from "@/components/TimezoneField";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { cookies } from "next/headers";
 import { ButtonLink } from "@/components/ButtonLink";
+import { Link } from "@/i18n/navigation";
 import { Field, inputClass, Notice, SubmitButton } from "@/components/forms";
 import { PushToggle } from "@/components/PushToggle";
 import { resetRecommendationsAction } from "@/lib/actions/social";
@@ -141,6 +142,9 @@ export default async function AccountPage({ params, searchParams }: Props) {
             {t("recsTitle")}
           </h2>
           <p className="text-text-2">{t("recsBody")}</p>
+          <Link href="/history" className="text-primary underline underline-offset-4">
+            {t("viewHistory")}
+          </Link>
           <form action={resetRecommendationsAction}>
             <input type="hidden" name="locale" value={locale} />
             <SubmitButton variant="secondary">{t("recsReset")}</SubmitButton>

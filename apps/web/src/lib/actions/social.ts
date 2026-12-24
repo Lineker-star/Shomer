@@ -178,3 +178,12 @@ export async function toggleLiveReminderAction(fd: FormData) {
   }
   redirect(to);
 }
+
+/** Viewing activity: removes every history row of one title for the active profile. */
+export async function hideFromHistoryAction(fd: FormData) {
+  const { locale, profile, db } = await ctx(fd, (l) => `/${l}/history`);
+  const id = String(fd.get("titleId") ?? "");
+  if (UUID.test(id))
+    await db.from("watch_history").delete().eq("profile_id", profile.id).eq("title_id", id);
+  redirect(`/${locale}/history`);
+}

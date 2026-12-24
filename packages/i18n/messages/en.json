@@ -598,7 +598,8 @@
     "quietHelp": "Push notifications are held back during these hours, in your own time zone, and sent afterwards.",
     "quietFrom": "From",
     "quietTo": "To",
-    "quietOff": "Off"
+    "quietOff": "Off",
+    "viewHistory": "View viewing activity"
   },
   "MyList": {
     "title": "My List",
@@ -1907,5 +1908,13 @@
     "featured": "Featured",
     "play": "Play",
     "moreInfo": "More info"
+  },
+  "History": {
+    "title": "Viewing activity",
+    "body": "What this profile has watched. Hide a title to stop it shaping your recommendations.",
+    "empty": "Nothing watched yet.",
+    "error": "We could not load your viewing activity.",
+    "hide": "Hide",
+    "minutes": "{n} min"
   }
 }

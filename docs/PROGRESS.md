@@ -330,3 +330,6 @@
 
 ## Phase 25 — Rails and title page polish
 - Rails: room for the hover lift (no clipping), soft edge fade, thin scrollbar, snap scrolling, wider cards on large screens. Title page header shows the backdrop sharper with a bottom-up fade on phones. Player already had speed, PiP, fullscreen and keyboard shortcuts (unchanged). Public and native-feel e2e pass.
+
+## Phase 26 — Viewing activity
+- `/history` (Netflix-style "Viewing activity"): one line per watched title with date and minutes, a Hide button that removes that title's history for the active profile (so it stops shaping recommendations), linked from the account page. en/fr/ar. E2E `phase26`.
