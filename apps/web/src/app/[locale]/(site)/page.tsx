@@ -157,7 +157,12 @@ export default async function HomePage({ params }: Props) {
             <CatalogRail title={t("Social.newEpisodes")} cards={freshEpisodes} locale={locale} />
           ) : null}
           {popular.length > 0 ? (
-            <CatalogRail title={t("Rails.popular")} cards={popular} locale={locale} />
+            <CatalogRail
+              title={t("Rails.top10")}
+              cards={popular.slice(0, 10)}
+              locale={locale}
+              ranked
+            />
           ) : null}
           <CatalogRail title={t("Rails.featured")} cards={rails.data.featured} locale={locale} />
           <CatalogRail

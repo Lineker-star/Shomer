@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Badge, Button, EpisodeList } from "@shomer/ui";
 import { decideAccess } from "@shomer/core";
 import { getLocaleMeta } from "@shomer/i18n";
-import { toggleListAction } from "@/lib/actions/mylist";
+import { rateTitleAction, toggleListAction } from "@/lib/actions/mylist";
 import { addToPlaylistAction, toggleFollowSeriesAction } from "@/lib/actions/social";
 import { getActiveProfile, getSession } from "@/lib/session";
 import { userClient } from "@/lib/supabase-server";
@@ -18,6 +18,7 @@ import {
   getRelated,
   getTitleDetail,
   isFollowingSeries,
+  getMyRating,
   isInMyList,
   listPlaylists,
   type TitleDetail,
@@ -136,6 +137,7 @@ export default async function TitlePage({ params }: Props) {
     );
   }
   const inList = profile ? await isInMyList(profile.id, d.slug) : false;
+  const myRating = profile ? await getMyRating(profile.id, d.slug) : null;
   const followingSeries =
     profile && !profile.isKids && (d.type === "series" || d.type === "kids_series")
       ? await isFollowingSeries(profile.id, d.slug)
@@ -289,6 +291,32 @@ export default async function TitlePage({ params }: Props) {
                 {tt("Common.addToList")}
               </Button>
             )}
+            {session && profile ? (
+              <div role="group" aria-label={tt("Rating.label")} className="flex items-center gap-1">
+                {(
+                  [
+                    [-1, "👎", "dislike"],
+                    [1, "👍", "like"],
+                    [2, "❤️", "love"],
+                  ] as const
+                ).map(([value, icon, key]) => (
+                  <form key={key} action={rateTitleAction}>
+                    <input type="hidden" name="locale" value={locale} />
+                    <input type="hidden" name="slug" value={d.slug} />
+                    <input type="hidden" name="rating" value={myRating === value ? 0 : value} />
+                    <button
+                      type="submit"
+                      aria-pressed={myRating === value}
+                      aria-label={tt(`Rating.${key}`)}
+                      title={tt(`Rating.${key}`)}
+                      className={`inline-flex size-11 items-center justify-center rounded-full border text-lg ${myRating === value ? "border-primary bg-primary/15" : "border-border bg-surface"}`}
+                    >
+                      <span aria-hidden>{icon}</span>
+                    </button>
+                  </form>
+                ))}
+              </div>
+            ) : null}
             {session &&
             profile &&
             !profile.isKids &&

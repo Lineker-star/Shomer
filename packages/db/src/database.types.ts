@@ -2420,6 +2420,43 @@ export type Database = {
           },
         ];
       };
+      title_ratings: {
+        Row: {
+          profile_id: string;
+          rating: number;
+          title_id: string;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          profile_id: string;
+          rating: number;
+          title_id: string;
+          updated_at?: string;
+        };
+        Update: {
+          profile_id?: string;
+          rating?: number;
+          title_id?: string;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "title_ratings_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "viewer_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "title_ratings_title_id_fkey";
+            columns: ["title_id"];
+            isOneToOne: false;
+            referencedRelation: "titles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       title_themes: {
         Row: {
           theme_id: string;

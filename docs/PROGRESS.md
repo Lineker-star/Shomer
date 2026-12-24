@@ -318,3 +318,8 @@
 - Account page: per-category Push switch plus a quiet-hours window (From/To, wraps midnight) saved on `notification_prefs`; the browser's time zone is stored on `profiles.timezone` (migration `quiet_hours_timezone`).
 - `isQuietHour` / `hourInZone` in `packages/core` (tested). The maintenance push job holds notifications back during quiet hours and sends them on a later run while they are still unread and under 6 hours old. Strings in en/fr/ar.
 - E2E `account.spec.ts` covers saving the window. The Kids-mode test in that file timed out once under dev-server load (unrelated redirect wait); not changed.
+
+## Phase 23 — Netflix-style ratings, Top 10, New & Popular
+- Ratings: `title_ratings` table (RLS: owner only; values -1 dislike, 1 like, 2 love), three round buttons on the title page (`aria-pressed`, tap again to clear). DB test `20-title-ratings`, e2e `phase23`.
+- Home "Top 10 this week" ranked rail (rank badge on each card) built from the existing popularity function; `/new` page "New & Popular" (Top 10, new episodes from followed series, just added) linked in the header. en/fr/ar.
+- Not done: ratings do not yet feed recommendations; "Acadexxa" integration was not built (no specification available in this repo).

@@ -67,6 +67,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
     { href: "/explore?type=series", label: t("Nav.series") },
     { href: "/explore?type=kids", label: t("Nav.kids") },
     { href: "/explore?type=music", label: t("Nav.music") },
+    { href: "/new", label: t("Nav.newPopular") },
     { href: "/explore", label: t("Nav.explore") },
     ...(live ? [{ href: "/live", label: t("Nav.live") }] : []),
     { href: "/pricing", label: t("Nav.plans") },

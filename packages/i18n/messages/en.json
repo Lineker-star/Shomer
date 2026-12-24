@@ -95,7 +95,8 @@
     "notifications": "Notifications",
     "profile": "Profile",
     "plans": "Plans",
-    "live": "Live"
+    "live": "Live",
+    "newPopular": "New & Popular"
   },
   "Player": {
     "label": "Video player",
@@ -262,7 +263,8 @@
     "continue": "Continue watching",
     "removeProgress": "Remove",
     "progressLabel": "{percent}% watched",
-    "popular": "Popular this week"
+    "popular": "Popular this week",
+    "top10": "Top 10 this week"
   },
   "Types": {
     "film": "Film",
@@ -1887,5 +1889,17 @@
     "stepsNote": "Store versions of the app are announced here when they are published.",
     "close": "Close",
     "openSafari": "On iPhone and iPad, installing only works from Safari."
+  },
+  "Rating": {
+    "label": "Rate this title",
+    "dislike": "Not for me",
+    "like": "I like this",
+    "love": "Love this!"
+  },
+  "NewPage": {
+    "title": "New & Popular",
+    "body": "What just arrived and what everyone is watching this week.",
+    "justAdded": "Just added",
+    "empty": "Nothing new yet — check back soon."
   }
 }

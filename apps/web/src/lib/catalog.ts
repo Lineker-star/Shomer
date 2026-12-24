@@ -707,6 +707,20 @@ export async function isInMyList(profileId: string, slug: string): Promise<boole
   return data !== null;
 }
 
+/** The active profile's rating of a title: -1 dislike, 1 like, 2 love, or null. */
+export async function getMyRating(profileId: string, slug: string): Promise<number | null> {
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return null;
+  const { data } = await db
+    .from("title_ratings")
+    .select("rating,titles!inner(slug)")
+    .eq("profile_id", profileId)
+    .eq("titles.slug", slug)
+    .maybeSingle();
+  return data?.rating ?? null;
+}
+
 export interface ContinueItem {
   card: CardModel;
   progress: number;

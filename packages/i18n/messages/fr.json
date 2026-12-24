@@ -95,7 +95,8 @@
     "notifications": "Notifications",
     "profile": "Profil",
     "plans": "Offres",
-    "live": "En direct"
+    "live": "En direct",
+    "newPopular": "Nouveautés et tendances"
   },
   "Player": {
     "label": "Lecteur vidéo",
@@ -262,7 +263,8 @@
     "continue": "Reprendre la lecture",
     "removeProgress": "Retirer",
     "progressLabel": "{percent} % regardé",
-    "popular": "Populaire cette semaine"
+    "popular": "Populaire cette semaine",
+    "top10": "Top 10 de la semaine"
   },
   "Types": {
     "film": "Film",
@@ -1887,5 +1889,17 @@
     "stepsNote": "Les versions des boutiques seront annoncées ici dès leur publication.",
     "close": "Fermer",
     "openSafari": "Sur iPhone et iPad, l’installation ne fonctionne que depuis Safari."
+  },
+  "Rating": {
+    "label": "Noter ce titre",
+    "dislike": "Pas pour moi",
+    "like": "J’aime",
+    "love": "J’adore !"
+  },
+  "NewPage": {
+    "title": "Nouveautés et tendances",
+    "body": "Les derniers arrivages et ce que tout le monde regarde cette semaine.",
+    "justAdded": "Tout juste ajoutés",
+    "empty": "Rien de nouveau pour l’instant — revenez bientôt."
   }
 }
