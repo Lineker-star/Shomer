@@ -17,7 +17,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3">
           <Link
             href="/explore?type=kids"
-            className="flex min-h-11 items-center gap-2"
+            className="flex min-h-11 min-w-11 items-center gap-2"
             aria-label={t("Kids.label")}
           >
             <LogoMark size={36} />
@@ -77,7 +77,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
       <div className="mx-auto flex max-w-7xl items-center gap-x-4 gap-y-3 px-4 py-2 lg:gap-x-6 lg:py-3">
         <Link
           href="/"
-          className="flex min-h-11 items-center gap-2"
+          className="flex min-h-11 min-w-11 items-center gap-2"
           aria-label={t("Brand.logoLabel")}
         >
           <LogoMark size={32} />
@@ -191,7 +191,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
               </Link>
               <Link
                 href="/sign-up"
-                className="btn-vivid inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-semibold lg:px-4"
+                className="btn-vivid inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-2 text-sm font-semibold min-[360px]:px-3 lg:px-4"
               >
                 {t("Auth.signUpSubmit")}
               </Link>

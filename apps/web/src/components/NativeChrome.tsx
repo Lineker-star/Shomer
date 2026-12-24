@@ -26,6 +26,39 @@ export function NativeBackBar() {
     return () => obs.disconnect();
   }, [inner, path]);
 
+  // Swipe in from the leading screen edge to go back, like a native app.
+  useEffect(() => {
+    if (!inner) return;
+    let x0 = 0;
+    let y0 = 0;
+    let armed = false;
+    const rtl = () => getComputedStyle(document.documentElement).direction === "rtl";
+    const start = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!t || e.touches.length !== 1) return;
+      x0 = t.clientX;
+      y0 = t.clientY;
+      const edge = 28;
+      armed = rtl() ? x0 > window.innerWidth - edge : x0 < edge;
+    };
+    const end = (e: TouchEvent) => {
+      const t = e.changedTouches[0];
+      if (!armed || !t) return;
+      armed = false;
+      const dx = (rtl() ? -1 : 1) * (t.clientX - x0);
+      if (dx > 90 && Math.abs(t.clientY - y0) < 60) {
+        navigator.vibrate?.(8);
+        if (window.history.length > 1) router.back();
+      }
+    };
+    window.addEventListener("touchstart", start, { passive: true });
+    window.addEventListener("touchend", end, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", start);
+      window.removeEventListener("touchend", end);
+    };
+  }, [inner, router]);
+
   if (!inner) return null;
   return (
     <div className="native-back sticky top-0 z-40 flex min-h-12 items-center gap-1 border-b border-border bg-surface/95 px-2 pt-[env(safe-area-inset-top)] backdrop-blur lg:hidden">

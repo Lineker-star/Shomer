@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { getActiveProfile } from "@/lib/session";
 import { MusicProvider } from "@/components/music/MusicPlayer";
 import { MobileTabs } from "@/components/MobileTabs";
+import { OfflineBanner } from "@shomer/ui";
 import { NativeBackBar, PullToRefresh } from "@/components/NativeChrome";
 import { PwaClient } from "@/components/PwaClient";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -19,6 +20,7 @@ export default async function SiteLayout({
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Site" });
   const tm = await getTranslations({ locale, namespace: "Music" });
+  const tc = await getTranslations({ locale, namespace: "Common" });
   const tn = await getTranslations({ locale, namespace: "Nav" });
   const tsr = await getTranslations({ locale, namespace: "Search" });
   const kids = (await getActiveProfile())?.isKids ?? false;
@@ -48,6 +50,9 @@ export default async function SiteLayout({
         {t("skipToContent")}
       </a>
       <SiteHeader locale={locale} />
+      <div className="pointer-events-none fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top))] z-50 [&>*]:pointer-events-auto">
+        <OfflineBanner title={tc("offline")} hint={tc("offlineHint")} />
+      </div>
       {kids ? null : <NativeBackBar />}
       <main
         id="main"
