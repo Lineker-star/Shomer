@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { Billboard } from "@/components/Billboard";
 import { ButtonLink } from "@/components/ButtonLink";
 import { ContinueRail } from "@/components/ContinueRail";
 import { CatalogRail } from "@/components/CatalogRail";
@@ -7,8 +8,11 @@ import { GetTheApp } from "@/components/GetTheApp";
 import { InstallSection } from "@/components/InstallSection";
 import { Link } from "@/i18n/navigation";
 import {
+  allowedForProfile,
+  type CardModel,
   getBecauseYouWatched,
   getContinueWatching,
+  getDislikedSlugs,
   getHomeRails,
   getNewEpisodesFromFollowed,
   getPopularThisWeek,
@@ -37,11 +41,19 @@ export default async function HomePage({ params }: Props) {
     getActiveProfile(),
   ]);
   const continueItems = profile ? await getContinueWatching(locale, profile) : [];
-  const because = profile ? await getBecauseYouWatched(locale, profile) : null;
-  const [popular, freshEpisodes] = await Promise.all([
+  const [because0, disliked] = await Promise.all([
+    profile ? getBecauseYouWatched(locale, profile) : Promise.resolve(null),
+    profile ? getDislikedSlugs(profile.id) : Promise.resolve(new Set<string>()),
+  ]);
+  const keep = (cards: CardModel[]) => cards.filter((c) => !disliked.has(c.slug));
+  const because = because0 ? { ...because0, cards: keep(because0.cards) } : null;
+  const [popular0, freshEpisodes0] = await Promise.all([
     getPopularThisWeek(locale),
     profile && !profile.isKids ? getNewEpisodesFromFollowed(locale, profile) : Promise.resolve([]),
   ]);
+
+  const popular = keep(popular0);
+  const freshEpisodes = keep(freshEpisodes0);
 
   const heroCards = rails.ok
     ? [...rails.data.featured, ...rails.data.films, ...rails.data.newest]
@@ -58,77 +70,91 @@ export default async function HomePage({ params }: Props) {
   const benefits = [1, 2, 3, 4, 5] as const;
   const faqs = [1, 2, 3, 4] as const;
 
+  const billboard =
+    profile && rails.ok
+      ? [...rails.data.featured, ...rails.data.films, ...rails.data.series, ...rails.data.newest]
+          .filter((c) => allowedForProfile(c, profile) && (c.backdropSrc || c.imageSrc))
+          .at(0)
+      : undefined;
+
   return (
     <div className="grid gap-12">
-      <section className="bg-vivid relative isolate overflow-hidden rounded-3xl p-6 shadow-lg sm:p-12">
-        <span
-          aria-hidden
-          className="sparkle"
-          style={{ insetBlockStart: "12%", insetInlineStart: "46%" }}
-        />
-        <span
-          aria-hidden
-          className="sparkle"
-          style={{ insetBlockStart: "70%", insetInlineStart: "38%", animationDelay: "1.2s" }}
-        />
-        <span
-          aria-hidden
-          className="sparkle"
-          style={{ insetBlockStart: "25%", insetInlineStart: "92%", animationDelay: "2.1s" }}
-        />
-        <div
-          aria-hidden
-          className="absolute -z-10 size-96 rounded-full bg-white/10 blur-2xl"
-          style={{ insetBlockStart: "-6rem", insetInlineEnd: "-4rem" }}
-        />
-        <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
-          <div className="animate-fade-up grid gap-5 text-start">
-            <p className="text-fluid-base font-semibold tracking-wide text-white/90">
-              {t("Brand.tagline")}
-            </p>
-            <h1 className="max-w-3xl text-fluid-hero font-extrabold leading-[1.05]">
-              {t("Home.heroTitle")}
-            </h1>
-            <p className="max-w-prose text-fluid-base text-white/90">{t("Home.heroBody")}</p>
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/explore"
-                className="inline-flex min-h-12 items-center rounded-full bg-white px-7 font-semibold text-violet-800 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
-              >
-                {t("Home.ctaBrowse")}
-              </Link>
-              <Link
-                href="/explore?type=kids"
-                className="inline-flex min-h-12 items-center rounded-full border-2 border-white/80 px-7 font-semibold text-white transition hover:bg-white/15"
-              >
-                {t("Home.ctaKids")}
-              </Link>
-            </div>
-            <div className="hide-in-app grid gap-2">
-              <p className="font-semibold text-white">{t("Download.getTitle")}</p>
-              <GetTheApp tone="hero" androidUrl={androidUrl} iosUrl={iosUrl} />
-            </div>
-          </div>
-          {heroCards.length > 0 ? (
-            <ul aria-hidden className="hidden items-center justify-center gap-4 lg:flex">
-              {heroCards.map((c, i) => (
-                <li
-                  key={c.slug}
-                  className="animate-float w-36 shrink-0 overflow-hidden rounded-xl border-2 border-white/60 shadow-lg xl:w-44"
-                  style={{
-                    ["--r" as string]: `${(i - 1) * 4}deg`,
-                    animationDelay: `${i * 0.8}s`,
-                    marginBlockStart: i === 1 ? "-2rem" : "2rem",
-                  }}
+      {billboard ? <Billboard card={billboard} locale={locale} /> : null}
+      {billboard ? null : (
+        <section className="bg-vivid relative isolate overflow-hidden rounded-3xl p-6 shadow-lg sm:p-12">
+          <span
+            aria-hidden
+            className="sparkle"
+            style={{ insetBlockStart: "12%", insetInlineStart: "46%" }}
+          />
+          <span
+            aria-hidden
+            className="sparkle"
+            style={{ insetBlockStart: "70%", insetInlineStart: "38%", animationDelay: "1.2s" }}
+          />
+          <span
+            aria-hidden
+            className="sparkle"
+            style={{ insetBlockStart: "25%", insetInlineStart: "92%", animationDelay: "2.1s" }}
+          />
+          <div
+            aria-hidden
+            className="absolute -z-10 size-96 rounded-full bg-white/10 blur-2xl"
+            style={{ insetBlockStart: "-6rem", insetInlineEnd: "-4rem" }}
+          />
+          <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_1fr]">
+            <div className="animate-fade-up grid gap-5 text-start">
+              <p className="text-fluid-base font-semibold tracking-wide text-white/90">
+                {t("Brand.tagline")}
+              </p>
+              <h1 className="max-w-3xl text-fluid-hero font-extrabold leading-[1.05]">
+                {t("Home.heroTitle")}
+              </h1>
+              <p className="max-w-prose text-fluid-base text-white/90">{t("Home.heroBody")}</p>
+              <div className="flex flex-wrap gap-3">
+                <Link
+                  href="/explore"
+                  className="inline-flex min-h-12 items-center rounded-full bg-white px-7 font-semibold text-violet-800 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={c.imageSrc ?? ""} alt="" className="aspect-[2/3] w-full object-cover" />
-                </li>
-              ))}
-            </ul>
-          ) : null}
-        </div>
-      </section>
+                  {t("Home.ctaBrowse")}
+                </Link>
+                <Link
+                  href="/explore?type=kids"
+                  className="inline-flex min-h-12 items-center rounded-full border-2 border-white/80 px-7 font-semibold text-white transition hover:bg-white/15"
+                >
+                  {t("Home.ctaKids")}
+                </Link>
+              </div>
+              <div className="hide-in-app grid gap-2">
+                <p className="font-semibold text-white">{t("Download.getTitle")}</p>
+                <GetTheApp tone="hero" androidUrl={androidUrl} iosUrl={iosUrl} />
+              </div>
+            </div>
+            {heroCards.length > 0 ? (
+              <ul aria-hidden className="hidden items-center justify-center gap-4 lg:flex">
+                {heroCards.map((c, i) => (
+                  <li
+                    key={c.slug}
+                    className="animate-float w-36 shrink-0 overflow-hidden rounded-xl border-2 border-white/60 shadow-lg xl:w-44"
+                    style={{
+                      ["--r" as string]: `${(i - 1) * 4}deg`,
+                      animationDelay: `${i * 0.8}s`,
+                      marginBlockStart: i === 1 ? "-2rem" : "2rem",
+                    }}
+                  >
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={c.imageSrc ?? ""}
+                      alt=""
+                      className="aspect-[2/3] w-full object-cover"
+                    />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
+        </section>
+      )}
 
       {!rails.ok ? (
         <section

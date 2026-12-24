@@ -323,3 +323,7 @@
 - Ratings: `title_ratings` table (RLS: owner only; values -1 dislike, 1 like, 2 love), three round buttons on the title page (`aria-pressed`, tap again to clear). DB test `20-title-ratings`, e2e `phase23`.
 - Home "Top 10 this week" ranked rail (rank badge on each card) built from the existing popularity function; `/new` page "New & Popular" (Top 10, new episodes from followed series, just added) linked in the header. en/fr/ar.
 - Not done: ratings do not yet feed recommendations; "Acadexxa" integration was not built (no specification available in this repo).
+
+## Phase 24 — Cinematic UI upgrade
+- Signed-in home opens with a full-bleed Billboard (featured title backdrop, Play / More info); signed-out visitors keep the brand hero. Cards get a hover/focus gradient with a play button. Titles a profile marks "Not for me" are hidden from its personalised home rails (popular, because-you-watched, new episodes).
+- E2E: phase23 and public specs pass. Billboard needs uploaded backdrop/poster artwork, so it only shows once titles have artwork (the auto poster frames provide it for converted films); not screenshot-reviewed on a real signed-in catalogue.

@@ -42,6 +42,8 @@ export interface CardModel {
   kidsApproved: boolean;
   /** Public URL of the card image (poster, else thumbnail), when artwork was uploaded. */
   imageSrc?: string;
+  /** Wide 16:9 artwork for billboards, when uploaded. */
+  backdropSrc?: string;
 }
 
 export type CatalogResult<T> =
@@ -112,6 +114,7 @@ function toCard(row: TitleRow, locale: string): CardModel {
     isDemo: row.is_demo,
     kidsApproved: row.is_kids_safe && row.kids_review_status === "approved",
     imageSrc: cardImage(row),
+    backdropSrc: artUrl(row, "backdrop", "1280"),
   };
 }
 
@@ -719,6 +722,21 @@ export async function getMyRating(profileId: string, slug: string): Promise<numb
     .eq("titles.slug", slug)
     .maybeSingle();
   return data?.rating ?? null;
+}
+
+/** Slugs the profile marked "not for me": hidden from its personalised rails. */
+export async function getDislikedSlugs(profileId: string): Promise<Set<string>> {
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return new Set();
+  const { data } = await db
+    .from("title_ratings")
+    .select("titles!inner(slug)")
+    .eq("profile_id", profileId)
+    .eq("rating", -1);
+  return new Set(
+    (data ?? []).flatMap((r) => (r.titles ? [(r.titles as { slug: string }).slug] : [])),
+  );
 }
 
 export interface ContinueItem {

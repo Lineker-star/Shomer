@@ -1901,5 +1901,11 @@
     "body": "What just arrived and what everyone is watching this week.",
     "justAdded": "Just added",
     "empty": "Nothing new yet — check back soon."
+  },
+  "Billboard": {
+    "label": "Featured title",
+    "featured": "Featured",
+    "play": "Play",
+    "moreInfo": "More info"
   }
 }

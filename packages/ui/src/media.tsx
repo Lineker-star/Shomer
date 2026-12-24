@@ -63,6 +63,14 @@ export function TitleCard({
             {initial}
           </div>
         )}
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 grid place-items-center bg-linear-to-t from-black/75 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
+        >
+          <span className="grid size-12 place-items-center rounded-full bg-white/90 text-lg text-violet-800 shadow-lg transition-transform duration-300 group-hover:scale-110 rtl:-scale-x-100">
+            ▶
+          </span>
+        </div>
         {badges ? (
           <div className="absolute start-2 top-2 flex flex-wrap gap-1">{badges}</div>
         ) : null}

@@ -1901,5 +1901,11 @@
     "body": "Les derniers arrivages et ce que tout le monde regarde cette semaine.",
     "justAdded": "Tout juste ajoutés",
     "empty": "Rien de nouveau pour l’instant — revenez bientôt."
+  },
+  "Billboard": {
+    "label": "Titre à la une",
+    "featured": "À la une",
+    "play": "Lecture",
+    "moreInfo": "Plus d’infos"
   }
 }
