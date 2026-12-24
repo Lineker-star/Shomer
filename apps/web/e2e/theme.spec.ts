@@ -9,19 +9,19 @@ async function axe(page: Page) {
   ).toEqual([]);
 }
 
-test("light is the default and the toggle switches to dark and remembers it", async ({ page }) => {
+test("dark is the default and the toggle switches to light and remembers it", async ({ page }) => {
   await page.goto("/en");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  const bgDark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(bgDark).toBe("rgb(13, 13, 18)");
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   const bgLight = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   expect(bgLight).toBe("rgb(255, 255, 255)");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  const bgDark = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(bgDark).not.toBe("rgb(255, 255, 255)");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  await page.getByRole("button", { name: "Switch to light mode" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 });
 
 for (const path of ["/en", "/en/pricing", "/en/explore", "/en/sign-in", "/fr", "/ar/explore"]) {

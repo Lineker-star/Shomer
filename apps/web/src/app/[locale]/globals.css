@@ -367,3 +367,19 @@ summary {
     scrollbar-width: none;
   }
 }
+
+/* Cinema-black polish (dark theme): quieter background glow, glassy header, cards that glow on focus. */
+html[data-theme="dark"] body::before,
+html[data-theme="dark"] body::after {
+  opacity: 0.09;
+}
+html[data-theme="dark"] .glass {
+  background: rgb(13 13 18 / 0.78);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+html[data-theme="dark"] .card-lift:hover,
+html[data-theme="dark"] .card-lift:focus-within {
+  box-shadow:
+    0 18px 40px rgb(0 0 0 / 0.65),
+    0 0 0 1px rgb(167 139 250 / 0.45);
+}

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogCard } from "@/components/CatalogCard";
-import { allowedForProfile, getMyList } from "@/lib/catalog";
+import { CatalogRail } from "@/components/CatalogRail";
+import { allowedForProfile, getLikedTitles, getMyList } from "@/lib/catalog";
 import { pageMetadata } from "@/lib/seo";
 import { requireProfile } from "@/lib/session";
 
@@ -20,6 +21,9 @@ export default async function MyListPage({ params }: Props) {
   const { profile } = await requireProfile(locale);
   const t = await getTranslations({ locale, namespace: "MyList" });
   const cards = (await getMyList(locale, profile.id)).filter((c) => allowedForProfile(c, profile));
+  const liked = (await getLikedTitles(locale, profile.id)).filter((c) =>
+    allowedForProfile(c, profile),
+  );
   return (
     <div className="grid gap-6">
       <h1 className="text-fluid-xl font-semibold">{t("title")}</h1>
@@ -34,6 +38,7 @@ export default async function MyListPage({ params }: Props) {
           ))}
         </ul>
       )}
+      <CatalogRail title={t("liked")} cards={liked} locale={locale} />
     </div>
   );
 }

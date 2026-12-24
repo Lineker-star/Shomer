@@ -697,6 +697,25 @@ export async function getMyList(rawLocale: string, profileId: string): Promise<C
     .map((t) => toCard(t, locale));
 }
 
+/** Titles the profile liked or loved, loved first. */
+export async function getLikedTitles(rawLocale: string, profileId: string): Promise<CardModel[]> {
+  const locale = safe(rawLocale);
+  const { userClient } = await import("./supabase-server");
+  const db = await userClient();
+  if (!db) return [];
+  const { data } = await db
+    .from("title_ratings")
+    .select(`rating,updated_at,titles(${CARD_SELECT})`)
+    .eq("profile_id", profileId)
+    .in("rating", [1, 2])
+    .order("rating", { ascending: false })
+    .order("updated_at", { ascending: false });
+  const demo = showDemoContent();
+  return ((data ?? []) as unknown as { titles: TitleEmbed }[])
+    .flatMap((r) => (r.titles && (demo || !r.titles.is_demo) ? [r.titles] : []))
+    .map((t) => toCard(t, locale));
+}
+
 export async function isInMyList(profileId: string, slug: string): Promise<boolean> {
   const { userClient } = await import("./supabase-server");
   const db = await userClient();

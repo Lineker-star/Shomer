@@ -73,26 +73,26 @@ html {
 }
 
 /* ------------------------------------------------------------ dark mode
-   Chosen by the visitor (toggle in the header, remembered in this browser). Light is the default.
+   Chosen by the visitor (toggle in the header, remembered in this browser). Dark (cinema black) is the default; light is one tap away.
    Same token names, so every component follows without changes. */
 html[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0a1128;
-  --color-surface: #111a3a;
-  --color-surface-2: #1a2552;
-  --color-border: #2c3a6b;
+  --color-bg: #0d0d12;
+  --color-surface: #17171d;
+  --color-surface-2: #23232c;
+  --color-border: #353541;
   --color-primary: #7c3aed;
   --color-primary-hover: #8b5cf6;
   --color-accent: #a78bfa;
   --color-accent-2: #93b4ff;
-  --color-text: #eef2ff;
-  --color-text-2: #bac4e6;
-  --color-muted: #a0acd2;
+  --color-text: #f5f5f7;
+  --color-text-2: #bcbcc8;
+  --color-muted: #a1a1b0;
   --color-success: #4ade80;
   --color-warning: #fbbf24;
   --color-danger: #f87171;
   --color-focus: #93c5fd;
-  --color-kids-bg: #0c2a4a;
+  --color-kids-bg: #14283f;
   --shadow-sm: 0 1px 3px rgb(0 0 0 / 0.45);
   --shadow-md: 0 8px 22px rgb(0 0 0 / 0.5);
   --shadow-lg: 0 20px 50px rgb(0 0 0 / 0.6);

@@ -333,3 +333,8 @@
 
 ## Phase 26 — Viewing activity
 - `/history` (Netflix-style "Viewing activity"): one line per watched title with date and minutes, a Hide button that removes that title's history for the active profile (so it stops shaping recommendations), linked from the account page. en/fr/ar. E2E `phase26`.
+
+## Phase 27 — Dark cinema theme as default
+- Dark "cinema black" palette (near-black background, charcoal surfaces, violet accent kept) is now the default for new visitors; the header toggle switches to light and the choice is remembered (`shomer-theme`). Theme colour / manifest background follow. Glassy header, quieter glow, violet ring on card hover.
+- My List shows a "Titles you liked" rail from ratings. E2E: theme (default dark, toggle, axe in dark on 6 pages), phase23, public, native-feel, gallery pass.
+- Open: `commerce.spec` "failed payment can be retried" failed at the sign-in step in two runs (Supabase slowness from this machine; other commerce tests pass). Not verified on a fast connection.

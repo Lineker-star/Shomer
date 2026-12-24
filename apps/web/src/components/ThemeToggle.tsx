@@ -12,7 +12,7 @@ export function ThemeToggle({
   toLight: string;
   className?: string;
 }) {
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(true);
   useEffect(() => {
     setDark(document.documentElement.dataset.theme === "dark");
   }, []);
@@ -23,7 +23,7 @@ export function ThemeToggle({
     // Keep the phone's status bar colour in step with the theme.
     document
       .querySelectorAll('meta[name="theme-color"]')
-      .forEach((m) => m.setAttribute("content", next === "dark" ? "#0b1220" : "#ffffff"));
+      .forEach((m) => m.setAttribute("content", next === "dark" ? "#0d0d12" : "#ffffff"));
     try {
       localStorage.setItem("shomer-theme", next);
     } catch {

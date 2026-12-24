@@ -606,7 +606,8 @@
     "empty": "Nothing in your list yet. Add titles from their page.",
     "signInToUse": "Sign in to use My List",
     "added": "Added to My List",
-    "removed": "Removed from My List"
+    "removed": "Removed from My List",
+    "liked": "Titles you liked"
   },
   "Notifications": {
     "title": "Notifications",

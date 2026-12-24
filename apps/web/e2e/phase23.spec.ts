@@ -45,6 +45,10 @@ test.describe("ratings and New & Popular", () => {
       "false",
     );
 
+    await page.getByRole("button", { name: "I like this" }).click();
+    await page.goto("/en/my-list");
+    await expect(page.getByRole("heading", { name: "Titles you liked" })).toBeVisible();
+
     await page.goto("/en/new");
     await expect(page.getByRole("heading", { name: "New & Popular", level: 1 })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Just added" })).toBeVisible();

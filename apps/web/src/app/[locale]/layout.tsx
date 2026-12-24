@@ -33,7 +33,7 @@ const fonts = {
 } as const;
 
 export const viewport: Viewport = {
-  themeColor: "#ffffff",
+  themeColor: "#0d0d12",
   colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
@@ -41,7 +41,7 @@ export const viewport: Viewport = {
 };
 
 /** Runs before first paint so the chosen theme never flashes. Light is the default. */
-const THEME_SCRIPT = `try{var t=localStorage.getItem("shomer-theme");if(t==="dark")document.documentElement.dataset.theme="dark"}catch(e){}`;
+const THEME_SCRIPT = `try{var t=localStorage.getItem("shomer-theme");if(t==="light")document.documentElement.dataset.theme="light"}catch(e){}`;
 
 type Props = { children: React.ReactNode; params: Promise<{ locale: string }> };
 
@@ -80,7 +80,7 @@ export default async function LocaleLayout({ children, params }: Props) {
   const fontClass = fonts[meta.font].className;
 
   return (
-    <html lang={locale} dir={meta.dir} data-theme="light" suppressHydrationWarning>
+    <html lang={locale} dir={meta.dir} data-theme="dark" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>

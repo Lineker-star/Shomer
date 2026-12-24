@@ -606,7 +606,8 @@
     "empty": "Votre liste est vide. Ajoutez des titres depuis leur page.",
     "signInToUse": "Connectez-vous pour utiliser Ma liste",
     "added": "Ajouté à Ma liste",
-    "removed": "Retiré de Ma liste"
+    "removed": "Retiré de Ma liste",
+    "liked": "Titres que vous avez aimés"
   },
   "Notifications": {
     "title": "Notifications",
