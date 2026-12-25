@@ -498,7 +498,9 @@
     "errSend": "Impossible d’envoyer l’e-mail. Réessayez dans un instant.",
     "errWrongCode": "Ce code n’est pas correct. Vérifiez-le et réessayez.",
     "errExpiredCode": "Ce code a expiré. Demandez-en un nouveau.",
-    "errLocked": "Trop d’essais erronés. Demandez un nouveau code."
+    "errLocked": "Trop d’essais erronés. Demandez un nouveau code.",
+    "validate": "Valider",
+    "signUpIntro2": "Saisissez votre e-mail et un mot de passe. Nous vous envoyons un code à 6 chiffres pour confirmer que c’est bien vous — collez-le et vous êtes connecté."
   },
   "Profiles": {
     "pickerTitle": "Qui regarde ?",
@@ -674,7 +676,8 @@
       "support": "Assistance",
       "search": "Recherche",
       "upload": "Centre d’envoi",
-      "reports": "Rapports"
+      "reports": "Rapports",
+      "traffic": "Trafic"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -1313,6 +1316,34 @@
       "week2": "Semaine 2",
       "week3": "Semaine 3",
       "week4": "Semaine 4"
+    },
+    "traffic": {
+      "title": "Trafic et activité",
+      "range": "Période",
+      "lastDays": "{n} derniers jours",
+      "note": "Statistiques d’audience anonymes : un visiteur est un identifiant de navigateur aléatoire (ni IP ni donnée personnelle). Un visiteur qui s’est aussi connecté compte comme connecté, pas comme invité. Lectures et téléchargements proviennent des sessions de lecture et des licences de téléchargement.",
+      "error": "Impossible de charger les statistiques.",
+      "visitors": "Visiteurs",
+      "guests": "Invités (jamais connectés)",
+      "signedIn": "Utilisateurs connectés actifs",
+      "totalUsers": "Utilisateurs inscrits",
+      "newUsers": "Nouveaux utilisateurs",
+      "pageViews": "Pages vues",
+      "clicks": "Clics sur des titres",
+      "streams": "Lectures lancées",
+      "streamers": "Personnes en lecture",
+      "downloads": "Téléchargements (licences)",
+      "comments": "Commentaires",
+      "ratings": "Notes",
+      "chartViews": "Pages vues par jour",
+      "chartStreams": "Lectures par jour",
+      "viewsValue": "{n} vues",
+      "streamsValue": "{n} lectures",
+      "topPages": "Pages les plus vues",
+      "topClicked": "Titres les plus cliqués",
+      "page": "Page",
+      "title2": "Titre",
+      "empty": "Pas encore de données."
     }
   },
   "Billing": {
@@ -1928,7 +1959,8 @@
     "label": "Noter ce titre",
     "dislike": "Pas pour moi",
     "like": "J’aime",
-    "love": "J’adore !"
+    "love": "J’adore !",
+    "signIn": "Connectez-vous pour noter ce titre"
   },
   "NewPage": {
     "title": "Nouveautés et tendances",
@@ -1949,5 +1981,21 @@
     "error": "Impossible de charger votre activité.",
     "hide": "Masquer",
     "minutes": "{n} min"
+  },
+  "Community": {
+    "title": "Discussion",
+    "label": "Partagez votre avis",
+    "placeholder": "Qu’en avez-vous pensé ? Restez bienveillant et respectueux.",
+    "post": "Publier le commentaire",
+    "posted": "Commentaire publié.",
+    "empty": "Aucun commentaire pour l’instant. Soyez le premier à donner votre avis.",
+    "signInToJoin": "Connectez-vous pour participer à la discussion, noter et réagir.",
+    "kidsNotice": "Les commentaires sont désactivés sur les profils Enfants.",
+    "like": "J’aime",
+    "delete": "Supprimer",
+    "loadError": "Impossible de charger les commentaires.",
+    "errInvalid": "Écrivez entre 1 et 1000 caractères.",
+    "errLinks": "Les liens ne sont pas autorisés dans les commentaires.",
+    "errRate": "Vous publiez trop vite. Réessayez plus tard."
   }
 }

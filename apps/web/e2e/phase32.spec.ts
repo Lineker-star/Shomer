@@ -15,7 +15,7 @@ const secret = () =>
 const hash = (email: string, code: string) =>
   createHash("sha256").update(`${secret()}:login:${email}:${code}`).digest("hex");
 
-test("a new visitor gets an account and is signed in with just an email and a code", async ({
+test("a new visitor signs up with email and password, confirms with an emailed code, and is signed in", async ({
   page,
 }) => {
   test.setTimeout(180_000);
@@ -24,8 +24,9 @@ test("a new visitor gets an account and is signed in with just an email and a co
   try {
     await page.goto("/en/sign-up");
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    await page.getByLabel("Email", { exact: true }).fill(email);
-    await page.getByRole("button", { name: "Email me a code" }).click();
+    await page.getByLabel("Email address").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill("Correct-horse-9");
+    await page.getByRole("button", { name: "Validate" }).click();
     await expect(page).toHaveURL(/sign-in\?code=/);
     await expect(page.getByText(/We sent a 6-digit code/)).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
@@ -47,6 +48,14 @@ test("a new visitor gets an account and is signed in with just an email and a co
 
     await page.goto("/en/account");
     await expect(page.getByText(email)).toBeVisible();
+
+    // The password chosen at sign-up also works for later sign-ins.
+    await page.context().clearCookies();
+    await page.goto("/en/sign-in?mode=password");
+    await page.getByLabel("Email address").first().fill(email);
+    await page.getByLabel("Password", { exact: true }).fill("Correct-horse-9");
+    await page.getByRole("button", { name: "Sign in", exact: true }).click();
+    await expect(page).toHaveURL(/\/en\/profiles/);
   } finally {
     const { data } = await db.auth.admin.listUsers({ perPage: 200 });
     const u = data?.users.find((x) => x.email === email);

@@ -60,35 +60,6 @@ export async function signInAction(fd: FormData) {
   return redirect(next);
 }
 
-export async function signUpAction(fd: FormData) {
-  const locale = localeOf(fd);
-  const blocked = await gate(fd, "signup");
-  if (blocked) return go(locale, "/sign-up", { error: blocked });
-  const e = email.safeParse(fd.get("email"));
-  if (!e.success) return go(locale, "/sign-up", { error: "email" });
-  const p = password.safeParse(fd.get("password"));
-  if (!p.success) return go(locale, "/sign-up", { error: "weak" });
-
-  const db = await userClient();
-  if (!db) return go(locale, "/sign-up", { error: "unconfigured" });
-  const { data, error } = await db.auth.signUp({
-    email: e.data,
-    password: p.data,
-    options: { emailRedirectTo: callback(locale, `/${locale}/profiles`), data: { locale } },
-  });
-  if (error) {
-    // "Already registered" is not revealed: the same confirmation screen is shown.
-    if (error.status === 429) return go(locale, "/sign-up", { error: "rate" });
-    if (!/registered|exists/i.test(error.message))
-      return go(locale, "/sign-up", { error: "generic" });
-  }
-  if (data?.session && data.user) {
-    await registerDevice(data.user.id);
-    return go(locale, "/profiles");
-  }
-  return go(locale, "/sign-up", { sent: "1" });
-}
-
 export async function magicLinkAction(fd: FormData) {
   const locale = localeOf(fd);
   const blocked = await gate(fd, "magic");

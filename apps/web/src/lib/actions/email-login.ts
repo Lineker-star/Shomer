@@ -2,7 +2,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
-import { checkLoginCode, loginTokenHash, sendLoginCode } from "../email-login";
+import { checkLoginCode, loginTokenHash, sendLoginCode, startSignUp } from "../email-login";
 import { clientIp, rateLimit } from "../ratelimit";
 import { safeNext } from "../session";
 import { userClient } from "../supabase-server";
@@ -73,4 +73,26 @@ export async function emailCodeVerifyAction(fd: FormData) {
   }
   await registerDevice(data.user.id);
   return redirect(next);
+}
+
+/** Sign-up step 1: email + password, then the confirmation code is emailed. The account only becomes usable once the code is entered. */
+export async function signUpStartAction(fd: FormData) {
+  const locale = localeOf(fd);
+  const ip = await clientIp();
+  if (!(await rateLimit(`signup:${ip}`, 10, 60_000)).ok)
+    return go(locale, "/sign-up", { error: "rate" });
+  if (!(await verifyTurnstile(String(fd.get("cf-turnstile-response") ?? "") || null, ip)))
+    return go(locale, "/sign-up", { error: "captcha" });
+  const e = email.safeParse(fd.get("email"));
+  if (!e.success) return go(locale, "/sign-up", { error: "email" });
+  const p = z.string().min(10).max(128).safeParse(fd.get("password"));
+  if (!p.success) return go(locale, "/sign-up", { error: "weak" });
+  if (!(await rateLimit(`ecodeto:${e.data}`, 6, 60 * 60_000)).ok)
+    return go(locale, "/sign-up", { error: "rate" });
+  if (!(await startSignUp(e.data, p.data, locale)))
+    return go(locale, "/sign-up", { error: "generic" });
+  const r = await sendLoginCode(e.data, locale);
+  if (r === "unconfigured") return go(locale, "/sign-up", { error: "unconfigured" });
+  if (r === "failed") return go(locale, "/sign-up", { error: "send" });
+  return go(locale, "/sign-in", { code: e.data, ...(r === "wait" ? { wait: "1" } : {}) });
 }

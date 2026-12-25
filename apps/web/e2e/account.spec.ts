@@ -32,12 +32,12 @@ test("sign-in failures are generic and signed-out users are sent to sign in", as
 test("sign-up rejects short passwords and shows the same screen as sign-in pages are accessible", async ({
   page,
 }) => {
-  await page.goto("/en/sign-up?mode=password");
+  await page.goto("/en/sign-up");
   await page.getByLabel("Email address").fill("someone@example.com");
   const pw = page.getByLabel("Password", { exact: true });
   await pw.evaluate((el: HTMLInputElement) => el.removeAttribute("minlength"));
   await pw.fill("short");
-  await page.getByRole("button", { name: "Create account" }).click();
+  await page.getByRole("button", { name: "Validate" }).click();
   await expect(page.locator("#main").getByRole("alert")).toContainText("at least 10 characters");
   await axe(page);
   for (const path of ["/en/forgot-password", "/ar/sign-in", "/fr/sign-up"]) {

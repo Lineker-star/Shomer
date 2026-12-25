@@ -109,6 +109,37 @@ export type Database = {
         };
         Relationships: [];
       };
+      analytics_events: {
+        Row: {
+          account_id: string | null;
+          at: string;
+          id: number;
+          kind: string;
+          path: string;
+          title_slug: string | null;
+          visitor: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id?: string | null;
+          at?: string;
+          id?: never;
+          kind: string;
+          path: string;
+          title_slug?: string | null;
+          visitor: string;
+        };
+        Update: {
+          account_id?: string | null;
+          at?: string;
+          id?: never;
+          kind?: string;
+          path?: string;
+          title_slug?: string | null;
+          visitor?: string;
+        };
+        Relationships: [];
+      };
       app_config: {
         Row: {
           description: string | null;
@@ -385,6 +416,40 @@ export type Database = {
           sort?: number;
         };
         Relationships: [];
+      };
+      comment_likes: {
+        Row: {
+          comment_id: string;
+          created_at: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          comment_id: string;
+          created_at?: string;
+          profile_id: string;
+        };
+        Update: {
+          comment_id?: string;
+          created_at?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "comment_likes_comment_id_fkey";
+            columns: ["comment_id"];
+            isOneToOne: false;
+            referencedRelation: "title_comments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "comment_likes_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "viewer_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       countries: {
         Row: {
@@ -2336,6 +2401,52 @@ export type Database = {
           },
         ];
       };
+      title_comments: {
+        Row: {
+          account_id: string;
+          body: string;
+          created_at: string;
+          hidden_at: string | null;
+          id: string;
+          profile_id: string;
+          title_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          body: string;
+          created_at?: string;
+          hidden_at?: string | null;
+          id?: string;
+          profile_id: string;
+          title_id: string;
+        };
+        Update: {
+          account_id?: string;
+          body?: string;
+          created_at?: string;
+          hidden_at?: string | null;
+          id?: string;
+          profile_id?: string;
+          title_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "title_comments_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "viewer_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "title_comments_title_id_fkey";
+            columns: ["title_id"];
+            isOneToOne: false;
+            referencedRelation: "titles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       title_countries: {
         Row: {
           country_code: string;
@@ -3149,6 +3260,7 @@ export type Database = {
       admin_engagement: { Args: { p_days?: number }; Returns: Json };
       admin_overview: { Args: Record<PropertyKey, never>; Returns: Json };
       admin_report: { Args: { p_days?: number }; Returns: Json };
+      admin_traffic: { Args: { p_days?: number }; Returns: Json };
       also_watched: {
         Args: { p_min?: number; p_title: string };
         Returns: {
@@ -3157,6 +3269,13 @@ export type Database = {
         }[];
       };
       assert_dual_control: { Args: { p_title_id: string }; Returns: undefined };
+      auth_user_state: {
+        Args: { p_email: string };
+        Returns: {
+          confirmed: boolean;
+          id: string;
+        }[];
+      };
       billing_maintenance: { Args: { p_grace_days?: number }; Returns: Json };
       claim_group_seat: {
         Args: { p_account: string; p_code: string };
@@ -3359,6 +3478,19 @@ export type Database = {
         }[];
       };
       sync_group_seats: { Args: Record<PropertyKey, never>; Returns: number };
+      title_comments_list: {
+        Args: { p_limit?: number; p_profile?: string; p_title: string };
+        Returns: {
+          avatar: string;
+          body: string;
+          created_at: string;
+          id: string;
+          liked: boolean;
+          likes: number;
+          mine: boolean;
+          name: string;
+        }[];
+      };
       title_has_valid_rights: { Args: { p_title_id: string }; Returns: boolean };
       title_visible: { Args: { tid: string }; Returns: boolean };
     };

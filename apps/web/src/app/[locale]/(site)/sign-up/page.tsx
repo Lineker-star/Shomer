@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Field, FormCard, inputClass, Notice, SubmitButton } from "@/components/forms";
-import { EmailCodeRequest } from "@/components/EmailCodeForms";
 import { Turnstile } from "@/components/Turnstile";
 import { Link } from "@/i18n/navigation";
-import { signUpAction } from "@/lib/actions/auth";
+import { signUpStartAction } from "@/lib/actions/email-login";
 import { authErrorKey, first } from "@/lib/auth-errors";
 import { pageMetadata } from "@/lib/seo";
 
@@ -26,36 +25,13 @@ export default async function SignUpPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const t = await getTranslations({ locale });
 
-  if (first(sp.sent)) {
-    return (
-      <FormCard title={t("Auth.checkEmailTitle")}>
-        <Notice tone="success">{t("Auth.checkEmailBody")}</Notice>
-      </FormCard>
-    );
-  }
   const errKey = authErrorKey(first(sp.error));
-  if (first(sp.mode) !== "password") {
-    return (
-      <FormCard title={t("Auth.signUpTitle")}>
-        {errKey ? <Notice tone="error">{t(errKey)}</Notice> : null}
-        <EmailCodeRequest locale={locale} next="" intro={t("Auth.signUpIntro")} />
-        <p className="text-sm text-text-2">{t("Auth.legalNote")}</p>
-        <p className="flex flex-wrap justify-between gap-2 text-sm">
-          <span>
-            {t("Auth.haveAccount")}{" "}
-            <Link href="/sign-in" className="text-primary underline underline-offset-4">
-              {t("Auth.signInTitle")}
-            </Link>
-          </span>
-        </p>
-      </FormCard>
-    );
-  }
   return (
     <FormCard title={t("Auth.signUpTitle")}>
       {errKey ? <Notice tone="error">{t(errKey)}</Notice> : null}
-      <form action={signUpAction} className="grid gap-4">
+      <form action={signUpStartAction} className="grid gap-4">
         <input type="hidden" name="locale" value={locale} />
+        <p className="text-text-2">{t("Auth.signUpIntro2")}</p>
         <Field id="email" label={t("Auth.email")}>
           <input
             id="email"
@@ -80,7 +56,7 @@ export default async function SignUpPage({ params, searchParams }: Props) {
           />
         </Field>
         <Turnstile />
-        <SubmitButton>{t("Auth.signUpSubmit")}</SubmitButton>
+        <SubmitButton>{t("Auth.validate")}</SubmitButton>
       </form>
       <p className="text-sm text-text-2">{t("Auth.legalNote")}</p>
       <p className="text-sm">

@@ -498,7 +498,9 @@
     "errSend": "We could not send the email. Please try again in a moment.",
     "errWrongCode": "That code is not right. Check it and try again.",
     "errExpiredCode": "That code has expired. Ask for a new one.",
-    "errLocked": "Too many wrong tries. Ask for a new code."
+    "errLocked": "Too many wrong tries. Ask for a new code.",
+    "validate": "Validate",
+    "signUpIntro2": "Choose your email and a password. We’ll email you a 6-digit code to confirm it’s you — paste it in and you’re in."
   },
   "Profiles": {
     "pickerTitle": "Who’s watching?",
@@ -674,7 +676,8 @@
       "support": "Support",
       "search": "Search",
       "upload": "Upload center",
-      "reports": "Reports"
+      "reports": "Reports",
+      "traffic": "Traffic"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -1313,6 +1316,34 @@
       "week2": "Week 2",
       "week3": "Week 3",
       "week4": "Week 4"
+    },
+    "traffic": {
+      "title": "Traffic and activity",
+      "range": "Period",
+      "lastDays": "Last {n} days",
+      "note": "Anonymous audience statistics: a visitor is a random browser id (no IP or personal data). Visitors who also signed in count as signed-in, not guests. Streams and downloads come from playback sessions and download licences.",
+      "error": "Statistics could not be loaded.",
+      "visitors": "Visitors",
+      "guests": "Guests (never signed in)",
+      "signedIn": "Signed-in users active",
+      "totalUsers": "Registered users",
+      "newUsers": "New users",
+      "pageViews": "Page views",
+      "clicks": "Title clicks",
+      "streams": "Streams started",
+      "streamers": "People streaming",
+      "downloads": "Downloads (licences)",
+      "comments": "Comments",
+      "ratings": "Ratings",
+      "chartViews": "Page views per day",
+      "chartStreams": "Streams per day",
+      "viewsValue": "{n} views",
+      "streamsValue": "{n} streams",
+      "topPages": "Most viewed pages",
+      "topClicked": "Most clicked titles",
+      "page": "Page",
+      "title2": "Title",
+      "empty": "No data yet."
     }
   },
   "Billing": {
@@ -1928,7 +1959,8 @@
     "label": "Rate this title",
     "dislike": "Not for me",
     "like": "I like this",
-    "love": "Love this!"
+    "love": "Love this!",
+    "signIn": "Sign in to rate this title"
   },
   "NewPage": {
     "title": "New & Popular",
@@ -1949,5 +1981,21 @@
     "error": "We could not load your viewing activity.",
     "hide": "Hide",
     "minutes": "{n} min"
+  },
+  "Community": {
+    "title": "Discussion",
+    "label": "Share your thoughts",
+    "placeholder": "What did you think? Be kind and respectful.",
+    "post": "Post comment",
+    "posted": "Comment posted.",
+    "empty": "No comments yet. Be the first to share a thought.",
+    "signInToJoin": "Sign in to join the discussion, rate and react.",
+    "kidsNotice": "Comments are turned off on Kids profiles.",
+    "like": "Like",
+    "delete": "Delete",
+    "loadError": "We could not load the comments.",
+    "errInvalid": "Write between 1 and 1000 characters.",
+    "errLinks": "Links are not allowed in comments.",
+    "errRate": "You are posting too fast. Please try again later."
   }
 }

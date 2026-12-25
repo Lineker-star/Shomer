@@ -5,6 +5,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Badge, Button, EpisodeList } from "@shomer/ui";
 import { decideAccess } from "@shomer/core";
 import { getLocaleMeta } from "@shomer/i18n";
+import { Comments } from "@/components/Comments";
+import { getMyRoles } from "@/lib/admin/ctx";
 import { rateTitleAction, toggleListAction } from "@/lib/actions/mylist";
 import { addToPlaylistAction, toggleFollowSeriesAction } from "@/lib/actions/social";
 import { getActiveProfile, getSession } from "@/lib/session";
@@ -25,7 +27,10 @@ import {
 } from "@/lib/catalog";
 import { pageMetadata, siteUrl } from "@/lib/seo";
 
-type Props = { params: Promise<{ locale: string; slug: string }> };
+type Props = {
+  params: Promise<{ locale: string; slug: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
+};
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -75,8 +80,10 @@ function DetailList({ label, values }: { label: string; values: string[] }) {
   );
 }
 
-export default async function TitlePage({ params }: Props) {
+export default async function TitlePage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
+  const sp = (await searchParams) ?? {};
+  const commentStatus = Array.isArray(sp.c) ? sp.c[0] : sp.c;
   setRequestLocale(locale);
   if (!SLUG.test(slug)) notFound();
   const res = await getTitleDetail(locale, slug);
@@ -316,7 +323,11 @@ export default async function TitlePage({ params }: Props) {
                   </form>
                 ))}
               </div>
-            ) : null}
+            ) : (
+              <p className="flex min-h-11 items-center text-sm text-text-2">
+                {tt("Rating.signIn")}
+              </p>
+            )}
             {session &&
             profile &&
             !profile.isKids &&
@@ -455,6 +466,15 @@ export default async function TitlePage({ params }: Props) {
       ) : null}
 
       <CatalogRail title={t("related")} cards={related.cards} locale={locale} />
+      <Comments
+        locale={locale}
+        slug={d.slug}
+        signedIn={Boolean(session)}
+        profileId={profile?.id ?? null}
+        isKids={profile?.isKids ?? false}
+        isStaff={(await getMyRoles()).some((r) => r === "super_admin" || r === "content_admin")}
+        status={commentStatus}
+      />
       {alsoWatched.length > 0 ? (
         <CatalogRail title={t("alsoWatched")} cards={alsoWatched} locale={locale} />
       ) : null}

@@ -115,16 +115,49 @@ export async function checkLoginCode(email: string, code: string): Promise<Login
 }
 
 /** A one-time token hash that logs this address in (creating the account first when it is new). */
+/** Creates a pending (unconfirmed) account with the chosen password, or refreshes the password of a still-unconfirmed one. A confirmed account is never touched. */
+export async function startSignUp(
+  email: string,
+  password: string,
+  locale: string,
+): Promise<boolean> {
+  const svc = adminClient();
+  if (!svc) return false;
+  const { data: state } = await svc.rpc("auth_user_state", { p_email: email });
+  const existing = state?.[0];
+  if (!existing) {
+    const created = await svc.auth.admin.createUser({
+      email,
+      password,
+      email_confirm: false,
+      user_metadata: { locale },
+    });
+    return !created.error || /registered|exists/i.test(created.error.message);
+  }
+  if (!existing.confirmed) {
+    const upd = await svc.auth.admin.updateUserById(existing.id, { password });
+    return !upd.error;
+  }
+  return true;
+}
+
+/** A one-time token hash that logs this address in; the emailed code has just proved the address, so it is confirmed here. */
 export async function loginTokenHash(email: string, locale: string): Promise<string | null> {
   const svc = adminClient();
   if (!svc) return null;
-  // Create (or find) a confirmed user first: a link for a brand-new address would otherwise be a "signup" token.
-  const created = await svc.auth.admin.createUser({
-    email,
-    email_confirm: true,
-    user_metadata: { locale },
-  });
-  if (created.error && !/registered|exists/i.test(created.error.message)) return null;
+  const { data: state } = await svc.rpc("auth_user_state", { p_email: email });
+  const existing = state?.[0];
+  if (!existing) {
+    const created = await svc.auth.admin.createUser({
+      email,
+      email_confirm: true,
+      user_metadata: { locale },
+    });
+    if (created.error && !/registered|exists/i.test(created.error.message)) return null;
+  } else if (!existing.confirmed) {
+    const upd = await svc.auth.admin.updateUserById(existing.id, { email_confirm: true });
+    if (upd.error) return null;
+  }
   const res = await svc.auth.admin.generateLink({ type: "magiclink", email });
   return res.data?.properties?.hashed_token ?? null;
 }

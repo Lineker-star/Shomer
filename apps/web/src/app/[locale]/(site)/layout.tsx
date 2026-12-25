@@ -6,6 +6,7 @@ import { MobileTabs } from "@/components/MobileTabs";
 import { OfflineBanner } from "@shomer/ui";
 import { NativeBackBar, PullToRefresh } from "@/components/NativeChrome";
 import { PwaClient } from "@/components/PwaClient";
+import { Tracker } from "@/components/Tracker";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 
@@ -53,6 +54,7 @@ export default async function SiteLayout({
       <div className="pointer-events-none fixed inset-x-3 top-[calc(0.5rem+env(safe-area-inset-top))] z-50 [&>*]:pointer-events-auto">
         <OfflineBanner title={tc("offline")} hint={tc("offlineHint")} />
       </div>
+      <Tracker />
       {kids ? null : <NativeBackBar />}
       <main
         id="main"
