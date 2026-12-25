@@ -346,3 +346,6 @@
 
 ## Phase 29 — Search experience
 - Search page with no query now shows quick category chips and a "Popular this week" rail (was a single sentence); recent searches are remembered in this browser only (localStorage, never sent to the server) with a Clear button. en/fr/ar. E2E `phase29`.
+
+## Phase 30 — Publishing checklist
+- Admin title page: a "Ready to publish?" checklist in the Publishing panel (converted video, approved rights, kids review for kids titles = required; English synopsis, poster, backdrop, genre = recommended), with text for screen readers. en/fr/ar; asserted in `admin.spec`.

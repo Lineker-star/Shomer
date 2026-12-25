@@ -108,6 +108,37 @@ export default async function AdminTitle({ params, searchParams }: Props) {
   const tSel = selected((tt.data ?? []).map((r) => r.theme_id));
   const cSel = selected((tc.data ?? []).map((r) => r.country_code));
 
+  const checklist: { key: string; ok: boolean; required: boolean }[] = [
+    {
+      key: "video",
+      required: true,
+      ok: (assetsRes.data ?? []).some((a) => a.status === "ready"),
+    },
+    {
+      key: "rights",
+      required: true,
+      ok: (rights.data ?? []).some((r) => r.status === "approved"),
+    },
+    ...(title.is_kids_safe
+      ? [{ key: "kids", required: true, ok: title.kids_review_status === "approved" }]
+      : []),
+    {
+      key: "synopsis",
+      required: false,
+      ok: (translations.data ?? []).some((x) => x.locale === "en" && Boolean(x.synopsis?.trim())),
+    },
+    {
+      key: "poster",
+      required: false,
+      ok: (artwork.data ?? []).some((a) => a.kind === "poster"),
+    },
+    {
+      key: "backdrop",
+      required: false,
+      ok: (artwork.data ?? []).some((a) => a.kind === "backdrop"),
+    },
+    { key: "genres", required: false, ok: (tg.data ?? []).length > 0 },
+  ];
   const isProd = getEnv().APP_ENV === "production";
   const scopes: { key: string; label: string; episodeId: string | null }[] = isSeries
     ? (seasons.data ?? []).flatMap((x) =>
@@ -140,6 +171,29 @@ export default async function AdminTitle({ params, searchParams }: Props) {
       {canWrite ? (
         <Panel id="publishing" title={t("titles.publishing")}>
           <p className="text-sm text-text-2">{t("titles.publishHelp")}</p>
+          <ul aria-label={t("titles.checklist.title")} className="grid gap-1 sm:grid-cols-2">
+            {checklist.map((c) => (
+              <li key={c.key} className="flex items-center gap-2 text-sm">
+                <span
+                  aria-hidden
+                  className={c.ok ? "text-success" : c.required ? "text-danger" : "text-warning"}
+                >
+                  {c.ok ? "✓" : c.required ? "✕" : "○"}
+                </span>
+                <span>
+                  {t(`titles.checklist.${c.key}`)}
+                  <span className="sr-only">
+                    {" — "}
+                    {c.ok
+                      ? t("titles.checklist.done")
+                      : c.required
+                        ? t("titles.checklist.required")
+                        : t("titles.checklist.recommended")}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ul>
           <div className="flex flex-wrap gap-3">
             {(["review", "publish", "unpublish", "archive"] as const).map((intent) => (
               <form key={intent} action={setStatusAction}>

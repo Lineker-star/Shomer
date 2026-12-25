@@ -832,7 +832,20 @@
       "drm": "Lecture protégée (DRM) : nécessite un serveur de licences ; pas de téléchargement",
       "artDrop": "Glissez une image ici ou choisissez-en une.",
       "artBadType": "Utilisez une image JPEG, PNG ou WebP.",
-      "artTooLarge": "L’image dépasse 10 Mo."
+      "artTooLarge": "L’image dépasse 10 Mo.",
+      "checklist": {
+        "title": "Prêt à publier ?",
+        "video": "Une vidéo convertie est prête",
+        "rights": "Droits approuvés",
+        "kids": "Revue Enfants approuvée",
+        "synopsis": "Synopsis en anglais rédigé",
+        "poster": "Affiche téléversée",
+        "backdrop": "Image de fond téléversée",
+        "genres": "Au moins un genre",
+        "done": "fait",
+        "required": "requis avant publication",
+        "recommended": "recommandé"
+      }
     },
     "rights": {
       "title": "Droits",

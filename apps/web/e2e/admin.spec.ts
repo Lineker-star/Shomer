@@ -68,6 +68,10 @@ test.describe("admin CMS", () => {
     await expect(pa).toHaveURL(/\/en\/admin\/titles\/[0-9a-f-]{36}/);
     titleId = pa.url().match(/titles\/([0-9a-f-]{36})/)![1]!;
 
+    const list = pa.getByRole("list", { name: "Ready to publish?" });
+    await expect(list).toContainText("Rights approved — required before publishing");
+    await expect(list).toContainText("A converted video is ready — required before publishing");
+
     // 2. Publishing is blocked in plain language (no rights yet).
     await pa.getByRole("button", { name: "Publish", exact: true }).click();
     await expect(pa.locator("#admin-main").getByRole("alert")).toContainText(

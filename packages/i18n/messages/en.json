@@ -832,7 +832,20 @@
       "drm": "Protected playback (DRM): needs a licence server; no downloads",
       "artDrop": "Drag an image here or choose one.",
       "artBadType": "Use a JPEG, PNG or WebP image.",
-      "artTooLarge": "The image is larger than 10 MB."
+      "artTooLarge": "The image is larger than 10 MB.",
+      "checklist": {
+        "title": "Ready to publish?",
+        "video": "A converted video is ready",
+        "rights": "Rights approved",
+        "kids": "Kids review approved",
+        "synopsis": "English synopsis written",
+        "poster": "Poster uploaded",
+        "backdrop": "Backdrop uploaded",
+        "genres": "At least one genre",
+        "done": "done",
+        "required": "required before publishing",
+        "recommended": "recommended"
+      }
     },
     "rights": {
       "title": "Rights",
