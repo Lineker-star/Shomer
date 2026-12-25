@@ -13,6 +13,7 @@ import { getActiveProfile, getSession } from "@/lib/session";
 import { userClient } from "@/lib/supabase-server";
 import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogRail } from "@/components/CatalogRail";
+import { SectionTabs } from "@/components/SectionTabs";
 import { ShareButton } from "@/components/ShareButton";
 import { Link } from "@/i18n/navigation";
 import {
@@ -208,7 +209,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
   );
 
   return (
-    <article className="grid gap-8" dir={dir}>
+    <article data-tabscope className="grid gap-8" dir={dir}>
       <script
         type="application/ld+json"
         // Escape "<" so title text can never close the script element.
@@ -385,7 +386,17 @@ export default async function TitlePage({ params, searchParams }: Props) {
         </div>
       </header>
 
-      <section aria-labelledby="facts">
+      <SectionTabs
+        label={tt("Tabs.label")}
+        tabs={[
+          ...(isSeries ? [{ id: "episodes", label: tt("Tabs.episodes") }] : []),
+          { id: "details", label: tt("Tabs.details") },
+          { id: "discussion", label: tt("Tabs.discussion") },
+          { id: "similar", label: tt("Tabs.similar") },
+        ]}
+      />
+
+      <section data-tabpane="details" aria-labelledby="facts">
         <h2 id="facts" className="sr-only">
           {t("credits")}
         </h2>
@@ -434,7 +445,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
       </section>
 
       {isSeries ? (
-        <section aria-labelledby="eps" className="grid gap-3">
+        <section data-tabpane="episodes" aria-labelledby="eps" className="grid gap-3">
           <h2 id="eps" className="text-fluid-lg font-semibold">
             {t("episodes")}
           </h2>
@@ -465,24 +476,30 @@ export default async function TitlePage({ params, searchParams }: Props) {
         </section>
       ) : null}
 
-      <CatalogRail title={t("related")} cards={related.cards} locale={locale} />
-      <Comments
-        locale={locale}
-        slug={d.slug}
-        signedIn={Boolean(session)}
-        profileId={profile?.id ?? null}
-        isKids={profile?.isKids ?? false}
-        isStaff={(await getMyRoles()).some((r) => r === "super_admin" || r === "content_admin")}
-        status={commentStatus}
-      />
-      {alsoWatched.length > 0 ? (
-        <CatalogRail title={t("alsoWatched")} cards={alsoWatched} locale={locale} />
-      ) : null}
-      {related.cards.length > 0 && related.reasons.length > 0 ? (
-        <p className="-mt-6 text-sm text-text-2">
-          {t("relatedWhy", { reasons: related.reasons.map((r) => t(`reason.${r}`)).join(", ") })}
-        </p>
-      ) : null}
+      <div data-tabpane="similar" className="grid gap-8">
+        <CatalogRail title={t("related")} cards={related.cards} locale={locale} />
+      </div>
+      <div data-tabpane="discussion">
+        <Comments
+          locale={locale}
+          slug={d.slug}
+          signedIn={Boolean(session)}
+          profileId={profile?.id ?? null}
+          isKids={profile?.isKids ?? false}
+          isStaff={(await getMyRoles()).some((r) => r === "super_admin" || r === "content_admin")}
+          status={commentStatus}
+        />
+      </div>
+      <div data-tabpane="similar" className="grid gap-8">
+        {alsoWatched.length > 0 ? (
+          <CatalogRail title={t("alsoWatched")} cards={alsoWatched} locale={locale} />
+        ) : null}
+        {related.cards.length > 0 && related.reasons.length > 0 ? (
+          <p className="-mt-6 text-sm text-text-2">
+            {t("relatedWhy", { reasons: related.reasons.map((r) => t(`reason.${r}`)).join(", ") })}
+          </p>
+        ) : null}
+      </div>
       <div>
         <ButtonLink href="/explore" variant="secondary">
           {tt("Home.ctaBrowse")}

@@ -23,9 +23,9 @@ export function MobileTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
   return (
     <nav
       aria-label={label}
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgb(11_31_77/0.08)] lg:hidden"
+      className="mobile-tabs glass fixed inset-x-0 bottom-0 z-50 border-t border-border pb-[env(safe-area-inset-bottom)] shadow-[0_-6px_24px_rgb(0_0_0/0.18)] lg:hidden"
     >
-      <ul className="mx-auto grid max-w-lg grid-cols-5">
+      <ul className="mx-auto grid max-w-xl grid-cols-5">
         {tabs.map((tab) => {
           const on = active(tab.href);
           return (
@@ -34,26 +34,25 @@ export function MobileTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
                 href={tab.href}
                 aria-current={on ? "page" : undefined}
                 onClick={() => navigator.vibrate?.(8)}
-                className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[0.7rem] font-medium transition-colors ${on ? "text-primary" : "text-text-2"}`}
+                className={`relative flex min-h-16 flex-col items-center justify-center gap-0 text-[0.7rem] font-medium transition-colors active:scale-95 ${on ? "text-primary" : "text-text-2"}`}
               >
-                {on ? (
-                  <span
-                    aria-hidden
-                    className="absolute inset-x-6 top-0 h-0.5 rounded-b-full bg-primary"
-                  />
-                ) : null}
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 24 24"
+                <span
                   aria-hidden
-                  fill={on ? "currentColor" : "none"}
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinejoin="round"
+                  className={`grid h-8 w-14 place-items-center rounded-full transition-all duration-200 ${on ? "bg-primary/20" : "bg-transparent"}`}
                 >
-                  <path d={PATHS[tab.icon]} />
-                </svg>
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 24 24"
+                    aria-hidden
+                    fill={on ? "currentColor" : "none"}
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinejoin="round"
+                  >
+                    <path d={PATHS[tab.icon]} />
+                  </svg>
+                </span>
                 <span>{tab.label}</span>
               </Link>
             </li>

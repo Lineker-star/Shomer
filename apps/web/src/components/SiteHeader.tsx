@@ -3,6 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { signOutAction } from "@/lib/actions/auth";
 import { liveEnabled } from "@/lib/live";
 import { getActiveProfile, getSession } from "@/lib/session";
+import { userClient } from "@/lib/supabase-server";
 import { Avatar } from "./Avatar";
 import { ThemeToggle } from "./ThemeToggle";
 import { LogoMark, Wordmark } from "./Logo";
@@ -10,6 +11,15 @@ import { LogoMark, Wordmark } from "./Logo";
 export async function SiteHeader({ locale }: { locale: string }) {
   const t = await getTranslations({ locale });
   const [session, profile] = await Promise.all([getSession(), getActiveProfile()]);
+  let unread = 0;
+  if (session && !profile?.isKids) {
+    const db = await userClient();
+    const { count } = (await db
+      ?.from("notifications")
+      .select("id", { count: "exact", head: true })
+      .is("read_at", null)) ?? { count: 0 };
+    unread = count ?? 0;
+  }
 
   if (profile?.isKids) {
     return (
@@ -146,15 +156,41 @@ export async function SiteHeader({ locale }: { locale: string }) {
             <>
               <Link
                 href="/my-list"
-                className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+                className="hidden min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text lg:inline-flex"
               >
                 {t("Nav.myList")}
               </Link>
               <Link
                 href="/notifications"
-                className="hidden lg:inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+                aria-label={
+                  unread > 0
+                    ? `${t("Nav.notifications")} (${unread > 99 ? "99+" : unread})`
+                    : t("Nav.notifications")
+                }
+                className="relative inline-flex size-11 items-center justify-center rounded-md text-text-2 hover:text-text"
               >
-                {t("Nav.notifications")}
+                <svg
+                  width="22"
+                  height="22"
+                  viewBox="0 0 24 24"
+                  aria-hidden
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                >
+                  <path d="M6 9a6 6 0 1 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9z" />
+                  <path d="M10 20a2 2 0 0 0 4 0" />
+                </svg>
+                {unread > 0 ? (
+                  <span
+                    aria-hidden
+                    className="absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.625rem] font-bold leading-4 text-bg"
+                  >
+                    {unread > 99 ? "99+" : unread}
+                  </span>
+                ) : null}
               </Link>
               <Link
                 href="/profiles"

@@ -24,10 +24,62 @@ export const pushConfigured = () =>
   Boolean(process.env.WEB_PUSH_VAPID_PUBLIC_KEY && process.env.WEB_PUSH_VAPID_PRIVATE_KEY);
 
 /**
+ * Pushes to the Shomerr Android/iOS app through Expo's push service (tokens are stored per registered device).
+ * Never throws. Returns how many messages Expo accepted.
+ */
+async function sendExpoPush(accountId: string, payload: PushPayload): Promise<number> {
+  const db = adminClient();
+  if (!db) return 0;
+  const { data: devices } = await db
+    .from("devices")
+    .select("id,push_token")
+    .eq("account_id", accountId)
+    .is("revoked_at", null)
+    .not("push_token", "is", null);
+  const list = (devices ?? []).filter((d) => d.push_token?.startsWith("ExponentPushToken"));
+  if (list.length === 0) return 0;
+  try {
+    const res = await fetch("https://exp.host/--/api/v2/push/send", {
+      method: "POST",
+      headers: { "content-type": "application/json", accept: "application/json" },
+      body: JSON.stringify(
+        list.map((d) => ({
+          to: d.push_token,
+          title: payload.title,
+          body: payload.body,
+          sound: "default",
+          channelId: "default",
+          data: { url: payload.url?.startsWith("/") ? payload.url : "/" },
+        })),
+      ),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) return 0;
+    const json = (await res.json()) as {
+      data?: { status?: string; details?: { error?: string } }[];
+    };
+    let ok = 0;
+    for (const [i, r] of (json.data ?? []).entries()) {
+      if (r.status === "ok") ok += 1;
+      else if (r.details?.error === "DeviceNotRegistered" && list[i])
+        await db.from("devices").update({ push_token: null }).eq("id", list[i].id);
+    }
+    return ok;
+  } catch {
+    return 0;
+  }
+}
+
+/**
  * Sends a Web Push message to every browser the account subscribed. Dead subscriptions (404/410) are removed.
  * Never throws: push is optional and must not break the caller. Returns how many deliveries were accepted.
  */
 export async function sendPushToAccount(accountId: string, payload: PushPayload): Promise<number> {
+  const web = await sendWebPush(accountId, payload);
+  return web + (await sendExpoPush(accountId, payload));
+}
+
+async function sendWebPush(accountId: string, payload: PushPayload): Promise<number> {
   const pub = process.env.WEB_PUSH_VAPID_PUBLIC_KEY;
   const priv = process.env.WEB_PUSH_VAPID_PRIVATE_KEY;
   const db = adminClient();
@@ -68,12 +120,12 @@ export async function sendPushToAccount(accountId: string, payload: PushPayload)
  */
 export async function pushPendingNotifications(): Promise<number> {
   const db = adminClient();
-  if (!db || !pushConfigured()) return 0;
+  if (!db) return 0;
   const since = new Date(Date.now() - 6 * 3_600_000).toISOString();
   const { data: rows } = await db
     .from("notifications")
     .select("id,account_id,category,payload,delivery")
-    .in("category", ["billing", "account"])
+    .in("category", ["billing", "account", "announcements"])
     .gte("created_at", since)
     .is("read_at", null)
     .limit(200);
@@ -115,12 +167,14 @@ export async function pushPendingNotifications(): Promise<number> {
       .maybeSingle();
     const locale = prof && isLocale(prof.ui_locale) ? prof.ui_locale : DEFAULT_LOCALE;
     const msgs = rawMessages(locale) as { Notifications?: { messages?: Record<string, string> } };
-    const text = msgs.Notifications?.messages?.[key];
-    if (!text) continue;
+    const raw = msgs.Notifications?.messages?.[key];
+    if (!raw) continue;
+    const params = (n.payload ?? {}) as { name?: string; slug?: string };
+    const text = raw.replace("{title}", params.name ?? "");
     const ok = await sendPushToAccount(n.account_id, {
       title: "Shomerr",
       body: text,
-      url: `/${locale}/notifications`,
+      url: params.slug ? `/${locale}/title/${params.slug}` : `/${locale}/notifications`,
       tag: n.id,
     });
     await db

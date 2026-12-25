@@ -190,6 +190,14 @@ export async function setStatusAction(fd: FormData) {
     .update({ status: STATUS_BY_INTENT[intent] })
     .eq("id", id.data);
   if (error) return fail(locale, back, errorCode(error.message, error.code));
+  if (intent === "publish") {
+    // Tell members "New on Shomerr" (in-app now, push on the next maintenance run). Never blocks publishing.
+    try {
+      await adminClient()?.rpc("notify_new_title", { p_title_id: id.data });
+    } catch {
+      /* announcements are optional */
+    }
+  }
   return ok(
     locale,
     back,

@@ -639,10 +639,15 @@
       "welcome": "Welcome to Shomerr. Your account is ready.",
       "renewal3d": "Your plan renews in 3 days. Pay with Mobile Money to keep access.",
       "renewal1d": "Your plan ends tomorrow. Renew with Mobile Money to keep access.",
-      "liveSoon": "A live event you asked about is about to start. Open Shomerr to join."
+      "liveSoon": "A live event you asked about is about to start. Open Shomerr to join.",
+      "newTitle": "New on Shomerr: {title}"
     },
     "unknown": "You have a new notification.",
-    "ago": "{date}"
+    "ago": "{date}",
+    "markRead": "Mark as read",
+    "openTitle": "Open",
+    "today": "Today",
+    "earlier": "Earlier"
   },
   "Kids": {
     "label": "Shomerr Kids",
@@ -1718,7 +1723,21 @@
     "chatErr_generic": "Your message could not be sent.",
     "useDarkMode": "Use dark mode",
     "useLightMode": "Use light mode",
-    "themeRestart": "Close and reopen the app to apply the new look."
+    "themeRestart": "Close and reopen the app to apply the new look.",
+    "notifications": "Notifications",
+    "noNotifications": "You're all caught up",
+    "noNotificationsBody": "New releases and reminders will show up here.",
+    "markAllRead": "Mark all as read",
+    "notif_welcome": "Welcome to Shomerr. Your account is ready.",
+    "notif_renewal3d": "Your plan renews in 3 days. Pay with Mobile Money to keep access.",
+    "notif_renewal1d": "Your plan ends tomorrow. Renew with Mobile Money to keep access.",
+    "notif_liveSoon": "A live event you asked about is about to start.",
+    "notif_newTitle": "New on Shomerr: {title}",
+    "notif_unknown": "You have a new notification.",
+    "library": "Library",
+    "accountSection": "Account",
+    "appSection": "App",
+    "search": "Search"
   },
   "Social": {
     "playlists": "Playlists",
@@ -2004,5 +2023,17 @@
     "errInvalid": "Write between 1 and 1000 characters.",
     "errLinks": "Links are not allowed in comments.",
     "errRate": "You are posting too fast. Please try again later."
+  },
+  "Tabs": {
+    "details": "Details",
+    "episodes": "Episodes",
+    "discussion": "Discussion",
+    "similar": "More like this",
+    "profile": "Profile",
+    "alerts": "Alerts",
+    "security": "Security",
+    "plan": "Plan & data",
+    "label": "Sections",
+    "aboutLegal": "About & legal"
   }
 }

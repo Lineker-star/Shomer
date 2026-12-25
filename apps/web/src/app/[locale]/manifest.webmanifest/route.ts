@@ -9,6 +9,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
   const { locale } = await params;
   if (!isLocale(locale)) return new Response("Not found", { status: 404 });
   const t = await getTranslations({ locale, namespace: "Nav" });
+  const ts = await getTranslations({ locale, namespace: "Search" });
   const meta = getLocaleMeta(locale);
   const manifest = {
     name: "Shomerr",
@@ -34,6 +35,21 @@ export async function GET(_req: Request, { params }: { params: Promise<{ locale:
       },
     ],
     shortcuts: [
+      {
+        name: ts("submit"),
+        url: `/${locale}/search`,
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+      },
+      {
+        name: t("myList"),
+        url: `/${locale}/my-list`,
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+      },
+      {
+        name: t("notifications"),
+        url: `/${locale}/notifications`,
+        icons: [{ src: "/icons/icon-192.png", sizes: "192x192" }],
+      },
       {
         name: t("kids"),
         url: `/${locale}/explore?type=kids`,

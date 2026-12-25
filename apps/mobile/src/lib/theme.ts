@@ -32,13 +32,13 @@ export type Mode = "light" | "dark";
 
 function stored(): Mode {
   try {
-    return SecureStore.getItem(KEY) === "dark" ? "dark" : "light";
+    return SecureStore.getItem(KEY) === "light" ? "light" : "dark";
   } catch {
-    return "light";
+    return "dark";
   }
 }
 
-/** The visitor's choice, read once at start (light by default). Changing it applies on the next app start because styles are created once. */
+/** The visitor's choice, read once at start (dark by default, like the website). Changing it applies on the next app start because styles are created once. */
 export const mode: Mode = stored();
 export const c = mode === "dark" ? dark : light;
 export function saveMode(next: Mode): void {

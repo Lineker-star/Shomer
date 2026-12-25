@@ -639,10 +639,15 @@
       "welcome": "Bienvenue sur Shomerr. Votre compte est prêt.",
       "renewal3d": "Votre offre se renouvelle dans 3 jours. Payez par Mobile Money pour garder l’accès.",
       "renewal1d": "Votre offre se termine demain. Renouvelez par Mobile Money pour garder l’accès.",
-      "liveSoon": "Un événement en direct qui vous intéresse va bientôt commencer. Ouvrez Shomerr pour le rejoindre."
+      "liveSoon": "Un événement en direct qui vous intéresse va bientôt commencer. Ouvrez Shomerr pour le rejoindre.",
+      "newTitle": "Nouveau sur Shomerr : {title}"
     },
     "unknown": "Vous avez une nouvelle notification.",
-    "ago": "{date}"
+    "ago": "{date}",
+    "markRead": "Marquer comme lu",
+    "openTitle": "Ouvrir",
+    "today": "Aujourd’hui",
+    "earlier": "Plus tôt"
   },
   "Kids": {
     "label": "Shomerr Kids",
@@ -1718,7 +1723,21 @@
     "chatErr_generic": "Votre message n'a pas pu être envoyé.",
     "useDarkMode": "Utiliser le mode sombre",
     "useLightMode": "Utiliser le mode clair",
-    "themeRestart": "Fermez puis rouvrez l’application pour appliquer le nouvel affichage."
+    "themeRestart": "Fermez puis rouvrez l’application pour appliquer le nouvel affichage.",
+    "notifications": "Notifications",
+    "noNotifications": "Vous êtes à jour",
+    "noNotificationsBody": "Les nouveautés et rappels apparaîtront ici.",
+    "markAllRead": "Tout marquer comme lu",
+    "notif_welcome": "Bienvenue sur Shomerr. Votre compte est prêt.",
+    "notif_renewal3d": "Votre offre se renouvelle dans 3 jours. Payez par Mobile Money pour garder l’accès.",
+    "notif_renewal1d": "Votre offre se termine demain. Renouvelez par Mobile Money pour garder l’accès.",
+    "notif_liveSoon": "Un événement en direct qui vous intéresse va commencer.",
+    "notif_newTitle": "Nouveau sur Shomerr : {title}",
+    "notif_unknown": "Vous avez une nouvelle notification.",
+    "library": "Bibliothèque",
+    "accountSection": "Compte",
+    "appSection": "Application",
+    "search": "Recherche"
   },
   "Social": {
     "playlists": "Listes de lecture",
@@ -2004,5 +2023,17 @@
     "errInvalid": "Écrivez entre 1 et 1000 caractères.",
     "errLinks": "Les liens ne sont pas autorisés dans les commentaires.",
     "errRate": "Vous publiez trop vite. Réessayez plus tard."
+  },
+  "Tabs": {
+    "details": "Détails",
+    "episodes": "Épisodes",
+    "discussion": "Discussion",
+    "similar": "Dans le même esprit",
+    "profile": "Profil",
+    "alerts": "Alertes",
+    "security": "Sécurité",
+    "plan": "Offre et données",
+    "label": "Sections",
+    "aboutLegal": "À propos et mentions légales"
   }
 }

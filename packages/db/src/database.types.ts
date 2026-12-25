@@ -3357,6 +3357,7 @@ export type Database = {
         };
         Returns: undefined;
       };
+      notify_new_title: { Args: { p_title_id: string }; Returns: number };
       override_dual_control: {
         Args: { p_reason: string; p_title_id: string };
         Returns: undefined;

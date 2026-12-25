@@ -8,6 +8,7 @@ import { processScheduled, syncDownloads } from "../../src/lib/downloads";
 import { Loading } from "../../src/components/ui";
 import { useAuth } from "../../src/lib/auth";
 import { t } from "../../src/lib/i18n";
+import { useNotificationTaps, useUnread } from "../../src/lib/notify";
 import { c } from "../../src/lib/theme";
 
 export default function TabsLayout() {
@@ -29,6 +30,8 @@ export default function TabsLayout() {
     });
     return () => sub.remove();
   }, [profileId]);
+  useNotificationTaps();
+  const { unread } = useUnread(Boolean(session));
   if (!ready) return <Loading />;
   if (!session) return <Redirect href="/sign-in" />;
   if (!profile) return <Redirect href="/profiles" />;
@@ -39,7 +42,16 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: c.bg },
         headerTintColor: c.text,
-        tabBarStyle: { backgroundColor: c.surface, borderTopColor: c.border },
+        tabBarStyle: {
+          backgroundColor: c.surface,
+          borderTopColor: c.border,
+          height: 64,
+          paddingBottom: 8,
+          paddingTop: 6,
+        },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+        tabBarBadgeStyle: { backgroundColor: c.primary, color: "#fff" },
+        sceneStyle: { backgroundColor: c.bg },
         tabBarActiveTintColor: c.primary,
         tabBarInactiveTintColor: c.muted,
       }}
@@ -98,6 +110,7 @@ export default function TabsLayout() {
         name="me"
         options={{
           title: t("me"),
+          tabBarBadge: unread > 0 ? (unread > 99 ? "99+" : unread) : undefined,
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               name={focused ? "person" : "person-outline"}

@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { ButtonLink } from "@/components/ButtonLink";
 import { Link } from "@/i18n/navigation";
 import { Field, inputClass, Notice, SubmitButton } from "@/components/forms";
+import { SectionTabs } from "@/components/SectionTabs";
 import { PushToggle } from "@/components/PushToggle";
 import { resetRecommendationsAction } from "@/lib/actions/social";
 import {
@@ -40,6 +41,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
   const session = await requireSession(locale, `/${locale}/account`);
   const sp = await searchParams;
   const t = await getTranslations({ locale, namespace: "Account" });
+  const tabsT = await getTranslations({ locale, namespace: "Tabs" });
   const tPartner = await getTranslations({ locale, namespace: "Partner" });
   const partnerActive = await isActivePartner();
   const db = (await userClient())!;
@@ -70,8 +72,17 @@ export default async function AccountPage({ params, searchParams }: Props) {
     : null;
 
   return (
-    <div className="mx-auto grid max-w-2xl gap-8">
+    <div data-tabscope className="mx-auto grid max-w-2xl gap-8">
       <h1 className="text-fluid-xl font-semibold">{t("title")}</h1>
+      <SectionTabs
+        label={tabsT("label")}
+        tabs={[
+          { id: "profile", label: tabsT("profile") },
+          { id: "alerts", label: tabsT("alerts") },
+          { id: "security", label: tabsT("security") },
+          { id: "plan", label: tabsT("plan") },
+        ]}
+      />
       {kids ? null : (
         <div>
           <ButtonLink href="/account/billing" variant="secondary">
@@ -93,7 +104,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
         </Notice>
       ) : null}
 
-      <section aria-labelledby="acc-email" className="grid gap-2">
+      <section data-tabpane="profile" aria-labelledby="acc-email" className="grid gap-2">
         <h2 id="acc-email" className="text-fluid-lg font-semibold">
           {t("email")}
         </h2>
@@ -116,7 +127,11 @@ export default async function AccountPage({ params, searchParams }: Props) {
       </section>
 
       {!kids && process.env.WEB_PUSH_VAPID_PUBLIC_KEY ? (
-        <section aria-labelledby="acc-push" className="grid max-w-prose gap-2">
+        <section
+          data-tabpane="alerts"
+          aria-labelledby="acc-push"
+          className="grid max-w-prose gap-2"
+        >
           <h2 id="acc-push" className="text-fluid-lg font-semibold">
             {t("pushTitle")}
           </h2>
@@ -137,7 +152,11 @@ export default async function AccountPage({ params, searchParams }: Props) {
       ) : null}
 
       {active ? (
-        <section aria-labelledby="acc-recs" className="grid max-w-prose gap-2">
+        <section
+          data-tabpane="alerts"
+          aria-labelledby="acc-recs"
+          className="grid max-w-prose gap-2"
+        >
           <h2 id="acc-recs" className="text-fluid-lg font-semibold">
             {t("recsTitle")}
           </h2>
@@ -152,7 +171,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
         </section>
       ) : null}
 
-      <section aria-labelledby="acc-pw" className="grid gap-3">
+      <section data-tabpane="security" aria-labelledby="acc-pw" className="grid gap-3">
         <h2 id="acc-pw" className="text-fluid-lg font-semibold">
           {t("passwordTitle")}
         </h2>
@@ -179,7 +198,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
         </form>
       </section>
 
-      <section aria-labelledby="acc-dev" className="grid gap-3">
+      <section data-tabpane="security" aria-labelledby="acc-dev" className="grid gap-3">
         <h2 id="acc-dev" className="text-fluid-lg font-semibold">
           {t("devicesTitle")}
         </h2>
@@ -220,7 +239,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
         </form>
       </section>
 
-      <section aria-labelledby="acc-notif" className="grid gap-3">
+      <section data-tabpane="alerts" aria-labelledby="acc-notif" className="grid gap-3">
         <h2 id="acc-notif" className="text-fluid-lg font-semibold">
           {t("notificationsTitle")}
         </h2>
@@ -294,7 +313,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
         </form>
       </section>
 
-      <section aria-labelledby="acc-sub" className="grid gap-2">
+      <section data-tabpane="plan" aria-labelledby="acc-sub" className="grid gap-2">
         <h2 id="acc-sub" className="text-fluid-lg font-semibold">
           {t("subscriptionTitle")}
         </h2>
@@ -303,7 +322,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
 
       {!kids ? (
         <>
-          <section aria-labelledby="acc-data" className="grid gap-2">
+          <section data-tabpane="plan" aria-labelledby="acc-data" className="grid gap-2">
             <h2 id="acc-data" className="text-fluid-lg font-semibold">
               {t("exportTitle")}
             </h2>
@@ -313,7 +332,7 @@ export default async function AccountPage({ params, searchParams }: Props) {
             </form>
           </section>
 
-          <section aria-labelledby="acc-del" className="grid gap-2">
+          <section data-tabpane="plan" aria-labelledby="acc-del" className="grid gap-2">
             <h2 id="acc-del" className="text-fluid-lg font-semibold">
               {t("deleteTitle")}
             </h2>
