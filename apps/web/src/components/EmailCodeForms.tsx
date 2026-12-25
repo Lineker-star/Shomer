@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { Field, inputClass, Notice, SubmitButton } from "@/components/forms";
+import { CodeInput } from "@/components/CodeInput";
 import { Turnstile } from "@/components/Turnstile";
 import { Link } from "@/i18n/navigation";
 import { emailCodeSendAction, emailCodeVerifyAction } from "@/lib/actions/email-login";
@@ -59,15 +60,8 @@ export async function EmailCodeVerify({
         <input type="hidden" name="email" value={email} />
         <input type="hidden" name="next" value={next} />
         <Field id="code-digits" label={t("codeLabel")}>
-          <input
+          <CodeInput
             id="code-digits"
-            name="code"
-            inputMode="numeric"
-            autoComplete="one-time-code"
-            pattern="[0-9 ]{6,7}"
-            maxLength={7}
-            required
-            autoFocus
             className={`${inputClass} text-center text-2xl tracking-[0.5em]`}
           />
         </Field>

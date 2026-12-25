@@ -766,7 +766,14 @@
       "videoQueue": "Video conversion",
       "queueCounts": "{queued} waiting · {processing} converting · {failed} failed",
       "converterOffline": "The oldest upload has waited {minutes} minutes. The converter on the studio computer may be off; start it so uploads can be converted.",
-      "queueFailed": "Open the failed title and choose “Retry conversion”."
+      "queueFailed": "Open the failed title and choose “Retry conversion”.",
+      "visitors7": "Visitors (7 days)",
+      "guests7": "Guests (7 days)",
+      "views7": "Page views (7 days)",
+      "clicks7": "Title clicks (7 days)",
+      "streams7": "Streams (7 days)",
+      "downloads7": "Downloads (7 days)",
+      "qTraffic": "Traffic and activity"
     },
     "titles": {
       "title": "Titles",

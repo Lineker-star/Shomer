@@ -766,7 +766,14 @@
       "videoQueue": "Conversion vidéo",
       "queueCounts": "{queued} en attente · {processing} en conversion · {failed} en échec",
       "converterOffline": "Le plus ancien téléversement attend depuis {minutes} minutes. Le convertisseur de l’ordinateur du studio est peut-être éteint ; démarrez-le pour convertir les envois.",
-      "queueFailed": "Ouvrez le titre en échec et choisissez « Relancer la conversion »."
+      "queueFailed": "Ouvrez le titre en échec et choisissez « Relancer la conversion ».",
+      "visitors7": "Visiteurs (7 jours)",
+      "guests7": "Invités (7 jours)",
+      "views7": "Pages vues (7 jours)",
+      "clicks7": "Clics sur des titres (7 jours)",
+      "streams7": "Lectures (7 jours)",
+      "downloads7": "Téléchargements (7 jours)",
+      "qTraffic": "Trafic et activité"
     },
     "titles": {
       "title": "Titres",

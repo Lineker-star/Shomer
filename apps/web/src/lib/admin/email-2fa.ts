@@ -2,6 +2,7 @@ import "server-only";
 import { createHash, createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { getEnv } from "@/env";
+import { deliverCode } from "../email-login";
 import { adminClient } from "../supabase-server";
 
 /** Admin second factor: a 6-digit code emailed to the admin's own address (ADMIN_EMAIL_2FA=true). */
@@ -58,29 +59,7 @@ export async function grantEmail2fa(userId: string) {
 export const maskEmail = (e: string) => e.replace(/^(.).*(@.*)$/, "$1***$2");
 
 async function sendMail(to: string, code: string): Promise<boolean> {
-  const key = getEnv().RESEND_API_KEY;
-  if (!key) return false;
-  // A placeholder sender (example.com) cannot send; fall back to Resend's sandbox sender until the domain is verified.
-  const configured = getEnv().EMAIL_FROM;
-  const from =
-    configured && !/example\.com/.test(configured) ? configured : "Shomerr <onboarding@resend.dev>";
-  const send = (sender: string) =>
-    fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        from: sender,
-        to: [to],
-        subject: `Your Shomerr admin code: ${code}`,
-        text: `Your Shomerr admin sign-in code is ${code}. It expires in 10 minutes. If you did not try to sign in, change your password.`,
-      }),
-    }).catch(() => null);
-  const sandbox = "Shomerr <onboarding@resend.dev>";
-  const res = await send(from);
-  if (res?.ok) return true;
-  // The sending domain may not be verified yet: fall back to Resend's sandbox sender (owner's address only) so the admin is never locked out.
-  if (from !== sandbox) return Boolean((await send(sandbox))?.ok);
-  return false;
+  return deliverCode(to, code, "en", "admin");
 }
 
 export type SendResult = "sent" | "unconfigured" | "failed";

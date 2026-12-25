@@ -1,63 +1,120 @@
 import "server-only";
-import { createHash, randomInt, timingSafeEqual } from "node:crypto";
+import { createHash, randomInt } from "node:crypto";
 import { getEnv } from "@/env";
+import { brandedCodeHtml } from "./email-template";
 import { adminClient } from "./supabase-server";
 
 /** Passwordless sign-in: a 6-digit code emailed to the visitor (works for new and existing accounts). */
 const CODE_TTL_MS = 10 * 60_000;
-const MAX_ATTEMPTS = 5;
 const SANDBOX = "Shomerr <onboarding@resend.dev>";
 
 const secret = () =>
   process.env.PLAYBACK_JWT_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY || "dev-only-secret";
 const hashCode = (email: string, code: string) =>
   createHash("sha256").update(`${secret()}:login:${email}:${code}`).digest("hex");
-const same = (a: string, b: string) => {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && timingSafeEqual(x, y);
-};
 
-const COPY: Record<string, { subject: (c: string) => string; body: (c: string) => string }> = {
+type Purpose = "login" | "admin";
+const COPY: Record<
+  string,
+  Record<
+    Purpose,
+    { subject: (c: string) => string; heading: string; intro: string; note: string }
+  > & {
+    footer: string;
+    preheader: (c: string) => string;
+  }
+> = {
   en: {
-    subject: (c) => `${c} is your Shomerr code`,
-    body: (c) =>
-      `Your Shomerr sign-in code is ${c}.\n\nIt expires in 10 minutes. If you did not ask for it, you can ignore this email.`,
+    footer:
+      "Shomerr — a guardian for your home. You received this because someone entered your email address.",
+    preheader: (c) => `Your code is ${c}. It expires in 10 minutes.`,
+    login: {
+      subject: (c) => `${c} is your Shomerr code`,
+      heading: "Your sign-in code",
+      intro: "Enter this code on Shomerr to confirm it’s you. It only takes a moment.",
+      note: "The code expires in 10 minutes and works once. If you did not ask for it, you can safely ignore this email — nobody can get in without it.",
+    },
+    admin: {
+      subject: (c) => `Your Shomerr admin code: ${c}`,
+      heading: "Admin sign-in code",
+      intro: "Use this code to finish signing in to the Shomerr admin dashboard.",
+      note: "The code expires in 10 minutes. If this was not you, change your password right away.",
+    },
   },
   fr: {
-    subject: (c) => `${c} est votre code Shomerr`,
-    body: (c) =>
-      `Votre code de connexion Shomerr est ${c}.\n\nIl expire dans 10 minutes. Si vous ne l’avez pas demandé, ignorez cet e-mail.`,
+    footer:
+      "Shomerr — un gardien pour votre foyer. Vous recevez ce message car votre adresse e-mail a été saisie.",
+    preheader: (c) => `Votre code est ${c}. Il expire dans 10 minutes.`,
+    login: {
+      subject: (c) => `${c} est votre code Shomerr`,
+      heading: "Votre code de connexion",
+      intro:
+        "Saisissez ce code sur Shomerr pour confirmer que c’est bien vous. Cela ne prend qu’un instant.",
+      note: "Le code expire dans 10 minutes et ne sert qu’une fois. Si vous ne l’avez pas demandé, ignorez simplement cet e-mail — personne ne peut entrer sans lui.",
+    },
+    admin: {
+      subject: (c) => `Votre code admin Shomerr : ${c}`,
+      heading: "Code de connexion administrateur",
+      intro: "Utilisez ce code pour terminer la connexion au tableau de bord admin de Shomerr.",
+      note: "Le code expire dans 10 minutes. Si ce n’était pas vous, changez immédiatement votre mot de passe.",
+    },
   },
   ar: {
-    subject: (c) => `${c} هو رمز شومر الخاص بك`,
-    body: (c) =>
-      `رمز تسجيل الدخول إلى Shomerr هو ${c}.\n\nتنتهي صلاحيته خلال 10 دقائق. إذا لم تطلبه فتجاهل هذه الرسالة.`,
+    footer: "Shomerr — حارس لبيتك. وصلتك هذه الرسالة لأن عنوان بريدك أُدخل في الموقع.",
+    preheader: (c) => `رمزك هو ${c}. تنتهي صلاحيته خلال 10 دقائق.`,
+    login: {
+      subject: (c) => `${c} هو رمز شومر الخاص بك`,
+      heading: "رمز تسجيل الدخول",
+      intro: "أدخل هذا الرمز في شومر للتأكد من أنك أنت. لن يستغرق الأمر سوى لحظة.",
+      note: "تنتهي صلاحية الرمز خلال 10 دقائق ويعمل مرة واحدة. إذا لم تطلبه فتجاهل هذه الرسالة بأمان — لا يمكن لأحد الدخول بدونه.",
+    },
+    admin: {
+      subject: (c) => `رمز مدير شومر: ${c}`,
+      heading: "رمز دخول المدير",
+      intro: "استخدم هذا الرمز لإكمال تسجيل الدخول إلى لوحة إدارة شومر.",
+      note: "تنتهي صلاحية الرمز خلال 10 دقائق. إذا لم تكن أنت فغيّر كلمة مرورك فورًا.",
+    },
   },
 };
 
-async function sendMail(to: string, code: string, locale: string): Promise<boolean> {
+/** Sends a branded code email (HTML + plain text). Falls back to Resend's sandbox sender if the configured sender is refused. */
+export async function deliverCode(
+  to: string,
+  code: string,
+  locale: string,
+  purpose: Purpose,
+): Promise<boolean> {
   const key = getEnv().RESEND_API_KEY;
   if (!key) return false;
   const configured = getEnv().EMAIL_FROM;
   const from = configured && !/example\.com/.test(configured) ? configured : SANDBOX;
   const c = COPY[locale] ?? COPY.en!;
+  const p = c[purpose];
+  const site = (process.env.NEXT_PUBLIC_APP_URL || "https://shomerr.site").replace(/\/$/, "");
+  const html = brandedCodeHtml(
+    {
+      preheader: c.preheader(code),
+      heading: p.heading,
+      intro: p.intro,
+      code,
+      codeNote: p.note,
+      footer: c.footer,
+      site,
+    },
+    locale === "ar" ? "rtl" : "ltr",
+  );
+  const text = `${p.heading}\n\n${p.intro}\n\n    ${code}\n\n${p.note}\n\n${site}`;
   const send = (sender: string) =>
     fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-      body: JSON.stringify({
-        from: sender,
-        to: [to],
-        subject: c.subject(code),
-        text: c.body(code),
-      }),
+      body: JSON.stringify({ from: sender, to: [to], subject: p.subject(code), html, text }),
     }).catch(() => null);
   const first = await send(from);
   if (first?.ok) return true;
-  // Leave a trace in the server log (status and Resend's message only, never the key) so a bad key or unverified domain is easy to spot.
+  // Leave a trace in the server log (status and Resend's message only, never the key).
   console.error(
-    "login email failed",
+    "code email failed",
     first?.status ?? "network",
     await first?.text().catch(() => ""),
   );
@@ -71,27 +128,15 @@ export async function sendLoginCode(email: string, locale: string): Promise<Logi
   if (!getEnv().RESEND_API_KEY) return "unconfigured";
   const svc = adminClient();
   if (!svc) return "failed";
-  const { data: last } = await svc
-    .from("login_email_codes")
-    .select("created_at")
-    .eq("email", email)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (last && Date.now() - new Date(last.created_at).getTime() < 30_000) return "wait";
   const code = String(randomInt(0, 1_000_000)).padStart(6, "0");
-  await svc
-    .from("login_email_codes")
-    .update({ used_at: new Date().toISOString() })
-    .eq("email", email)
-    .is("used_at", null);
-  const { error } = await svc.from("login_email_codes").insert({
-    email,
-    code_hash: hashCode(email, code),
-    expires_at: new Date(Date.now() + CODE_TTL_MS).toISOString(),
+  const { data, error } = await svc.rpc("create_login_code", {
+    p_email: email,
+    p_hash: hashCode(email, code),
+    p_expires: new Date(Date.now() + CODE_TTL_MS).toISOString(),
   });
   if (error) return "failed";
-  return (await sendMail(email, code, locale)) ? "sent" : "failed";
+  if (data === "wait") return "wait";
+  return (await deliverCode(email, code, locale, "login")) ? "sent" : "failed";
 }
 
 export type LoginCheck = "ok" | "wrong" | "expired" | "locked";
@@ -99,29 +144,14 @@ export type LoginCheck = "ok" | "wrong" | "expired" | "locked";
 export async function checkLoginCode(email: string, code: string): Promise<LoginCheck> {
   const svc = adminClient();
   if (!svc || !/^\d{6}$/.test(code)) return "wrong";
-  const { data } = await svc
-    .from("login_email_codes")
-    .select("id,code_hash,expires_at,attempts")
-    .eq("email", email)
-    .is("used_at", null)
-    .order("created_at", { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (!data || new Date(data.expires_at).getTime() < Date.now()) return "expired";
-  if (data.attempts >= MAX_ATTEMPTS) return "locked";
-  await svc
-    .from("login_email_codes")
-    .update({ attempts: data.attempts + 1 })
-    .eq("id", data.id);
-  if (!same(data.code_hash, hashCode(email, code))) return "wrong";
-  await svc
-    .from("login_email_codes")
-    .update({ used_at: new Date().toISOString() })
-    .eq("id", data.id);
-  return "ok";
+  const { data, error } = await svc.rpc("check_login_code", {
+    p_email: email,
+    p_hash: hashCode(email, code),
+  });
+  if (error) return "wrong";
+  return data === "ok" || data === "expired" || data === "locked" ? data : "wrong";
 }
 
-/** A one-time token hash that logs this address in (creating the account first when it is new). */
 /** Creates a pending (unconfirmed) account with the chosen password, or refreshes the password of a still-unconfirmed one. A confirmed account is never touched. */
 export async function startSignUp(
   email: string,

@@ -366,3 +366,8 @@
 
 ## Fix — production sign-up "We could not send the email"
 - Cause: the production `RESEND_API_KEY` on Vercel was not the working key (the local key sent fine). Re-set `RESEND_API_KEY` and `EMAIL_FROM` from the owner's key, redeployed, and confirmed on the live site that sign-up reaches the code step. The mailer now logs Resend's status/message on failure (never the key) so this is visible in Vercel logs next time.
+
+## Phase 34 — Faster, branded sign-in emails; admin clean-up
+- Speed: Vercel functions now run in `fra1` (same region as the Supabase project, `eu-central-1`; they ran in the US before, which added ~100 ms to every database call); creating and checking a login code are one database call each (`create_login_code`, `check_login_code`, atomic); the code field submits itself on the sixth digit.
+- Branded emails: HTML + plain-text template (gradient header with the flame logo and SHOMERR wordmark, six large digit tiles, expiry note, footer; en/fr/ar with RTL) used for sign-in/sign-up codes and the admin 2FA code.
+- Admin: audited all 23 admin pages as a super admin (no errors); dashboard now shows 7-day visitors, guests, page views, title clicks, streams and downloads with a Traffic quick link. Removed leftover test data from the live database (87 `@example.com` test accounts, two Real-Upload drafts, and the published "E2E Paid Film" that was visible to the public); only the two real accounts remain. Note: the database test suite and e2e suites run against this same project and can leave such rows behind when interrupted.

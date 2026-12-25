@@ -3277,6 +3277,10 @@ export type Database = {
         }[];
       };
       billing_maintenance: { Args: { p_grace_days?: number }; Returns: Json };
+      check_login_code: {
+        Args: { p_email: string; p_hash: string };
+        Returns: string;
+      };
       claim_group_seat: {
         Args: { p_account: string; p_code: string };
         Returns: string;
@@ -3311,6 +3315,10 @@ export type Database = {
         Returns: boolean;
       };
       create_group_seat: { Args: { p_owner: string }; Returns: string };
+      create_login_code: {
+        Args: { p_email: string; p_expires: string; p_hash: string };
+        Returns: string;
+      };
       fulfil_transaction: {
         Args: { p_provider_ref?: string; p_tx: string };
         Returns: boolean;

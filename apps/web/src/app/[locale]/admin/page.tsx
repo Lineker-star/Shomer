@@ -12,6 +12,17 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   const { db, has } = await requireAdmin(locale);
   const t = await getTranslations({ locale, namespace: "Admin.dashboard" });
   const { data: daily } = await db.rpc("admin_daily", { p_days: 30 });
+  const canTraffic = has("super_admin", "content_admin", "analyst", "finance");
+  const traffic = canTraffic
+    ? ((await db.rpc("admin_traffic", { p_days: 7 })).data as {
+        visitors: number;
+        guest_visitors: number;
+        page_views: number;
+        clicks: number;
+        streams: number;
+        downloads: number;
+      } | null)
+    : null;
   const quick = [
     has("super_admin", "content_admin") ? ["/admin/upload", t("qUpload")] : null,
     has("super_admin", "content_admin") ? ["/admin/titles/new", t("qNewTitle")] : null,
@@ -19,6 +30,9 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
     has("super_admin", "support_agent") ? ["/admin/support", t("qSupport")] : null,
     has("super_admin", "finance") ? ["/admin/promos", t("qPromos")] : null,
     has("super_admin", "finance") ? ["/admin/vouchers", t("qVouchers")] : null,
+    has("super_admin", "content_admin", "analyst", "finance")
+      ? ["/admin/traffic", t("qTraffic")]
+      : null,
   ].filter((x): x is string[] => x !== null);
   const count = async (q: PromiseLike<{ count: number | null }>) => (await q).count ?? 0;
   const head = { count: "exact", head: true } as const;
@@ -85,6 +99,16 @@ export default async function Dashboard({ params }: { params: Promise<{ locale: 
   const topMisses = [...missCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8);
   const hours = (sec: number) => Math.round(sec / 3600);
   const stats = [
+    ...(traffic
+      ? ([
+          [t("visitors7"), traffic.visitors],
+          [t("guests7"), traffic.guest_visitors],
+          [t("views7"), traffic.page_views],
+          [t("clicks7"), traffic.clicks],
+          [t("streams7"), traffic.streams],
+          [t("downloads7"), traffic.downloads],
+        ] as const)
+      : []),
     [t("published"), published],
     [t("drafts"), drafts],
     [t("inReview"), inReview],
