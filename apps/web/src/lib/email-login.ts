@@ -53,7 +53,14 @@ async function sendMail(to: string, code: string, locale: string): Promise<boole
         text: c.body(code),
       }),
     }).catch(() => null);
-  if ((await send(from))?.ok) return true;
+  const first = await send(from);
+  if (first?.ok) return true;
+  // Leave a trace in the server log (status and Resend's message only, never the key) so a bad key or unverified domain is easy to spot.
+  console.error(
+    "login email failed",
+    first?.status ?? "network",
+    await first?.text().catch(() => ""),
+  );
   return from !== SANDBOX ? Boolean((await send(SANDBOX))?.ok) : false;
 }
 
