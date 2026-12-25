@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 
@@ -15,11 +16,27 @@ const PATHS: Record<Tab["icon"], string> = {
 /** App-style bottom tab bar for phones (hidden from md up). Plain links, so it works without extra data loading. */
 export function MobileTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
   const path = usePathname() ?? "";
+  const [typing, setTyping] = useState(false);
+  // Like a native tab bar: it steps aside while the on-screen keyboard is open.
+  useEffect(() => {
+    const field = (t: EventTarget | null) =>
+      t instanceof HTMLElement &&
+      t.matches("input:not([type=checkbox]):not([type=radio]):not([type=hidden]),textarea,select");
+    const on = (e: FocusEvent) => field(e.target) && setTyping(true);
+    const off = () => setTyping(false);
+    document.addEventListener("focusin", on);
+    document.addEventListener("focusout", off);
+    return () => {
+      document.removeEventListener("focusin", on);
+      document.removeEventListener("focusout", off);
+    };
+  }, []);
   const bare = path.replace(/^\/[a-zA-Z-]+(?=\/|$)/, "") || "/";
   const active = (href: string) =>
     href === "/"
       ? bare === "/"
       : bare === href.split("?")[0] || bare.startsWith(`${href.split("?")[0]}/`);
+  if (typing) return null;
   return (
     <nav
       aria-label={label}
@@ -33,7 +50,14 @@ export function MobileTabs({ tabs, label }: { tabs: Tab[]; label: string }) {
               <Link
                 href={tab.href}
                 aria-current={on ? "page" : undefined}
-                onClick={() => navigator.vibrate?.(8)}
+                onClick={(e) => {
+                  navigator.vibrate?.(8);
+                  // Tapping the tab you are on scrolls back to the top, like a native app.
+                  if (on) {
+                    e.preventDefault();
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                  }
+                }}
                 className={`relative flex min-h-16 flex-col items-center justify-center gap-0 text-[0.7rem] font-medium transition-colors active:scale-95 ${on ? "text-primary" : "text-text-2"}`}
               >
                 <span

@@ -1,6 +1,6 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { FlatList, TextInput, useWindowDimensions, View } from "react-native";
+import { FlatList, RefreshControl, TextInput, useWindowDimensions, View } from "react-native";
 import { Loading, Message, Poster, s } from "../../src/components/ui";
 import { useCatalog } from "../../src/components/useCatalog";
 import { listTitles } from "../../src/lib/catalog";
@@ -13,7 +13,10 @@ export default function Explore() {
   const { width } = useWindowDimensions();
   const cols = Math.max(2, Math.floor((width - 16) / 146));
   const [q, setQ] = useState("");
-  const { state, retry } = useCatalog((v) => listTitles(v, { q, limit: 60 }), [q]);
+  const { state, retry, refresh, refreshing } = useCatalog(
+    (v) => listTitles(v, { q, limit: 60 }),
+    [q],
+  );
   return (
     <View style={s.screen}>
       <TextInput
@@ -41,6 +44,16 @@ export default function Explore() {
         <FlatList
           key={cols}
           numColumns={cols}
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={refresh}
+              tintColor={c.primary}
+              colors={[c.primary]}
+            />
+          }
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
           data={state.data}
           keyExtractor={(i) => i.slug}
           contentContainerStyle={{ padding: 16, gap: 16 }}

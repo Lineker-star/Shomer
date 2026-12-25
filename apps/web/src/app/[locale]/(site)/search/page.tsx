@@ -47,6 +47,35 @@ export default async function SearchPage({ params, searchParams }: Props) {
       <h1 className="text-fluid-xl font-semibold">
         {q ? t("resultsFor", { query: q }) : t("title")}
       </h1>
+      {/* The header search box only exists on wide screens; phones and tablets search here. */}
+      <form
+        action={`/${locale}/search`}
+        role="search"
+        className="sticky top-[calc(0.5rem+env(safe-area-inset-top))] z-30 flex gap-2 xl:hidden"
+      >
+        <label htmlFor="page-search" className="sr-only">
+          {t("label")}
+        </label>
+        <input
+          id="page-search"
+          name="q"
+          type="search"
+          enterKeyHint="search"
+          autoComplete="off"
+          defaultValue={q}
+          autoFocus={!q}
+          minLength={2}
+          maxLength={80}
+          placeholder={common("searchPlaceholder")}
+          className="min-h-12 min-w-0 flex-1 rounded-full border border-border bg-surface px-5 text-base text-text shadow-md placeholder:text-muted"
+        />
+        <button
+          type="submit"
+          className="min-h-12 shrink-0 rounded-full bg-primary px-5 text-sm font-semibold text-bg"
+        >
+          {t("submit")}
+        </button>
+      </form>
       <RecentSearches
         remember={result?.ok && result.data.length > 0 ? q : undefined}
         title={t("recent")}

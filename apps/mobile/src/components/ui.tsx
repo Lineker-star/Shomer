@@ -58,6 +58,7 @@ export function Button({
   return (
     <Pressable
       accessibilityRole="button"
+      android_ripple={{ color: "rgba(255,255,255,0.2)" }}
       accessibilityState={{ disabled: !!disabled }}
       onPress={onPress}
       disabled={disabled}
@@ -74,7 +75,8 @@ export function Poster({ card, onPress }: { card: Card; onPress: () => void }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={card.title}
-      style={s.poster}
+      android_ripple={{ color: c.surface2, borderless: false }}
+      style={({ pressed }) => [s.poster, pressed && { opacity: 0.7, transform: [{ scale: 0.97 }] }]}
     >
       {card.imageUrl ? (
         <Image source={{ uri: card.imageUrl }} style={s.img} accessibilityIgnoresInvertColors />

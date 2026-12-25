@@ -31,26 +31,29 @@ export function ContentRail({
         <h2 className="rail-title text-fluid-lg font-semibold">{title}</h2>
         <div className="flex items-center gap-2">
           {seeAll}
-          <Button
-            variant="secondary"
-            size="icon"
-            onClick={() => scrollBy(-1)}
-            aria-label={prevLabel}
-          >
-            <span aria-hidden className="rtl:rotate-180">
-              ‹
-            </span>
-          </Button>
-          <Button
-            variant="secondary"
-            size="icon"
-            onClick={() => scrollBy(1)}
-            aria-label={nextLabel}
-          >
-            <span aria-hidden className="rtl:rotate-180">
-              ›
-            </span>
-          </Button>
+          {/* Touch screens swipe; the arrows are for mouse and keyboard. */}
+          <div className="hidden items-center gap-2 pointer-fine:flex">
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={() => scrollBy(-1)}
+              aria-label={prevLabel}
+            >
+              <span aria-hidden className="rtl:rotate-180">
+                ‹
+              </span>
+            </Button>
+            <Button
+              variant="secondary"
+              size="icon"
+              onClick={() => scrollBy(1)}
+              aria-label={nextLabel}
+            >
+              <span aria-hidden className="rtl:rotate-180">
+                ›
+              </span>
+            </Button>
+          </div>
         </div>
       </div>
       <ul

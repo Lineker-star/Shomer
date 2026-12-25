@@ -202,6 +202,13 @@ export function Player(props: {
   const [attempt, setAttempt] = useState(0);
   const [castMsg, setCastMsg] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<{ cues: ThumbCue[]; src: string } | null>(null);
+  const [tapFx, setTapFx] = useState<{ side: "l" | "r"; n: number } | null>(null);
+  const tapRef = useRef<{ t: number; side: "l" | "r"; n: number; timer: number | null }>({
+    t: 0,
+    side: "l",
+    n: 0,
+    timer: null,
+  });
   const [hover, setHover] = useState<{ pct: number; t: number } | null>(null);
   const thumbsTried = useRef(false);
 
@@ -372,6 +379,15 @@ export function Player(props: {
     return () => clearInterval(id);
   }, [meta?.watermark]);
 
+  // Leaving full screen hands orientation back to the phone.
+  useEffect(() => {
+    const onChange = () => {
+      if (!document.fullscreenElement) screen.orientation?.unlock?.();
+    };
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
+
   // Media Session (lock-screen metadata on mobile browsers).
   useEffect(() => {
     if (!("mediaSession" in navigator) || !meta) return;
@@ -404,7 +420,46 @@ export function Player(props: {
   }
   function fullscreen() {
     if (document.fullscreenElement) void document.exitFullscreen();
-    else void box.current?.requestFullscreen?.();
+    else
+      void box.current
+        ?.requestFullscreen?.()
+        .then(() =>
+          (
+            screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }
+          ).lock?.("landscape"),
+        )
+        .catch(() => undefined);
+  }
+  /** Touch screens: tap = play/pause, double-tap the left or right side = back or forward 10 s (repeat taps add up). */
+  function touchTap(e: React.PointerEvent<HTMLDivElement>) {
+    if (e.pointerType !== "touch" || state !== "ready") return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width;
+    const zone: "l" | "c" | "r" = x < 0.35 ? "l" : x > 0.65 ? "r" : "c";
+    const r = tapRef.current;
+    const now = Date.now();
+    if (r.timer) window.clearTimeout(r.timer);
+    if (zone !== "c" && now - r.t < 320 && (r.side === zone || r.n === 0)) {
+      r.n += 1;
+      r.side = zone;
+      r.t = now;
+      seekBy(zone === "l" ? -10 : 10);
+      navigator.vibrate?.(8);
+      setTapFx({ side: zone, n: r.n * 10 });
+      r.timer = window.setTimeout(() => {
+        r.n = 0;
+        r.t = 0;
+        setTapFx(null);
+      }, 700);
+      return;
+    }
+    r.t = now;
+    r.side = zone === "c" ? "l" : zone;
+    r.n = 0;
+    r.timer = window.setTimeout(() => {
+      r.t = 0;
+      toggle();
+    }, 320);
   }
   async function cast() {
     const v = video.current as
@@ -559,6 +614,19 @@ export function Player(props: {
             />
           ))}
         </video>
+        <div
+          aria-hidden
+          onPointerUp={touchTap}
+          className="absolute inset-0 hidden touch-manipulation pointer-coarse:block"
+        >
+          {tapFx ? (
+            <span
+              className={`absolute top-1/2 grid -translate-y-1/2 place-items-center rounded-full bg-black/55 px-5 py-4 text-lg font-bold text-white ${tapFx.side === "l" ? "start-[8%]" : "end-[8%]"}`}
+            >
+              {tapFx.side === "l" ? "◀◀" : "▶▶"} {tapFx.n}s
+            </span>
+          ) : null}
+        </div>
         {state === "loading" ? (
           <p
             role="status"

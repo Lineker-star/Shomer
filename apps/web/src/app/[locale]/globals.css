@@ -391,3 +391,28 @@ html[data-theme="dark"] .card-lift:focus-within {
     margin-block: -0.8rem;
   }
 }
+
+/* Touch press feedback: cards and buttons dip slightly while a finger is down, like native controls. */
+@media (pointer: coarse) {
+  .card-lift,
+  button,
+  [role="tab"] {
+    transition:
+      transform 0.12s ease,
+      opacity 0.12s ease;
+  }
+  .card-lift:active {
+    transform: scale(0.97);
+  }
+  button:active:not(:disabled),
+  [role="tab"]:active {
+    opacity: 0.8;
+  }
+  /* Momentum scrolling and no accidental text selection while swiping rails. */
+  .rail-scroll {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+}

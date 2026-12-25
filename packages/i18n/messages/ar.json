@@ -1737,7 +1737,8 @@
     "library": "المكتبة",
     "accountSection": "الحساب",
     "appSection": "التطبيق",
-    "search": "بحث"
+    "search": "بحث",
+    "viewDetails": "عرض التفاصيل"
   },
   "Social": {
     "playlists": "قوائم التشغيل",

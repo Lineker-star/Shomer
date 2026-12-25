@@ -28,7 +28,10 @@ export async function CatalogRail({
       scrollLabel={title}
       seeAll={
         seeAllHref ? (
-          <Link href={seeAllHref} className="text-sm text-primary underline underline-offset-4">
+          <Link
+            href={seeAllHref}
+            className="inline-flex min-h-11 items-center whitespace-nowrap text-sm text-primary underline underline-offset-4"
+          >
             {t("seeAll")}
           </Link>
         ) : undefined

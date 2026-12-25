@@ -1737,7 +1737,8 @@
     "library": "Bibliothèque",
     "accountSection": "Compte",
     "appSection": "Application",
-    "search": "Recherche"
+    "search": "Recherche",
+    "viewDetails": "Voir les détails"
   },
   "Social": {
     "playlists": "Listes de lecture",

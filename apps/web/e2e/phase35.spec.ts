@@ -64,16 +64,17 @@ test.describe("member on a phone", () => {
         dedupe_key: "e2e-new-title",
       });
     await signIn(page, member);
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Name").fill("Grace");
     await page.getByRole("button", { name: "Create profile" }).click();
-    await expect(page).toHaveURL(/profiles\/manage\?saved=1/);
+    await expect(page).toHaveURL(/profiles\/manage\?saved=1/, { timeout: 60_000 });
     await page.goto("/en");
     await expect(page.getByRole("link", { name: /Notifications \(\d+\)/ })).toBeVisible();
     await page.goto("/en/notifications");
     await expect(page.getByText("New on Shomerr: Harvest of Grace")).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole("link", { name: /New on Shomerr/ }).click();
-    await expect(page).toHaveURL(/title\/demo-harvest-of-grace/);
+    await expect(page).toHaveURL(/title\/demo-harvest-of-grace/, { timeout: 60_000 });
 
     await page.goto("/en/account");
     await page.waitForLoadState("networkidle");

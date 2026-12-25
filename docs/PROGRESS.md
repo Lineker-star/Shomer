@@ -380,3 +380,11 @@
 - Push to the Expo app: server now sends through Expo's push service to registered device tokens (it only stored them before); the app shows foreground pushes, creates the Android channel, opens the title when a push is tapped, and shows an unread badge on the Me tab. New Notifications screen, settings-style Me tab (grouped rows), dark theme default like the website.
 - E2E `phase35` (phone viewport tabs/footer, desktop shows all, unread badge → inbox → title, account tabs, function not callable by members).
 - Not verified: the Expo app was only typechecked (no device/emulator here, and store builds need EAS); real pushes to phones need the VAPID keys (web) and an EAS project id (app).
+
+## Phase 36 — Mobile behaviour upgrade
+- Found by auditing 8 pages at 390 px: the phone **Search tab had no search box** (the header box only exists from 1280 px up) → the search page now has its own sticky rounded search field below that width (auto-focused when empty). Rail arrow buttons squashed the "See all" link into three lines → arrows now only for mouse/keyboard (touch swipes), "See all" no longer wraps. FAQ rows were 24 px tall → 44 px.
+- Shorter screens: in the installed app (standalone) the marketing sections (benefits, install, FAQ) are hidden; in the browser the benefits became a swipeable strip; tighter spacing between rails on phones.
+- Tab bar: tapping the tab you are on scrolls to top; it steps aside while the on-screen keyboard is open. Touch press feedback (cards dip, buttons fade), momentum rails.
+- Player on touch screens: tap = play/pause, double-tap left/right side = −10 s/+10 s (repeat taps add up, small vibration), full screen asks the phone for landscape and releases it on exit. (Code is typechecked; not exercised in a browser test — needs a playable video and a real touch device.)
+- Expo app: pull-to-refresh on Home and Explore (keeps the screen while refreshing; never reuses another profile's results), featured Billboard at the top of Home, press feedback/ripple on posters and buttons, keyboard dismiss on scroll in Explore.
+- E2E `phase36` (phone: no rail arrows/no squashed links/44 px FAQ rows/axe; tab bar hides with keyboard and scrolls to top; desktop keeps arrows).

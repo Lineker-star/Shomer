@@ -78,10 +78,10 @@ export default async function HomePage({ params }: Props) {
       : undefined;
 
   return (
-    <div className="grid gap-12">
+    <div className="grid gap-8 md:gap-12">
       {billboard ? <Billboard card={billboard} locale={locale} /> : null}
       {billboard ? null : (
-        <section className="bg-vivid relative isolate overflow-hidden rounded-3xl p-6 shadow-lg sm:p-12">
+        <section className="bg-vivid relative isolate overflow-hidden rounded-3xl p-5 shadow-lg sm:p-12">
           <span
             aria-hidden
             className="sparkle"
@@ -170,7 +170,7 @@ export default async function HomePage({ params }: Props) {
           <p className="text-text">{t("Home.catalogEmpty")}</p>
         </section>
       ) : (
-        <div className="grid gap-10">
+        <div className="grid gap-6 md:gap-10">
           <ContinueRail items={continueItems} locale={locale} />
           {because ? (
             <CatalogRail
@@ -251,13 +251,20 @@ export default async function HomePage({ params }: Props) {
         </section>
       ) : null}
 
-      <section aria-labelledby="benefits" className="grid gap-4">
+      <section aria-labelledby="benefits" className="hide-in-app grid gap-4">
         <h2 id="benefits" className="text-fluid-lg font-semibold">
           {t("Home.benefitsTitle")}
         </h2>
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul
+          tabIndex={0}
+          aria-label={t("Home.benefitsTitle")}
+          className="-mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-3 sm:gap-4"
+        >
           {benefits.map((n) => (
-            <li key={n} className="rounded-lg border border-border bg-surface p-4">
+            <li
+              key={n}
+              className="w-[78%] shrink-0 snap-start rounded-lg border border-border bg-surface p-4 sm:w-auto"
+            >
               <h3 className="font-semibold">{t(`Home.benefit${n}Title`)}</h3>
               <p className="mt-1 text-sm text-text-2">{t(`Home.benefit${n}Body`)}</p>
             </li>
@@ -265,16 +272,20 @@ export default async function HomePage({ params }: Props) {
         </ul>
       </section>
 
-      <InstallSection />
+      <div className="hide-in-app">
+        <InstallSection />
+      </div>
 
-      <section aria-labelledby="faq" className="grid gap-3">
+      <section aria-labelledby="faq" className="hide-in-app grid gap-3">
         <h2 id="faq" className="text-fluid-lg font-semibold">
           {t("Home.faqTitle")}
         </h2>
         <div className="grid gap-2">
           {faqs.map((n) => (
             <details key={n} className="rounded-lg border border-border bg-surface p-4">
-              <summary className="min-h-6 cursor-pointer font-medium">{t(`Home.faq${n}Q`)}</summary>
+              <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+                {t(`Home.faq${n}Q`)}
+              </summary>
               <p className="mt-2 text-text-2">{t(`Home.faq${n}A`)}</p>
             </details>
           ))}
