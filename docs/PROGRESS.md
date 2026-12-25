@@ -349,3 +349,6 @@
 
 ## Phase 30 — Publishing checklist
 - Admin title page: a "Ready to publish?" checklist in the Publishing panel (converted video, approved rights, kids review for kids titles = required; English synopsis, poster, backdrop, genre = recommended), with text for screen readers. en/fr/ar; asserted in `admin.spec`.
+
+## Phase 31 — Resend domain verification guide
+- `docs/RESEND_DOMAIN.md`: step-by-step for verifying shomerr.site in Resend, sending-only API key, and Supabase custom SMTP. The admin 2FA mailer now retries with Resend's sandbox sender if the configured sender fails (unverified domain), so the admin is never locked out. Verification itself needs the owner's Resend and DNS accounts (the app's key is send-only, so it cannot create domains).

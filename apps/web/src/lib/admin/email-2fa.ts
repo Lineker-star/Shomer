@@ -64,17 +64,23 @@ async function sendMail(to: string, code: string): Promise<boolean> {
   const configured = getEnv().EMAIL_FROM;
   const from =
     configured && !/example\.com/.test(configured) ? configured : "Shomerr <onboarding@resend.dev>";
-  const res = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify({
-      from,
-      to: [to],
-      subject: `Your Shomerr admin code: ${code}`,
-      text: `Your Shomerr admin sign-in code is ${code}. It expires in 10 minutes. If you did not try to sign in, change your password.`,
-    }),
-  }).catch(() => null);
-  return Boolean(res?.ok);
+  const send = (sender: string) =>
+    fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { authorization: `Bearer ${key}`, "content-type": "application/json" },
+      body: JSON.stringify({
+        from: sender,
+        to: [to],
+        subject: `Your Shomerr admin code: ${code}`,
+        text: `Your Shomerr admin sign-in code is ${code}. It expires in 10 minutes. If you did not try to sign in, change your password.`,
+      }),
+    }).catch(() => null);
+  const sandbox = "Shomerr <onboarding@resend.dev>";
+  const res = await send(from);
+  if (res?.ok) return true;
+  // The sending domain may not be verified yet: fall back to Resend's sandbox sender (owner's address only) so the admin is never locked out.
+  if (from !== sandbox) return Boolean((await send(sandbox))?.ok);
+  return false;
 }
 
 export type SendResult = "sent" | "unconfigured" | "failed";
