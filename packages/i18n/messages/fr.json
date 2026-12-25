@@ -318,7 +318,9 @@
     "resultsFor": "Résultats pour « {query} »",
     "prompt": "Saisissez au moins 2 caractères pour chercher titres, genres et thèmes.",
     "noResultsHelp": "Essayez une autre orthographe, ou parcourez par catégorie.",
-    "browse": "Parcourir le catalogue"
+    "browse": "Parcourir le catalogue",
+    "recent": "Recherches récentes",
+    "clearRecent": "Effacer"
   },
   "Title": {
     "back": "Retour à l’exploration",

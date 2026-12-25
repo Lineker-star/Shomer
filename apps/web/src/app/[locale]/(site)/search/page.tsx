@@ -4,7 +4,10 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { getActiveProfile } from "@/lib/session";
 import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogCard } from "@/components/CatalogCard";
-import { searchTitles } from "@/lib/catalog";
+import { CatalogRail } from "@/components/CatalogRail";
+import { RecentSearches } from "@/components/RecentSearches";
+import { Link } from "@/i18n/navigation";
+import { getPopularThisWeek, searchTitles } from "@/lib/catalog";
 import { logSearchMiss } from "@/lib/search-miss";
 import { pageMetadata } from "@/lib/seo";
 
@@ -32,6 +35,9 @@ export default async function SearchPage({ params, searchParams }: Props) {
   const q = (raw ?? "").trim().slice(0, 80);
   const t = await getTranslations({ locale, namespace: "Search" });
   const common = await getTranslations({ locale, namespace: "Common" });
+  const tn = await getTranslations({ locale, namespace: "Nav" });
+  const tr = await getTranslations({ locale, namespace: "Rails" });
+  const popular = q.length < 2 ? await getPopularThisWeek(locale) : [];
   const result = q.length >= 2 ? await searchTitles(locale, q) : null;
   // Anonymous log of searches that found nothing (no account, IP or profile is stored).
   if (result?.ok && result.data.length === 0 && q.length >= 3) await logSearchMiss(q, locale);
@@ -41,8 +47,36 @@ export default async function SearchPage({ params, searchParams }: Props) {
       <h1 className="text-fluid-xl font-semibold">
         {q ? t("resultsFor", { query: q }) : t("title")}
       </h1>
+      <RecentSearches
+        remember={result?.ok && result.data.length > 0 ? q : undefined}
+        title={t("recent")}
+        clearLabel={t("clearRecent")}
+        locale={locale}
+      />
       {result === null ? (
-        <p className="text-text-2">{t("prompt")}</p>
+        <div className="grid gap-6">
+          <p className="text-text-2">{t("prompt")}</p>
+          <ul className="flex flex-wrap gap-2">
+            {(
+              [
+                ["films", "/explore?type=films"],
+                ["series", "/explore?type=series"],
+                ["kids", "/explore?type=kids"],
+                ["music", "/explore?type=music"],
+              ] as const
+            ).map(([k, href]) => (
+              <li key={k}>
+                <Link
+                  href={href}
+                  className="inline-flex min-h-11 items-center rounded-full border border-border bg-surface px-4 text-sm hover:border-primary"
+                >
+                  {tn(k)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <CatalogRail title={tr("popular")} cards={popular} locale={locale} />
+        </div>
       ) : !result.ok ? (
         <div role="alert" className="rounded-lg border border-danger bg-surface p-6">
           <p>{common("errorBody")}</p>

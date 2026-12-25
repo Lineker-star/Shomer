@@ -343,3 +343,6 @@
 - Audited 12 pages at 320/375/768 px: no horizontal overflow except the Arabic header at 320 px (fixed: tighter sign-up button padding below 360 px). Logo link now at least 44 px wide; on touch devices text links get a 44 px hit area without changing layout.
 - Native-style: swipe in from the leading screen edge goes back (RTL-aware, with a light vibration); a site-wide offline banner (it existed only in the UI gallery before) shows on every page. E2E `phase28`.
 - Not verified on real phones; touch hit areas were checked by CSS reasoning, not measured with a coarse pointer.
+
+## Phase 29 — Search experience
+- Search page with no query now shows quick category chips and a "Popular this week" rail (was a single sentence); recent searches are remembered in this browser only (localStorage, never sent to the server) with a Clear button. en/fr/ar. E2E `phase29`.
