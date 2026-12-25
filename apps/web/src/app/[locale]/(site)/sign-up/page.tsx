@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Field, FormCard, inputClass, Notice, SubmitButton } from "@/components/forms";
+import { EmailCodeRequest } from "@/components/EmailCodeForms";
 import { Turnstile } from "@/components/Turnstile";
 import { Link } from "@/i18n/navigation";
 import { signUpAction } from "@/lib/actions/auth";
@@ -33,6 +34,23 @@ export default async function SignUpPage({ params, searchParams }: Props) {
     );
   }
   const errKey = authErrorKey(first(sp.error));
+  if (first(sp.mode) !== "password") {
+    return (
+      <FormCard title={t("Auth.signUpTitle")}>
+        {errKey ? <Notice tone="error">{t(errKey)}</Notice> : null}
+        <EmailCodeRequest locale={locale} next="" intro={t("Auth.signUpIntro")} />
+        <p className="text-sm text-text-2">{t("Auth.legalNote")}</p>
+        <p className="flex flex-wrap justify-between gap-2 text-sm">
+          <span>
+            {t("Auth.haveAccount")}{" "}
+            <Link href="/sign-in" className="text-primary underline underline-offset-4">
+              {t("Auth.signInTitle")}
+            </Link>
+          </span>
+        </p>
+      </FormCard>
+    );
+  }
   return (
     <FormCard title={t("Auth.signUpTitle")}>
       {errKey ? <Notice tone="error">{t(errKey)}</Notice> : null}

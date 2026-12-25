@@ -352,3 +352,8 @@
 
 ## Phase 31 — Resend domain verification guide
 - `docs/RESEND_DOMAIN.md`: step-by-step for verifying shomerr.site in Resend, sending-only API key, and Supabase custom SMTP. The admin 2FA mailer now retries with Resend's sandbox sender if the configured sender fails (unverified domain), so the admin is never locked out. Verification itself needs the owner's Resend and DNS accounts (the app's key is send-only, so it cannot create domains).
+
+## Phase 32 — Email-code sign-up and sign-in
+- Sign-in and sign-up are now one step: enter an email, receive a 6-digit code (Resend, `no-reply@shomerr.site`, domain verified), enter it → signed in; a new address gets an account on the spot (confirmed email). No dependence on Supabase's rate-limited built-in mailer. Codes: hashed, 10-minute life, 5 tries, one per 30 s per address, per-IP/per-address rate limits, Turnstile when enabled; the answer never reveals whether an address had an account. Table `login_email_codes` (RLS on, no client access). Password sign-in stays at `/sign-in?mode=password` (and Google/phone when enabled). en/fr/ar.
+- E2E `phase32` sends a real email through Resend to Resend's test inbox (`delivered+…@resend.dev`), swaps in a known code hash, and checks wrong code → refused, right code → signed in. Existing auth specs updated to the password mode URLs.
+- Still on Supabase's mailer: password reset and password-sign-up confirmation (set custom SMTP in Supabase to move them to Resend). A user who forgets a password can sign in with a code instead and set a new password in Account.

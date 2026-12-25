@@ -10,6 +10,10 @@ const MAP: Record<string, string> = {
   unconfigured: "errUnconfigured",
   suspended: "errSuspended",
   phone: "errPhone",
+  send: "errSend",
+  wrongcode: "errWrongCode",
+  expiredcode: "errExpiredCode",
+  locked: "errLocked",
 };
 export const authErrorKey = (code: string | undefined): string | null =>
   code && code in MAP ? `Auth.${MAP[code]}` : code ? "Auth.errGeneric" : null;

@@ -16,7 +16,7 @@ async function axe(page: Page) {
 }
 
 test("sign-in failures are generic and signed-out users are sent to sign in", async ({ page }) => {
-  await page.goto("/en/sign-in");
+  await page.goto("/en/sign-in?mode=password");
   await page.getByLabel("Email address").first().fill("nobody@example.com");
   await page.getByLabel("Password", { exact: true }).fill("not-the-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
@@ -32,7 +32,7 @@ test("sign-in failures are generic and signed-out users are sent to sign in", as
 test("sign-up rejects short passwords and shows the same screen as sign-in pages are accessible", async ({
   page,
 }) => {
-  await page.goto("/en/sign-up");
+  await page.goto("/en/sign-up?mode=password");
   await page.getByLabel("Email address").fill("someone@example.com");
   const pw = page.getByLabel("Password", { exact: true });
   await pw.evaluate((el: HTMLInputElement) => el.removeAttribute("minlength"));

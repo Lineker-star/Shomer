@@ -40,7 +40,7 @@ export async function deleteAccount(a: TestAccount) {
 export async function signIn(page: Page, a: TestAccount, locale = "en") {
   // A click before hydration posts a plain form and drops the fields, so retry the whole step a couple of times.
   for (let attempt = 0; attempt < 3; attempt++) {
-    await page.goto(`/${locale}/sign-in`);
+    await page.goto(`/${locale}/sign-in?mode=password`);
     await page.getByLabel("Email address").first().fill(a.email);
     await page.getByLabel("Password", { exact: true }).fill(a.password);
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
