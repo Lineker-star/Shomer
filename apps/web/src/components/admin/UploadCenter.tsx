@@ -21,7 +21,12 @@ type Labels = Record<
   | "badType"
   | "tooLarge"
   | "note"
-  | "empty",
+  | "empty"
+  | "errSession"
+  | "errStart"
+  | "errUpload"
+  | "errComplete"
+  | "errOffline",
   string
 >;
 type Row = {
@@ -31,7 +36,7 @@ type Row = {
   state: "waiting" | "uploading" | "queued" | "failed" | "cancelled";
   pct: number;
   titleId?: string;
-  error?: string;
+  error?: keyof Labels | string;
 };
 
 const OK = [
@@ -138,6 +143,8 @@ export function UploadCenter({
           titleId: r.titleId,
         }),
       });
+      // A tab left open past the 8-hour admin session still shows the page, but the server refuses: say so plainly.
+      if (start.status === 401 || start.status === 403) throw new Error("session");
       if (!start.ok) throw new Error("start");
       const s = (await start.json()) as {
         titleId: string;
@@ -152,7 +159,11 @@ export function UploadCenter({
       const url =
         s.url ??
         `${supabaseUrl}/storage/v1/object/upload/sign/${s.bucket}/${s.path.split("/").map(encodeURIComponent).join("/")}?token=${encodeURIComponent(s.token ?? "")}`;
-      await put(url, r.file, r.id, Boolean(s.url));
+      try {
+        await put(url, r.file, r.id, Boolean(s.url));
+      } catch (e) {
+        throw e instanceof Error && e.message === "abort" ? e : new Error("upload");
+      }
       const done = await fetch("/api/admin/upload/complete", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -168,14 +179,27 @@ export function UploadCenter({
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ assetId, failed: true }),
         });
-      patch(r.id, { state: aborted ? "cancelled" : "failed" });
+      const why = e instanceof Error ? e.message : "start";
+      const key =
+        why === "session"
+          ? "errSession"
+          : why === "upload"
+            ? navigator.onLine
+              ? "errUpload"
+              : "errOffline"
+            : why === "complete"
+              ? "errComplete"
+              : "errStart";
+      if (!aborted) setMsg(labels[key]);
+      patch(r.id, { state: aborted ? "cancelled" : "failed", error: key });
     } finally {
       xhrs.current.delete(r.id);
     }
   }
 
   async function start() {
-    if (!navigator.onLine) return setMsg(labels.failed);
+    if (!navigator.onLine) return setMsg(labels.errOffline);
+    setMsg(null);
     setBusy(true);
     const todo = rows.filter(
       (r) => r.state === "waiting" || r.state === "failed" || r.state === "cancelled",

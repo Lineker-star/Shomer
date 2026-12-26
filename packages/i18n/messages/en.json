@@ -1258,7 +1258,12 @@
       "badType": "Use MP4, MOV, MKV, MP3, WAV, M4A or FLAC.",
       "tooLarge": "The file is larger than 5 GB.",
       "note": "Titles cannot be published until the video has been processed (this needs the media worker and Cloudflare R2, see the owner checklist), rights are approved and, for kids content, the kids review is passed.",
-      "empty": "No files yet."
+      "empty": "No files yet.",
+      "errSession": "Your admin session has expired (it lasts 8 hours). Reload the page, open your secret admin link, sign in and confirm the emailed code, then press Retry.",
+      "errStart": "The server could not start this upload. Wait a moment and press Retry.",
+      "errUpload": "The file could not reach storage. Check your connection and press Retry (large files need a steady connection).",
+      "errComplete": "The file uploaded but could not be registered. Press Retry.",
+      "errOffline": "You are offline. Reconnect and press Retry."
     },
     "verify": {
       "title": "Confirm it is you",

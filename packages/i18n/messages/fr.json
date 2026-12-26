@@ -1258,7 +1258,12 @@
       "badType": "Utilisez MP4, MOV, MKV, MP3, WAV, M4A ou FLAC.",
       "tooLarge": "Le fichier dépasse 5 Go.",
       "note": "Un titre ne peut pas être publié tant que la vidéo n’est pas traitée (il faut le media worker et Cloudflare R2, voir la liste du propriétaire), que les droits ne sont pas approuvés et, pour les enfants, que la relecture n’est pas validée.",
-      "empty": "Aucun fichier pour l’instant."
+      "empty": "Aucun fichier pour l’instant.",
+      "errSession": "Votre session admin a expiré (elle dure 8 heures). Rechargez la page, ouvrez votre lien admin secret, connectez-vous et confirmez le code reçu par e-mail, puis appuyez sur Réessayer.",
+      "errStart": "Le serveur n’a pas pu démarrer ce téléversement. Patientez un instant et appuyez sur Réessayer.",
+      "errUpload": "Le fichier n’a pas atteint le stockage. Vérifiez votre connexion et appuyez sur Réessayer (les gros fichiers demandent une connexion stable).",
+      "errComplete": "Le fichier est téléversé mais n’a pas pu être enregistré. Appuyez sur Réessayer.",
+      "errOffline": "Vous êtes hors ligne. Reconnectez-vous et appuyez sur Réessayer."
     },
     "verify": {
       "title": "Confirmez votre identité",

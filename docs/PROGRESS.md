@@ -403,3 +403,7 @@
 - Downloads on the web are still not offered (offline files and licences exist only in the app); unchanged.
 - Not verified: Expo screens are type-checked only; "Popular in <country>" needs real traffic from a country to appear.
 - Not built: report/flag button and moderation queue for posts (staff can delete only).
+
+## Fix — admin upload "Failed" with no reason
+- Cause (from Vercel logs): the admin tab was left open past the 8 h admin gate / emailed-2FA session; `POST /api/admin/upload/start` returned 403 FORBIDDEN while the page still looked signed in. R2 CORS/CSP verified fine.
+- `UploadCenter` now tells the cause apart (session expired, start failed, file could not reach storage, could not register, offline) and shows it in en/fr/ar; rows stay retryable.
