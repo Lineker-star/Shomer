@@ -1,4 +1,4 @@
-import { Redirect } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import * as Linking from "expo-linking";
 import { useEffect, useState } from "react";
 import { Text, TextInput, View } from "react-native";
@@ -11,6 +11,7 @@ import { c } from "../src/lib/theme";
 
 export default function SignIn() {
   const { session } = useAuth();
+  const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -144,6 +145,11 @@ export default function SignIn() {
           </>
         )
       ) : null}
+      <Button
+        label={t("continueAsGuest")}
+        kind="ghost"
+        onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
+      />
       <Button
         label={t("createAccountOnWebsite")}
         kind="ghost"

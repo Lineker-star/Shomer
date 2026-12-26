@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
+vi.mock("./supabase-server", () => ({ adminClient: () => null }));
 
 import { rateLimit } from "./ratelimit";
 

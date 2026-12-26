@@ -1,4 +1,4 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { CastButton, useRemoteMediaClient } from "react-native-google-cast";
 import { useVideoPlayer, VideoAirPlayButton, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
@@ -58,6 +58,13 @@ type Phase =
 
 /** The server decides everything (access, stream limit, quality cap); this screen only plays what it is given. */
 export default function Watch() {
+  const { ready, session } = useAuth();
+  if (!ready) return <Loading />;
+  if (!session) return <Redirect href="/sign-in" />;
+  return <WatchSigned />;
+}
+
+function WatchSigned() {
   const { slug, episodeId, music, audio } = useLocalSearchParams<{
     slug: string;
     episodeId?: string;

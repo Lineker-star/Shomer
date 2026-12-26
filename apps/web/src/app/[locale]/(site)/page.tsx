@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Billboard } from "@/components/Billboard";
-import { ButtonLink } from "@/components/ButtonLink";
 import { ContinueRail } from "@/components/ContinueRail";
 import { CatalogRail } from "@/components/CatalogRail";
 import { GetTheApp } from "@/components/GetTheApp";

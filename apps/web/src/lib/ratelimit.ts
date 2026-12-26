@@ -1,5 +1,6 @@
 import "server-only";
 import { headers } from "next/headers";
+import { adminClient } from "./supabase-server";
 
 /**
  * Fixed-window rate limiter. With UPSTASH_REDIS_REST_URL/TOKEN set it is distributed (Redis INCR + PEXPIRE NX over
@@ -38,6 +39,29 @@ async function redisWindow(
   }
 }
 
+/** Postgres-backed window shared by every serverless instance (used when Redis is not configured). */
+async function dbWindow(
+  key: string,
+  limit: number,
+  windowMs: number,
+): Promise<{ ok: boolean; retryAfterS: number } | null> {
+  if (process.env.UPSTASH_REDIS_REST_URL) return null;
+  const db = adminClient();
+  if (!db) return null;
+  try {
+    const { data, error } = await db.rpc("rate_limit_hit", {
+      p_key: key,
+      p_limit: limit,
+      p_window_ms: windowMs,
+    });
+    const row = Array.isArray(data) ? data[0] : null;
+    if (error || !row) return null;
+    return { ok: row.ok, retryAfterS: row.retry_after_s };
+  } catch {
+    return null;
+  }
+}
+
 export async function rateLimit(
   key: string,
   limit: number,
@@ -48,6 +72,8 @@ export async function rateLimit(
     return { ok: true, retryAfterS: 0 };
   const shared = await redisWindow(key, windowMs);
   if (shared) return { ok: shared.count <= limit, retryAfterS: Math.ceil(shared.ttlMs / 1000) };
+  const shared2 = await dbWindow(key, limit, windowMs);
+  if (shared2) return shared2;
   const now = Date.now();
   const b = buckets.get(key);
   if (!b || b.resetAt <= now) {

@@ -1738,7 +1738,17 @@
     "accountSection": "Compte",
     "appSection": "Application",
     "search": "Recherche",
-    "viewDetails": "Voir les détails"
+    "viewDetails": "Voir les détails",
+    "signInToContinue": "Connectez-vous pour continuer",
+    "signInToContinueBody": "La navigation est ouverte à tous. Connectez-vous pour regarder, télécharger, noter ou commenter.",
+    "notNow": "Plus tard",
+    "continueAsGuest": "Continuer en invité",
+    "signInToSave": "Connectez-vous pour enregistrer des titres dans Ma liste.",
+    "signInToWatch": "Connectez-vous pour regarder. Créer un compte est gratuit.",
+    "signInToDownload": "Connectez-vous pour télécharger des titres et les voir hors connexion.",
+    "guestTitle": "Rejoignez Shomerr",
+    "guestBody": "Parcourez librement. Créez un compte gratuit pour regarder, télécharger, composer votre liste et participer aux discussions.",
+    "createAccount": "Créer un compte"
   },
   "Social": {
     "playlists": "Listes de lecture",

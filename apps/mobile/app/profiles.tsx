@@ -24,7 +24,8 @@ export default function Profiles() {
       return;
     }
     await selectProfile(p.id);
-    router.replace("/");
+    if (router.canGoBack()) router.back();
+    else router.replace("/");
   }
 
   async function confirmPin() {
@@ -34,7 +35,8 @@ export default function Profiles() {
     try {
       await api("/api/me/verify-pin", { pin });
       await selectProfile(pending.id);
-      router.replace("/");
+      if (router.canGoBack()) router.back();
+      else router.replace("/");
     } catch (e) {
       setError(
         e instanceof ApiError && e.code === "LOCKED"

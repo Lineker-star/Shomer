@@ -1939,6 +1939,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      rate_limits: {
+        Row: {
+          count: number;
+          key: string;
+          reset_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          count: number;
+          key: string;
+          reset_at: string;
+        };
+        Update: {
+          count?: number;
+          key?: string;
+          reset_at?: string;
+        };
+        Relationships: [];
+      };
       rentals: {
         Row: {
           account_id: string;
@@ -3434,6 +3453,13 @@ export type Database = {
         Returns: {
           discount_minor: number;
           promo_id: string;
+        }[];
+      };
+      rate_limit_hit: {
+        Args: { p_key: string; p_limit: number; p_window_ms: number };
+        Returns: {
+          ok: boolean;
+          retry_after_s: number;
         }[];
       };
       redeem_gift: {

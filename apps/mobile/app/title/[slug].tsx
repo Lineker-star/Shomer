@@ -6,6 +6,7 @@ import { Button, Loading, Message, s } from "../../src/components/ui";
 import { useCatalog } from "../../src/components/useCatalog";
 import { API_URL } from "../../src/lib/config";
 import { useAuth } from "../../src/lib/auth";
+import { useSignInGate } from "../../src/lib/gate";
 import { getDetail, isInMyList, setInMyList } from "../../src/lib/catalog";
 import { locale, t } from "../../src/lib/i18n";
 import { useMusic } from "../../src/lib/music";
@@ -17,12 +18,14 @@ export default function TitleScreen() {
   const music = useMusic();
   const { state, retry } = useCatalog((v) => getDetail(String(slug), v), [slug]);
   const { profile } = useAuth();
+  const gate = useSignInGate();
   const [inList, setInList] = useState<boolean | null>(null);
   useEffect(() => {
     if (!profile) return;
     isInMyList(profile.id, String(slug)).then(setInList, () => setInList(null));
   }, [profile?.id, slug]);
   const toggleList = async () => {
+    if (!gate(t("signInToSave"))) return;
     if (!profile || inList === null) return;
     try {
       await setInMyList(profile.id, String(slug), !inList);
@@ -44,6 +47,7 @@ export default function TitleScreen() {
   if (!state.data) return <Message title={t("notFound")} body={t("notFoundBody")} />;
   const { card, synopsis, episodes } = state.data;
   const play = (episodeId?: string, audioOnly = false) =>
+    gate(t("signInToWatch")) &&
     router.push({
       pathname: "/watch/[slug]",
       params: {
@@ -54,6 +58,7 @@ export default function TitleScreen() {
       },
     });
   const download = async (episodeId?: string, subtitle?: string) => {
+    if (!gate(t("signInToDownload"))) return;
     const r = await startDownload({ slug: card.slug, episodeId, title: card.title, subtitle });
     if (r.ok)
       Alert.alert(t("downloadStarted"), t("downloadStartedBody"), [
@@ -120,9 +125,9 @@ export default function TitleScreen() {
           }}
         />
       ) : null}
-      {inList !== null ? (
+      {inList !== null || !profile ? (
         <Button
-          label={inList ? t("removeFromMyList") : t("addToMyList")}
+          label={inList && profile ? t("removeFromMyList") : t("addToMyList")}
           kind="ghost"
           onPress={() => void toggleList()}
         />

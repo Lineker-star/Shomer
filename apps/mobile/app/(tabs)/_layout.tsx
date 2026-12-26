@@ -33,9 +33,9 @@ export default function TabsLayout() {
   useNotificationTaps();
   const { unread } = useUnread(Boolean(session));
   if (!ready) return <Loading />;
-  if (!session) return <Redirect href="/sign-in" />;
-  if (!profile) return <Redirect href="/profiles" />;
-  const kids = profile.isKids;
+  // Guests land straight on the catalogue; only a signed-in account without a chosen profile is sent to pick one.
+  if (session && !profile) return <Redirect href="/profiles" />;
+  const kids = profile?.isKids ?? false;
   return (
     <Tabs
       screenListeners={{ tabPress: () => void Haptics.selectionAsync() }}

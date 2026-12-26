@@ -5,7 +5,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState, type ComponentProps } from "react";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { MyListRail } from "../../src/components/MyListRail";
-import { s } from "../../src/components/ui";
+import { Button, s } from "../../src/components/ui";
 import { API_URL, STORE_BUILD } from "../../src/lib/config";
 import { useAuth } from "../../src/lib/auth";
 import { locale, t } from "../../src/lib/i18n";
@@ -117,6 +117,38 @@ export default function Me() {
   const [chosen, setChosen] = useState(mode);
   const { unread, refresh } = useUnread(Boolean(session));
   useFocusEffect(useCallback(() => refresh(), [refresh]));
+  if (!session)
+    return (
+      <ScrollView style={s.screen} contentContainerStyle={{ padding: space.lg, gap: space.xl }}>
+        <View style={{ alignItems: "center", gap: space.md, paddingBlock: space.xl }}>
+          <Ionicons name="person-circle-outline" size={84} color={c.primary} />
+          <Text style={s.h1}>{t("guestTitle")}</Text>
+          <Text style={s.muted}>{t("guestBody")}</Text>
+          <Button
+            label={t("signIn")}
+            onPress={() => router.push("/sign-in")}
+            style={{ alignSelf: "stretch" }}
+          />
+          <Button
+            label={t("createAccount")}
+            kind="ghost"
+            onPress={() => void Linking.openURL(`${API_URL}/${locale}/sign-up`)}
+            style={{ alignSelf: "stretch" }}
+          />
+        </View>
+        <Group title={t("appSection")}>
+          <Row
+            icon={chosen === "dark" ? "sunny-outline" : "moon-outline"}
+            label={chosen === "dark" ? t("useLightMode") : t("useDarkMode")}
+            onPress={() => {
+              const next = chosen === "dark" ? "light" : "dark";
+              saveMode(next);
+              setChosen(next);
+            }}
+          />
+        </Group>
+      </ScrollView>
+    );
   return (
     <ScrollView style={s.screen} contentContainerStyle={{ padding: space.lg, gap: space.xl }}>
       <View style={{ alignItems: "center", gap: 4, paddingBlock: space.sm }}>

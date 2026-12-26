@@ -319,7 +319,9 @@ export default async function TitlePage({ params, searchParams }: Props) {
                       title={tt(`Rating.${key}`)}
                       className={`inline-flex size-11 items-center justify-center rounded-full border text-lg ${myRating === value ? "border-primary bg-primary/15" : "border-border bg-surface"}`}
                     >
-                      <span aria-hidden>{icon}</span>
+                      <span aria-hidden className={myRating === value ? "pop" : undefined}>
+                        {icon}
+                      </span>
                     </button>
                   </form>
                 ))}

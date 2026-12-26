@@ -124,7 +124,15 @@ export async function requireProfile(
 
 /** Only same-site relative paths are allowed as post-login targets (prevents open redirects). */
 export function safeNext(next: string | null | undefined, fallback: string): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.includes("\\"))
+  // Same-site paths only: no protocol-relative URLs, backslashes or control characters (browsers strip tabs/newlines, so "/\t/host" would become "//host").
+  if (
+    !next ||
+    !next.startsWith("/") ||
+    next.startsWith("//") ||
+    next.includes("\\") ||
+    // eslint-disable-next-line no-control-regex
+    /[\u0000-\u001f\u007f]/.test(next)
+  )
     return fallback;
   return next;
 }

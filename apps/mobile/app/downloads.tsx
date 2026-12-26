@@ -1,7 +1,8 @@
-import { useRouter } from "expo-router";
+import { Redirect, useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { FlatList, Switch, Text, View } from "react-native";
-import { Button, Message, s } from "../src/components/ui";
+import { Button, Loading, Message, s } from "../src/components/ui";
+import { useAuth } from "../src/lib/auth";
 import {
   getWifiOnly,
   pauseDownload,
@@ -29,6 +30,13 @@ function statusText(i: DownloadItem): string {
 }
 
 export default function Downloads() {
+  const { ready: authReady, session } = useAuth();
+  if (!authReady) return <Loading />;
+  if (!session) return <Redirect href="/sign-in" />;
+  return <DownloadsSigned />;
+}
+
+function DownloadsSigned() {
   const { items, ready } = useDownloads();
   const router = useRouter();
   const [wifi, setWifi] = useState(true);

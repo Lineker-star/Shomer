@@ -1738,7 +1738,17 @@
     "accountSection": "Account",
     "appSection": "App",
     "search": "Search",
-    "viewDetails": "View details"
+    "viewDetails": "View details",
+    "signInToContinue": "Sign in to continue",
+    "signInToContinueBody": "Browsing is open to everyone. Sign in to stream, download, rate or comment.",
+    "notNow": "Not now",
+    "continueAsGuest": "Continue as guest",
+    "signInToSave": "Sign in to save titles to My List.",
+    "signInToWatch": "Sign in to start streaming. It is free to create an account.",
+    "signInToDownload": "Sign in to download titles for offline viewing.",
+    "guestTitle": "Join Shomerr",
+    "guestBody": "Browse freely. Create a free account to stream, download, build your list and join the discussion.",
+    "createAccount": "Create account"
   },
   "Social": {
     "playlists": "Playlists",

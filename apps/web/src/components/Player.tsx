@@ -304,6 +304,21 @@ export function Player(props: {
         hls.current = h;
         h.on(HlsLib.Events.MANIFEST_PARSED, (_e, m) => {
           setLevels(m.levels.map((l, index) => ({ index, height: l.height, bitrate: l.bitrate })));
+          // Slow or metered mobile networks (common on 2G/3G): start light and cap at 480p so playback stays smooth and data is saved.
+          const conn = (
+            navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }
+          ).connection;
+          if (conn?.saveData || /^(slow-2g|2g|3g)$/.test(conn?.effectiveType ?? "")) {
+            const best = m.levels
+              .map((l, i) => ({ h: l.height, i }))
+              .filter((x) => x.h > 0 && x.h <= 480)
+              .sort((a, b) => b.h - a.h)[0];
+            if (best) {
+              h.autoLevelCapping = best.i;
+              h.startLevel = 0;
+              setCap((c) => (c && Number.parseInt(c, 10) <= 480 ? c : "480p"));
+            }
+          }
           onLoaded();
         });
         h.on(HlsLib.Events.AUDIO_TRACKS_UPDATED, (_e, d) => {

@@ -1,8 +1,9 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { Button, Loading, Message } from "../../src/components/ui";
+import { useAuth } from "../../src/lib/auth";
 import { absolute, api, ApiError } from "../../src/lib/api";
 import { LiveChatPanel } from "../../src/components/LiveChatPanel";
 import { t } from "../../src/lib/i18n";
@@ -20,6 +21,13 @@ type Phase =
   | { k: "error" };
 
 export default function LiveWatch() {
+  const { ready, session } = useAuth();
+  if (!ready) return <Loading />;
+  if (!session) return <Redirect href="/sign-in" />;
+  return <LiveSigned />;
+}
+
+function LiveSigned() {
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const router = useRouter();
   const [phase, setPhase] = useState<Phase>({ k: "loading" });
