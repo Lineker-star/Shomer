@@ -407,3 +407,9 @@
 ## Fix — admin upload "Failed" with no reason
 - Cause (from Vercel logs): the admin tab was left open past the 8 h admin gate / emailed-2FA session; `POST /api/admin/upload/start` returned 403 FORBIDDEN while the page still looked signed in. R2 CORS/CSP verified fine.
 - `UploadCenter` now tells the cause apart (session expired, start failed, file could not reach storage, could not register, offline) and shows it in en/fr/ar; rows stay retryable.
+
+## Easy publishing (no rights approval, no conversion)
+- Migration `relax_publishing`: publishing no longer needs an approved rights record or dual control; a film needs only a `ready` main video. Kids-safe titles still need the kids review. `run_maintenance` no longer unpublishes titles for missing rights. New `video_assets.delivery` (`hls` | `direct`).
+- Upload `complete` marks the uploaded original `ready` + `direct` (no queue, no transcoder). Playback gives the browser a 6 h signed R2 link to the original (`media-src` allows R2); titles with no approved/blocked rights record stream and download worldwide, a blocked record still denies.
+- Upload center: "publish as soon as uploaded" switch (default on) and a per-row Publish button (`/api/admin/upload/publish`). Title page: rights is now optional in the checklist; the dual-control override form is gone.
+- Trade-off: originals are served as is (no quality ladder, no DRM/encryption, no Data Saver cap); MP4 H.264/AAC is the safe format. The transcoder and the HLS path remain for later.

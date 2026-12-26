@@ -39,12 +39,12 @@ export async function POST(req: NextRequest) {
     if (!store) return apiError(503, "UNAVAILABLE");
     const size = await store.masterSize(asset.r2_prefix);
     if (!size) return apiError(404, "NOT_UPLOADED");
+    // No conversion: the original plays as uploaded, so it is ready (and publishable) straight away.
     const { error: e1 } = await svc
       .from("video_assets")
-      .update({ status: "queued", size_bytes: size })
+      .update({ status: "ready", delivery: "direct", size_bytes: size, error: null })
       .eq("id", asset.id);
-    const { error: e2 } = await svc.from("video_jobs").insert({ asset_id: asset.id });
-    if (e1 || e2) return apiError(500, "ERROR");
+    if (e1) return apiError(500, "ERROR");
     return apiOk({ ok: true, size });
   }
   const slash = asset.r2_prefix.lastIndexOf("/");

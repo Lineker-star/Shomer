@@ -14,7 +14,6 @@ import {
   reviewSubtitleAction,
   addRightsAction,
   addSeasonAction,
-  overrideDualControlAction,
   reviewRightsAction,
   saveTaxonomyAction,
   saveTranslationAction,
@@ -116,7 +115,7 @@ export default async function AdminTitle({ params, searchParams }: Props) {
     },
     {
       key: "rights",
-      required: true,
+      required: false,
       ok: (rights.data ?? []).some((r) => r.status === "approved"),
     },
     ...(title.is_kids_safe
@@ -206,27 +205,6 @@ export default async function AdminTitle({ params, searchParams }: Props) {
               </form>
             ))}
           </div>
-          {ctx.has("super_admin") ? (
-            <form
-              action={overrideDualControlAction}
-              className="grid gap-2 border-t border-border pt-3"
-            >
-              <input type="hidden" name="locale" value={locale} />
-              <input type="hidden" name="id" value={id} />
-              <Label htmlFor="override-reason">{t("titles.override")}</Label>
-              <input
-                id="override-reason"
-                name="reason"
-                required
-                minLength={10}
-                placeholder={t("titles.overrideReason")}
-                className={input}
-              />
-              <div>
-                <SubmitButton variant="secondary">{t("titles.overrideButton")}</SubmitButton>
-              </div>
-            </form>
-          ) : null}
         </Panel>
       ) : null}
 

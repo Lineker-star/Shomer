@@ -1239,7 +1239,7 @@
     },
     "upload": {
       "title": "Upload center",
-      "intro": "Upload films, series, documentaries, teachings, music videos or audio in bulk. Each file becomes a draft title and goes straight to private storage. Afterwards, open the title to add artwork, translations, rights and the kids review.",
+      "intro": "Upload films, series, documentaries, teachings, music videos or audio in bulk. Each file becomes a title that is ready to watch as soon as it uploads, with no conversion step, and can be published straight away. Artwork, translations and the kids review can be added afterwards.",
       "type": "Content type for these files",
       "drop": "Drop video or audio files here, or choose files",
       "start": "Start uploading",
@@ -1249,7 +1249,7 @@
       "statusCol": "Status",
       "waiting": "Waiting",
       "uploading": "Uploading",
-      "queued": "Uploaded and queued for processing",
+      "queued": "Uploaded and ready",
       "failed": "Failed",
       "cancelled": "Cancelled",
       "cancel": "Cancel",
@@ -1257,13 +1257,18 @@
       "open": "Open title",
       "badType": "Use MP4, MOV, MKV, MP3, WAV, M4A or FLAC.",
       "tooLarge": "The file is larger than 5 GB.",
-      "note": "Titles cannot be published until the video has been processed (this needs the media worker and Cloudflare R2, see the owner checklist), rights are approved and, for kids content, the kids review is passed.",
+      "note": "Files play as uploaded, so use MP4 (H.264/AAC) for the widest device support. Kids titles still need the kids review before they can be published.",
       "empty": "No files yet.",
       "errSession": "Your admin session has expired (it lasts 8 hours). Reload the page, open your secret admin link, sign in and confirm the emailed code, then press Retry.",
       "errStart": "The server could not start this upload. Wait a moment and press Retry.",
       "errUpload": "The file could not reach storage. Check your connection and press Retry (large files need a steady connection).",
       "errComplete": "The file uploaded but could not be registered. Press Retry.",
-      "errOffline": "You are offline. Reconnect and press Retry."
+      "errOffline": "You are offline. Reconnect and press Retry.",
+      "autoPublish": "Publish each title as soon as its upload finishes",
+      "publish": "Publish now",
+      "published": "Published",
+      "publishFailed": "Could not publish. Try again or open the title.",
+      "kidsFirst": "Uploaded. Kids titles need the kids review before publishing."
     },
     "verify": {
       "title": "Confirm it is you",

@@ -1239,7 +1239,7 @@
     },
     "upload": {
       "title": "Centre d’envoi",
-      "intro": "Envoyez films, séries, documentaires, enseignements, clips ou audio en lot. Chaque fichier devient un titre en brouillon et part directement vers un stockage privé. Ouvrez ensuite le titre pour ajouter visuels, traductions, droits et la relecture enfants.",
+      "intro": "Téléversez en masse des films, séries, documentaires, enseignements, clips ou audios. Chaque fichier devient un titre prêt à être regardé dès la fin du téléversement, sans conversion, et peut être publié immédiatement. Visuels, traductions et validation jeunesse peuvent être ajoutés ensuite.",
       "type": "Type de contenu pour ces fichiers",
       "drop": "Déposez des fichiers vidéo ou audio ici, ou choisissez-les",
       "start": "Lancer l’envoi",
@@ -1249,7 +1249,7 @@
       "statusCol": "Statut",
       "waiting": "En attente",
       "uploading": "Envoi en cours",
-      "queued": "Envoyé, en attente de traitement",
+      "queued": "Téléversé et prêt",
       "failed": "Échec",
       "cancelled": "Annulé",
       "cancel": "Annuler",
@@ -1257,13 +1257,18 @@
       "open": "Ouvrir le titre",
       "badType": "Utilisez MP4, MOV, MKV, MP3, WAV, M4A ou FLAC.",
       "tooLarge": "Le fichier dépasse 5 Go.",
-      "note": "Un titre ne peut pas être publié tant que la vidéo n’est pas traitée (il faut le media worker et Cloudflare R2, voir la liste du propriétaire), que les droits ne sont pas approuvés et, pour les enfants, que la relecture n’est pas validée.",
+      "note": "Les fichiers sont lus tels quels : privilégiez le MP4 (H.264/AAC) pour une compatibilité maximale. Les titres jeunesse doivent encore passer la validation jeunesse avant publication.",
       "empty": "Aucun fichier pour l’instant.",
       "errSession": "Votre session admin a expiré (elle dure 8 heures). Rechargez la page, ouvrez votre lien admin secret, connectez-vous et confirmez le code reçu par e-mail, puis appuyez sur Réessayer.",
       "errStart": "Le serveur n’a pas pu démarrer ce téléversement. Patientez un instant et appuyez sur Réessayer.",
       "errUpload": "Le fichier n’a pas atteint le stockage. Vérifiez votre connexion et appuyez sur Réessayer (les gros fichiers demandent une connexion stable).",
       "errComplete": "Le fichier est téléversé mais n’a pas pu être enregistré. Appuyez sur Réessayer.",
-      "errOffline": "Vous êtes hors ligne. Reconnectez-vous et appuyez sur Réessayer."
+      "errOffline": "Vous êtes hors ligne. Reconnectez-vous et appuyez sur Réessayer.",
+      "autoPublish": "Publier chaque titre dès la fin de son téléversement",
+      "publish": "Publier maintenant",
+      "published": "Publié",
+      "publishFailed": "Publication impossible. Réessayez ou ouvrez le titre.",
+      "kidsFirst": "Téléversé. Les titres jeunesse doivent être validés avant publication."
     },
     "verify": {
       "title": "Confirmez votre identité",

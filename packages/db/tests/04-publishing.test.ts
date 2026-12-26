@@ -8,43 +8,36 @@ async function publish(client: Awaited<ReturnType<typeof createUser>>["client"],
 }
 
 describe("publishing guard", () => {
-  it("cannot publish without approved rights (RIGHTS_NOT_APPROVED)", async () => {
+  it("publishes without any rights record: approval is not required", async () => {
     const editor = await createUser(["content_admin"]);
     const id = await createTitle();
     await addReadyVideo({ titleId: id });
-    const r = await publish(editor.client, id);
-    expect(r.error?.message).toContain("RIGHTS_NOT_APPROVED");
+    expect((await publish(editor.client, id)).error).toBeNull();
   });
 
-  it("pending, blocked, future and expired rights do not count", async () => {
+  it("an uploaded original (delivery direct, ready) is enough: no conversion step", async () => {
     const editor = await createUser(["content_admin"]);
     const id = await createTitle();
-    await addReadyVideo({ titleId: id });
-    await addRights(id, { status: "pending" });
-    await addRights(id, { status: "blocked" });
-    await addRights(id, { startsAt: new Date(Date.now() + 86_400_000).toISOString() });
-    await addRights(id, {
-      startsAt: new Date(Date.now() - 2 * 86_400_000).toISOString(),
-      endsAt: new Date(Date.now() - 86_400_000).toISOString(),
+    await admin.from("video_assets").insert({
+      title_id: id,
+      kind: "main",
+      provider: "r2hls",
+      status: "ready",
+      delivery: "direct",
     });
-    const r = await publish(editor.client, id);
-    expect(r.error?.message).toContain("RIGHTS_NOT_APPROVED");
+    expect((await publish(editor.client, id)).error).toBeNull();
   });
 
   it("cannot publish a film without a ready video (VIDEO_NOT_READY)", async () => {
     const editor = await createUser(["content_admin"]);
-    const rights = await createUser(["rights_manager"]);
     const id = await createTitle();
-    await addRights(id, { reviewedBy: rights.id });
     const r = await publish(editor.client, id);
     expect(r.error?.message).toContain("VIDEO_NOT_READY");
   });
 
   it("a non-ready video does not count", async () => {
     const editor = await createUser(["content_admin"]);
-    const rights = await createUser(["rights_manager"]);
     const id = await createTitle();
-    await addRights(id, { reviewedBy: rights.id });
     await admin
       .from("video_assets")
       .insert({ title_id: id, kind: "main", provider: "mock", status: "processing" });
@@ -52,11 +45,9 @@ describe("publishing guard", () => {
     expect(r.error?.message).toContain("VIDEO_NOT_READY");
   });
 
-  it("publishes when rights, video and a different approver are in place, and sets published_at + audit", async () => {
+  it("publishes when a video is ready, and sets published_at + audit", async () => {
     const editor = await createUser(["content_admin"]);
-    const rights = await createUser(["rights_manager"]);
     const id = await createTitle();
-    await addRights(id, { reviewedBy: rights.id });
     await addReadyVideo({ titleId: id });
     const r = await publish(editor.client, id);
     expect(r.error).toBeNull();
@@ -76,71 +67,30 @@ describe("publishing guard", () => {
     );
   });
 
-  it("a series needs rights but no video of its own", async () => {
+  it("a series needs no video of its own", async () => {
     const editor = await createUser(["content_admin"]);
-    const rights = await createUser(["rights_manager"]);
     const id = await createTitle({ type: "series" });
-    await addRights(id, { reviewedBy: rights.id });
     expect((await publish(editor.client, id)).error).toBeNull();
   });
 
-  it("inserting a title directly as published is rejected", async () => {
+  it("inserting a film directly as published is rejected without a video", async () => {
     const editor = await createUser(["content_admin"]);
     const r = await editor.client.from("titles").insert({
       slug: `direct-${rand()}`,
       original_title: "x",
-      type: "series",
+      type: "film",
       status: "published",
     });
-    expect(r.error?.message).toContain("RIGHTS_NOT_APPROVED");
+    expect(r.error?.message).toContain("VIDEO_NOT_READY");
   });
 
-  describe("dual control", () => {
-    it("the rights approver cannot publish the same title", async () => {
+  describe("override helper (kept for audit)", () => {
+    it("the rights approver may publish their own title (dual control removed)", async () => {
       const both = await createUser(["content_admin", "rights_manager"]);
       const id = await createTitle();
       await addRights(id, { reviewedBy: both.id });
       await addReadyVideo({ titleId: id });
-      const r = await publish(both.client, id);
-      expect(r.error?.message).toContain("DUAL_CONTROL_VIOLATION");
-    });
-
-    it("a different content admin can publish", async () => {
-      const approver = await createUser(["rights_manager"]);
-      const other = await createUser(["content_admin"]);
-      const id = await createTitle();
-      await addRights(id, { reviewedBy: approver.id });
-      await addReadyVideo({ titleId: id });
-      expect((await publish(other.client, id)).error).toBeNull();
-    });
-
-    it("a super_admin needs an audited override with a reason", async () => {
-      const boss = await createUser(["super_admin"]);
-      const id = await createTitle();
-      await addRights(id, { reviewedBy: boss.id });
-      await addReadyVideo({ titleId: id });
-
-      expect((await publish(boss.client, id)).error?.message).toContain("DUAL_CONTROL_VIOLATION");
-
-      const short = await boss.client.rpc("override_dual_control", {
-        p_title_id: id,
-        p_reason: "no",
-      });
-      expect(short.error?.message).toContain("REASON_REQUIRED");
-
-      const ok = await boss.client.rpc("override_dual_control", {
-        p_title_id: id,
-        p_reason: "Only rights officer available during outage",
-      });
-      expect(ok.error).toBeNull();
-      expect((await publish(boss.client, id)).error).toBeNull();
-
-      const { data } = await admin
-        .from("admin_audit_logs")
-        .select("details")
-        .eq("action", "dual_control_override")
-        .eq("entity_id", id);
-      expect(data?.length).toBe(1);
+      expect((await publish(both.client, id)).error).toBeNull();
     });
 
     it("only super_admins can override, and the marker cannot be forged through log_admin_action", async () => {
@@ -180,7 +130,7 @@ describe("publishing guard", () => {
       expect(r.error?.message).toContain("KIDS_REVIEW_FORBIDDEN");
     });
 
-    it("a kids reviewer approves via review_kids_title, then publishing needs kids rights", async () => {
+    it("a kids reviewer approves via review_kids_title, then the title publishes", async () => {
       const editor = await createUser(["content_admin"]);
       const reviewer = await createUser(["kids_reviewer"]);
       const rights = await createUser(["rights_manager"]);
@@ -192,9 +142,6 @@ describe("publishing guard", () => {
         (await reviewer.client.rpc("review_kids_title", { p_title_id: id, p_decision: "approved" }))
           .error,
       ).toBeNull();
-      expect((await publish(editor.client, id)).error?.message).toContain("RIGHTS_FORBID_KIDS");
-
-      await admin.from("rights_records").update({ allow_kids: true }).eq("title_id", id);
       expect((await publish(editor.client, id)).error).toBeNull();
     });
 
@@ -257,9 +204,8 @@ describe("publishing guard", () => {
   });
 
   describe("episodes", () => {
-    it("episode publishing needs parent rights and its own ready video", async () => {
+    it("episode publishing needs only its own ready video", async () => {
       const editor = await createUser(["content_admin"]);
-      const rights = await createUser(["rights_manager"]);
       const series = await createTitle({ type: "series" });
       const season = await admin
         .from("series_seasons")
@@ -275,8 +221,6 @@ describe("publishing guard", () => {
       const pub = () =>
         editor.client.from("episodes").update({ status: "published" }).eq("id", epId);
 
-      expect((await pub()).error?.message).toContain("RIGHTS_NOT_APPROVED");
-      await addRights(series, { reviewedBy: rights.id });
       expect((await pub()).error?.message).toContain("VIDEO_NOT_READY");
       await addReadyVideo({ episodeId: epId });
       expect((await pub()).error).toBeNull();
@@ -290,7 +234,7 @@ describe("publishing guard", () => {
   });
 
   describe("maintenance", () => {
-    it("run_maintenance unpublishes titles whose rights expired and expires the record", async () => {
+    it("run_maintenance expires the rights record but keeps the title published", async () => {
       const rights = await createUser(["rights_manager"]);
       const id = await createTitle();
       const rid = await addRights(id, { reviewedBy: rights.id });
@@ -311,7 +255,7 @@ describe("publishing guard", () => {
       const run = await admin.rpc("run_maintenance");
       expect(run.error).toBeNull();
       const t = await admin.from("titles").select("status").eq("id", id).single();
-      expect(t.data?.status).toBe("unpublished");
+      expect(t.data?.status).toBe("published");
       const r = await admin.from("rights_records").select("status").eq("id", rid).single();
       expect(r.data?.status).toBe("expired");
     });

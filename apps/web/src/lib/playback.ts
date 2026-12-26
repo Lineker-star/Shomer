@@ -17,6 +17,7 @@ import {
 } from "@shomer/core";
 import { createDrmProvider, createVideoProvider, type DrmConfig } from "@shomer/providers";
 import { getEnv } from "@/env";
+import { r2 } from "@/lib/r2";
 import { adminClient } from "./supabase-server";
 import type { ViewerProfile } from "./session";
 
@@ -35,6 +36,8 @@ export type StartResult =
       ok: true;
       sessionId: string;
       manifestUrl: string;
+      /** True when the original uploaded file plays as is (not an HLS playlist). */
+      direct: boolean;
       baseUrl: string;
       testMode: boolean;
       audioOnly: boolean;
@@ -107,6 +110,20 @@ export async function authorizeDownload(input: StartInput): Promise<DownloadGran
   const r = await run({ ...input, action: "download" });
   return "licenceTtlHours" in r ? r : (r as DownloadGrant);
 }
+
+/** Default when a title has no rights record: open to everyone, forever. */
+const OPEN_RIGHTS = {
+  status: "approved" as const,
+  starts_at: "1970-01-01T00:00:00Z",
+  ends_at: null,
+  allow_stream: true,
+  allow_download: true,
+  allow_trailer: true,
+  allow_audio_only: true,
+  allow_kids: true,
+  territories_mode: "deny_list",
+  territories: [] as string[],
+};
 
 async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   const db = adminClient();
@@ -219,7 +236,11 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
       kidsReviewApproved: title.kids_review_status === "approved",
       requirement: title.access_rules?.requirement ?? (title.is_free ? "free" : "plan"),
       planIds: title.access_rules?.plan_ids ?? [],
-      rights: title.rights_records.map((r): RightsFacts => ({
+      // No approved or blocked rights record = nothing restricts the title: stream/download worldwide. Any record added later still applies.
+      rights: (title.rights_records.some((r) => r.status === "approved" || r.status === "blocked")
+        ? title.rights_records
+        : [OPEN_RIGHTS]
+      ).map((r): RightsFacts => ({
         status: r.status,
         startsAt: new Date(r.starts_at),
         endsAt: r.ends_at ? new Date(r.ends_at) : null,
@@ -300,7 +321,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   const findAsset = async (kind: string) => {
     const q = db
       .from("video_assets")
-      .select("id,provider,r2_prefix,duration_s")
+      .select("id,provider,r2_prefix,duration_s,delivery")
       .eq("kind", kind as "main")
       .eq("status", "ready")
       .limit(1);
@@ -364,9 +385,22 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
     workerUrl: env.MEDIA_WORKER_URL,
   });
   const urls = provider.urlsFor(
-    { id: asset.id, provider: asset.provider, r2Prefix: asset.r2_prefix, kind: wantKind },
+    {
+      id: asset.id,
+      provider: asset.provider,
+      r2Prefix: asset.r2_prefix,
+      kind: wantKind,
+    },
     token,
   );
+
+  // Uploaded originals (no conversion) play from private R2 through a signed link valid for six hours.
+  const directUrl =
+    asset.delivery === "direct" && asset.r2_prefix
+      ? ((await r2()?.presignGet(asset.r2_prefix, 6 * 3600)) ?? null)
+      : null;
+  if (asset.delivery === "direct" && !directUrl)
+    return { ok: false, status: 503, code: "UNCONFIGURED" };
 
   // Captions appear only once approved by a human (machine drafts are never shown to viewers).
   const { data: tracks } = await db
@@ -385,7 +419,8 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   return {
     ok: true,
     sessionId: session.id,
-    manifestUrl: urls.manifestUrl,
+    manifestUrl: directUrl ?? urls.manifestUrl,
+    direct: directUrl !== null,
     baseUrl: urls.baseUrl,
     testMode: provider.testMode,
     audioOnly: Boolean(input.audioOnly),

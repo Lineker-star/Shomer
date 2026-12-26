@@ -2964,6 +2964,7 @@ export type Database = {
       video_assets: {
         Row: {
           created_at: string;
+          delivery: string;
           duration_s: number | null;
           episode_id: string | null;
           error: string | null;
@@ -2985,6 +2986,7 @@ export type Database = {
         ComputedFields: never;
         Insert: {
           created_at?: string;
+          delivery?: string;
           duration_s?: number | null;
           episode_id?: string | null;
           error?: string | null;
@@ -3005,6 +3007,7 @@ export type Database = {
         };
         Update: {
           created_at?: string;
+          delivery?: string;
           duration_s?: number | null;
           episode_id?: string | null;
           error?: string | null;

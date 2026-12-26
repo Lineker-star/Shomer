@@ -1,6 +1,7 @@
 import "server-only";
 import {
   DeleteObjectsCommand,
+  GetObjectCommand,
   HeadObjectCommand,
   ListObjectsV2Command,
   PutObjectCommand,
@@ -40,6 +41,11 @@ export function r2() {
         );
       if (media) await removeAll(media, `assets/${assetId}/`);
     },
+    /** Signed, time-limited link that plays an uploaded original in the browser (range requests supported). */
+    presignGet: (key: string, ttlS: number) =>
+      getSignedUrl(client, new GetObjectCommand({ Bucket: masters, Key: key }), {
+        expiresIn: ttlS,
+      }),
     /** One short-lived PUT URL (R2 allows up to 5 GiB in a single PUT). */
     presignPut: (key: string, contentType: string) =>
       getSignedUrl(

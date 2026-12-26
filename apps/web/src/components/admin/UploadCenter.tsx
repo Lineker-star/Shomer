@@ -26,7 +26,12 @@ type Labels = Record<
   | "errStart"
   | "errUpload"
   | "errComplete"
-  | "errOffline",
+  | "errOffline"
+  | "autoPublish"
+  | "publish"
+  | "published"
+  | "publishFailed"
+  | "kidsFirst",
   string
 >;
 type Row = {
@@ -34,6 +39,7 @@ type Row = {
   file: File;
   title: string;
   state: "waiting" | "uploading" | "queued" | "failed" | "cancelled";
+  pub?: "busy" | "done" | "kids" | "failed";
   pct: number;
   titleId?: string;
   error?: keyof Labels | string;
@@ -82,11 +88,30 @@ export function UploadCenter({
   const [over, setOver] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [auto, setAuto] = useState(true);
   const xhrs = useRef(new Map<number, XMLHttpRequest>());
   const next = useRef(1);
 
   const patch = (id: number, p: Partial<Row>) =>
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
+
+  async function publish(r: Row) {
+    if (!r.titleId) return;
+    patch(r.id, { pub: "busy" });
+    try {
+      const res = await fetch("/api/admin/upload/publish", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ titleId: r.titleId }),
+      });
+      if (res.ok) return patch(r.id, { pub: "done" });
+      const code = ((await res.json().catch(() => null)) as { error?: { code?: string } } | null)
+        ?.error?.code;
+      patch(r.id, { pub: code === "KIDS_REVIEW_REQUIRED" ? "kids" : "failed" });
+    } catch {
+      patch(r.id, { pub: "failed" });
+    }
+  }
 
   function add(list: FileList | File[]) {
     setMsg(null);
@@ -130,6 +155,7 @@ export function UploadCenter({
   async function one(r: Row) {
     patch(r.id, { state: "uploading", pct: 0, error: undefined });
     let assetId = "";
+    let titleId = r.titleId;
     try {
       const start = await fetch("/api/admin/upload/start", {
         method: "POST",
@@ -155,6 +181,7 @@ export function UploadCenter({
         url?: string;
       };
       assetId = s.assetId;
+      titleId = s.titleId;
       patch(r.id, { titleId: s.titleId });
       const url =
         s.url ??
@@ -171,6 +198,7 @@ export function UploadCenter({
       });
       if (!done.ok) throw new Error("complete");
       patch(r.id, { state: "queued", pct: 100 });
+      if (auto) await publish({ ...r, titleId });
     } catch (e) {
       const aborted = e instanceof Error && e.message === "abort";
       if (assetId)
@@ -234,6 +262,16 @@ export function UploadCenter({
           ))}
         </select>
       </div>
+      <label className="flex min-h-11 items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={auto}
+          disabled={busy}
+          onChange={(e) => setAuto(e.target.checked)}
+          className="size-5"
+        />
+        {labels.autoPublish}
+      </label>
       <div
         onDragOver={(e) => {
           e.preventDefault();
@@ -327,6 +365,27 @@ export function UploadCenter({
                         {labels[r.state]}
                       </span>
                     )}
+                    {r.state === "queued" ? (
+                      r.pub === "done" ? (
+                        <span className="text-success">{labels.published}</span>
+                      ) : r.pub === "kids" ? (
+                        <span className="text-danger">{labels.kidsFirst}</span>
+                      ) : (
+                        <>
+                          {r.pub === "failed" ? (
+                            <span className="text-danger">{labels.publishFailed}</span>
+                          ) : null}
+                          <button
+                            type="button"
+                            disabled={r.pub === "busy"}
+                            onClick={() => void publish(r)}
+                            className="btn-vivid inline-flex min-h-10 w-fit items-center rounded-md px-4 text-sm font-semibold disabled:opacity-60"
+                          >
+                            {labels.publish}
+                          </button>
+                        </>
+                      )
+                    ) : null}
                     {r.titleId ? (
                       <a
                         className="w-fit text-primary underline"

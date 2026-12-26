@@ -45,6 +45,7 @@ export interface PlayerLabels {
 interface SessionInfo {
   sessionId: string;
   manifestUrl: string;
+  direct?: boolean;
   testMode: boolean;
   drm?: {
     testMode: boolean;
@@ -294,7 +295,19 @@ export function Player(props: {
         if (s.resumeAt > 0) v.currentTime = s.resumeAt;
         setState("ready");
       };
-      if (HlsLib.isSupported()) {
+      if (s.direct) {
+        // The original uploaded file plays as is (no HLS ladder): the browser streams it with range requests.
+        v.src = s.manifestUrl;
+        v.addEventListener("loadedmetadata", onLoaded, { once: true });
+        v.addEventListener(
+          "error",
+          () => {
+            setErrCode("UNSUPPORTED");
+            setState("error");
+          },
+          { once: true },
+        );
+      } else if (HlsLib.isSupported()) {
         const drmCfg = s.drm && !s.drm.testMode ? drmSystemsFor(s.drm) : null;
         const h = new HlsLib({
           capLevelToPlayerSize: true,

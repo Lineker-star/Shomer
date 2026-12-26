@@ -41,7 +41,13 @@ export function buildCsp(i: HeaderInput): string {
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
     "img-src": ["'self'", "data:", "blob:", ...(supa ? [supa] : []), ...(media ? [media] : [])],
-    "media-src": ["'self'", "blob:", ...(media ? [media] : [])],
+    "media-src": [
+      "'self'",
+      "blob:",
+      ...(media ? [media] : []),
+      // Uploaded originals play straight from private R2 through a short-lived signed link.
+      "https://*.r2.cloudflarestorage.com",
+    ],
     "font-src": ["'self'", "data:"],
     "connect-src": connect as string[],
     "worker-src": ["'self'", "blob:"],
