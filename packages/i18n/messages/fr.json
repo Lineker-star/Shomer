@@ -818,7 +818,7 @@
       "availableUntil": "Disponible jusqu’au",
       "duration": "Durée (minutes)",
       "publishing": "Publication",
-      "publishHelp": "La publication exige des droits approuvés, une vidéo prête et, pour les titres enfants, une revue enfants approuvée. La personne qui a approuvé les droits ne peut pas publier.",
+      "publishHelp": "La publication demande une vidéo prête à être lue (un fichier téléversé est prêt dès son envoi) et, pour les titres jeunesse, une validation jeunesse. Les droits sont facultatifs.",
       "submitReview": "Envoyer en revue",
       "publish": "Publier",
       "unpublish": "Dépublier",
@@ -868,7 +868,7 @@
       "artTooLarge": "L’image dépasse 10 Mo.",
       "checklist": {
         "title": "Prêt à publier ?",
-        "video": "Une vidéo convertie est prête",
+        "video": "Une vidéo est prête",
         "rights": "Droits approuvés",
         "kids": "Revue Enfants approuvée",
         "synopsis": "Synopsis en anglais rédigé",

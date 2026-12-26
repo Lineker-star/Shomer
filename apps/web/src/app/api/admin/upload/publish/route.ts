@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, apiOk, readJson, sameOrigin } from "@/lib/api";
 import { errorCode } from "@/lib/admin/errors";
-import { canUpload } from "@/lib/staff-upload";
+import { canUpload, promoteOriginals } from "@/lib/staff-upload";
 import { getSession } from "@/lib/session";
 import { adminClient, userClient } from "@/lib/supabase-server";
 
@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
   if (!(await getSession()) || !(await canUpload())) return apiError(403, "FORBIDDEN");
   const db = await userClient();
   if (!db) return apiError(503, "UNAVAILABLE");
+  await promoteOriginals(parsed.data.titleId);
   const { error } = await db
     .from("titles")
     .update({ status: "published" })

@@ -6,6 +6,7 @@ import type { Json } from "@shomer/db";
 import { AGE_RATINGS } from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
 import { getEnv } from "@/env";
+import { promoteOriginals } from "../staff-upload";
 import { r2 } from "../r2";
 import { adminClient } from "../supabase-server";
 import { processArtwork } from "./artwork";
@@ -184,7 +185,8 @@ export async function setStatusAction(fd: FormData) {
   const intent = String(fd.get("intent") ?? "") as keyof typeof STATUS_BY_INTENT;
   if (!id.success || !(intent in STATUS_BY_INTENT)) return fail(locale, "/titles", "notFound");
   const back = `/titles/${id.data}`;
-  // The database publishing guard decides (rights, video, kids review, dual control); we only translate its answer.
+  // Uploads still waiting on conversion are made playable as uploaded first; the database guard then decides (video, kids review).
+  if (intent === "publish") await promoteOriginals(id.data);
   const { error } = await ctx.db
     .from("titles")
     .update({ status: STATUS_BY_INTENT[intent] })

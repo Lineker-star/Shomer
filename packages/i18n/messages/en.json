@@ -818,7 +818,7 @@
       "availableUntil": "Available until",
       "duration": "Duration (minutes)",
       "publishing": "Publishing",
-      "publishHelp": "Publishing needs approved rights, a ready video and, for kids titles, an approved kids review. The person who approved the rights cannot publish.",
+      "publishHelp": "Publishing needs a video that is ready to play (an uploaded file is ready as soon as it uploads) and, for kids titles, an approved kids review. Rights records are optional.",
       "submitReview": "Send to review",
       "publish": "Publish",
       "unpublish": "Unpublish",
@@ -868,7 +868,7 @@
       "artTooLarge": "The image is larger than 10 MB.",
       "checklist": {
         "title": "Ready to publish?",
-        "video": "A converted video is ready",
+        "video": "A video is ready",
         "rights": "Rights approved",
         "kids": "Kids review approved",
         "synopsis": "English synopsis written",
