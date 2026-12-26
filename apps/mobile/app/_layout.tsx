@@ -31,7 +31,6 @@ export default function RootLayout() {
           <Stack.Screen name="live/index" options={{ title: t("liveEvents") }} />
           <Stack.Screen name="live/[slug]" options={{ headerShown: false, orientation: "all" }} />
           <Stack.Screen name="notifications" options={{ title: t("notifications") }} />
-          <Stack.Screen name="downloads" options={{ title: t("downloads") }} />
           <Stack.Screen name="offline/[id]" options={{ headerShown: false }} />
           <Stack.Screen name="title/[slug]" options={{ title: "" }} />
           <Stack.Screen name="watch/[slug]" options={{ headerShown: false, orientation: "all" }} />

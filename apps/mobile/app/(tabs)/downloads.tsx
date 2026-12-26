@@ -1,8 +1,8 @@
-import { Redirect, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
-import { FlatList, Switch, Text, View } from "react-native";
-import { Button, Loading, Message, s } from "../src/components/ui";
-import { useAuth } from "../src/lib/auth";
+import { Alert, FlatList, Switch, Text, View } from "react-native";
+import { Button, Loading, Message, s } from "../../src/components/ui";
+import { useAuth } from "../../src/lib/auth";
 import {
   getWifiOnly,
   pauseDownload,
@@ -12,9 +12,9 @@ import {
   stateOf,
   useDownloads,
   type DownloadItem,
-} from "../src/lib/downloads";
-import { t } from "../src/lib/i18n";
-import { c } from "../src/lib/theme";
+} from "../../src/lib/downloads";
+import { t } from "../../src/lib/i18n";
+import { c } from "../../src/lib/theme";
 
 const mb = (n: number) => `${(n / 1_048_576).toFixed(1)} MB`;
 
@@ -31,8 +31,17 @@ function statusText(i: DownloadItem): string {
 
 export default function Downloads() {
   const { ready: authReady, session } = useAuth();
+  const router = useRouter();
   if (!authReady) return <Loading />;
-  if (!session) return <Redirect href="/sign-in" />;
+  if (!session)
+    return (
+      <Message
+        title={t("signInToDownloadsTitle")}
+        body={t("signInToDownloadsBody")}
+        action={t("signIn")}
+        onAction={() => router.push("/sign-in")}
+      />
+    );
   return <DownloadsSigned />;
 }
 
@@ -67,6 +76,22 @@ function DownloadsSigned() {
         </View>
         <Text style={s.muted}>{t("storageUsed", { size: mb(used) })}</Text>
         <Text style={s.muted}>{t("downloadsNotDrm")}</Text>
+        {items.length > 1 ? (
+          <Button
+            label={t("deleteAll")}
+            kind="ghost"
+            onPress={() =>
+              Alert.alert(t("deleteAllConfirm"), undefined, [
+                { text: t("notNow"), style: "cancel" },
+                {
+                  text: t("delete"),
+                  style: "destructive",
+                  onPress: () => items.forEach((i) => void removeDownload(i.licenceId)),
+                },
+              ])
+            }
+          />
+        ) : null}
       </View>
       {ready && items.length === 0 ? (
         <Message title={t("noDownloads")} body={t("noDownloadsBody")} />
@@ -87,6 +112,24 @@ function DownloadsSigned() {
             >
               <Text style={s.text}>{item.title}</Text>
               {item.subtitle ? <Text style={s.muted}>{item.subtitle}</Text> : null}
+              {item.status === "downloading" || item.status === "paused" ? (
+                <View
+                  style={{
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: c.surface2,
+                    overflow: "hidden",
+                  }}
+                >
+                  <View
+                    style={{
+                      height: 6,
+                      width: `${Math.round(item.progress * 100)}%`,
+                      backgroundColor: c.primary,
+                    }}
+                  />
+                </View>
+              ) : null}
               <Text style={s.muted}>
                 {statusText(item)}
                 {item.sizeBytes ? ` · ${mb(item.sizeBytes)}` : ""}

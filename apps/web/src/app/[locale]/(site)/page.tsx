@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Billboard } from "@/components/Billboard";
 import { ContinueRail } from "@/components/ContinueRail";
@@ -14,6 +15,7 @@ import {
   getDislikedSlugs,
   getHomeRails,
   getNewEpisodesFromFollowed,
+  getPopularInCountry,
   getPopularThisWeek,
   listCollections,
 } from "@/lib/catalog";
@@ -46,10 +48,17 @@ export default async function HomePage({ params }: Props) {
   ]);
   const keep = (cards: CardModel[]) => cards.filter((c) => !disliked.has(c.slug));
   const because = because0 ? { ...because0, cards: keep(because0.cards) } : null;
-  const [popular0, freshEpisodes0] = await Promise.all([
+  const country = (await headers()).get("x-vercel-ip-country");
+  const [popular0, freshEpisodes0, local0] = await Promise.all([
     getPopularThisWeek(locale),
     profile && !profile.isKids ? getNewEpisodesFromFollowed(locale, profile) : Promise.resolve([]),
+    getPopularInCountry(locale, country),
   ]);
+  const local = keep(local0);
+  const countryName =
+    country && /^[A-Za-z]{2}$/.test(country)
+      ? new Intl.DisplayNames([locale], { type: "region" }).of(country.toUpperCase())
+      : undefined;
 
   const popular = keep(popular0);
   const freshEpisodes = keep(freshEpisodes0);
@@ -180,6 +189,13 @@ export default async function HomePage({ params }: Props) {
           ) : null}
           {freshEpisodes.length > 0 ? (
             <CatalogRail title={t("Social.newEpisodes")} cards={freshEpisodes} locale={locale} />
+          ) : null}
+          {local.length >= 3 && countryName ? (
+            <CatalogRail
+              title={t("Wall.popularIn", { country: countryName })}
+              cards={local.slice(0, 12)}
+              locale={locale}
+            />
           ) : null}
           {popular.length > 0 ? (
             <CatalogRail

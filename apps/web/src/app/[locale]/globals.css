@@ -454,3 +454,11 @@ html[data-theme="dark"] .card-lift:focus-within {
 .pop {
   animation: heart-pop 0.45s cubic-bezier(0.2, 0.8, 0.3, 1.4);
 }
+
+/* Bottom tab bar: slides away on scroll down, returns on scroll up (see MobileTabs). */
+.mobile-tabs {
+  transition: transform 0.25s ease;
+}
+.mobile-tabs[data-away] {
+  transform: translateY(100%);
+}

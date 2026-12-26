@@ -72,7 +72,7 @@ export default async function SiteLayout({
           tabs={[
             { href: "/", label: tn("home"), icon: "home" },
             { href: "/explore", label: tn("explore"), icon: "explore" },
-            { href: "/search", label: tsr("submit"), icon: "search" },
+            { href: "/community", label: tn("community"), icon: "community" },
             { href: "/my-list", label: tn("myList"), icon: "list" },
             { href: "/account", label: tn("myShomer"), icon: "me" },
           ]}

@@ -73,3 +73,72 @@ export async function likeCommentAction(fd: FormData) {
   }
   redirect(`${back}#discussion`);
 }
+
+// ---------------------------------------------------------------- community wall (testimonies, prayer, recommendations, questions)
+const KINDS = ["testimony", "prayer", "recommendation", "question"] as const;
+
+async function wallCtx(fd: FormData) {
+  const l = String(fd.get("locale") ?? "");
+  const locale = isLocale(l) ? l : DEFAULT_LOCALE;
+  const back = `/${locale}/community`;
+  if (!(await getSession())) redirect(`/${locale}/sign-in?next=${encodeURIComponent(back)}`);
+  const profile = await getActiveProfile();
+  if (!profile) redirect(`/${locale}/profiles`);
+  const db = await userClient();
+  if (!db || profile.isKids) redirect(back);
+  return { locale, back, profile, db };
+}
+
+export async function postWallAction(fd: FormData) {
+  const { back, profile, db } = await wallCtx(fd);
+  const kind = String(fd.get("kind") ?? "");
+  const body = String(fd.get("body") ?? "").trim();
+  if (!(KINDS as readonly string[]).includes(kind) || body.length < 1 || body.length > 600)
+    redirect(`${back}?c=invalid`);
+  if (LINK.test(body)) redirect(`${back}?c=links`);
+  const session = await getSession();
+  if (!(await rateLimit(`wall:${session!.userId}`, 10, 60 * 60_000)).ok) redirect(`${back}?c=rate`);
+  let titleId: string | null = null;
+  const slug = String(fd.get("title") ?? "");
+  if (kind === "recommendation" && SLUG.test(slug)) {
+    const { data: t } = (await publicClient()
+      ?.from("titles")
+      .select("id")
+      .eq("slug", slug)
+      .eq("status", "published")
+      .maybeSingle()) ?? { data: null };
+    titleId = t?.id ?? null;
+  }
+  await db.from("community_posts").insert({
+    profile_id: profile.id,
+    account_id: session!.userId,
+    kind,
+    body,
+    title_id: titleId,
+  });
+  redirect(`${back}?c=ok`);
+}
+
+export async function likeWallAction(fd: FormData) {
+  const { back, profile, db } = await wallCtx(fd);
+  const id = String(fd.get("id") ?? "");
+  if (UUID.test(id)) {
+    if (fd.get("intent") === "unlike")
+      await db.from("post_likes").delete().eq("post_id", id).eq("profile_id", profile.id);
+    else
+      await db
+        .from("post_likes")
+        .upsert(
+          { post_id: id, profile_id: profile.id },
+          { onConflict: "post_id,profile_id", ignoreDuplicates: true },
+        );
+  }
+  redirect(back);
+}
+
+export async function deleteWallAction(fd: FormData) {
+  const { back, db } = await wallCtx(fd);
+  const id = String(fd.get("id") ?? "");
+  if (UUID.test(id)) await db.from("community_posts").delete().eq("id", id);
+  redirect(back);
+}

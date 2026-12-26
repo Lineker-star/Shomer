@@ -4,7 +4,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
 /** Pages that are tab-bar roots: they keep the normal header. Everything else gets a native-style back bar on phones and tablets. */
-const ROOTS = new Set(["/", "/explore", "/search", "/my-list", "/account"]);
+const ROOTS = new Set(["/", "/explore", "/search", "/community", "/my-list", "/account"]);
 
 export function NativeBackBar() {
   const t = useTranslations("Common");

@@ -80,9 +80,38 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
+        name="community"
+        options={{
+          title: t("community"),
+          href: kids ? null : undefined,
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              name={focused ? "people" : "people-outline"}
+              size={size}
+              color={String(color)}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
+        name="downloads"
+        options={{
+          title: t("tabDownloads"),
+          href: kids ? null : undefined,
+          tabBarIcon: ({ color, focused, size }) => (
+            <Ionicons
+              name={focused ? "download" : "download-outline"}
+              size={size}
+              color={String(color)}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="kids"
         options={{
           title: t("kids"),
+          href: kids ? undefined : null,
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               name={focused ? "happy" : "happy-outline"}
@@ -96,7 +125,7 @@ export default function TabsLayout() {
         name="music"
         options={{
           title: t("music"),
-          href: kids ? null : undefined,
+          href: null,
           tabBarIcon: ({ color, focused, size }) => (
             <Ionicons
               name={focused ? "musical-notes" : "musical-notes-outline"}

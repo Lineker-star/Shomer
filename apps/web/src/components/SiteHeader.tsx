@@ -78,6 +78,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
     { href: "/explore?type=kids", label: t("Nav.kids") },
     { href: "/explore?type=music", label: t("Nav.music") },
     { href: "/new", label: t("Nav.newPopular") },
+    { href: "/community", label: t("Nav.community") },
     { href: "/explore", label: t("Nav.explore") },
     ...(live ? [{ href: "/live", label: t("Nav.live") }] : []),
     { href: "/pricing", label: t("Nav.plans") },
@@ -135,7 +136,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
           <Link
             href="/search"
             aria-label={t("Search.label")}
-            className="hidden size-11 items-center justify-center rounded-md border border-border bg-surface text-text hover:border-primary lg:inline-flex xl:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-border bg-surface text-text hover:border-primary xl:hidden"
           >
             <svg
               width="20"

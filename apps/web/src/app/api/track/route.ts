@@ -31,7 +31,10 @@ export async function POST(req: NextRequest) {
   const db = adminClient();
   if (!db) return apiOk({});
   const session = await getSession();
+  // Coarse country from the hosting edge (two letters). Never an IP address or a city.
+  const cc = req.headers.get("x-vercel-ip-country") ?? "";
   await db.from("analytics_events").insert({
+    country: /^[A-Za-z]{2}$/.test(cc) ? cc.toUpperCase() : null,
     kind: b.kind,
     path,
     visitor: b.visitor,

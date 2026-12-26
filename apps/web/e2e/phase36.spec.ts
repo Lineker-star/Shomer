@@ -50,6 +50,10 @@ test("phone: tab bar steps aside for the keyboard and scrolls to top on re-tap",
   await page.goto("/en/explore");
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => window.scrollTo(0, 900));
+  // The bar slides away on scroll down and returns on scroll up.
+  await expect(nav).toHaveAttribute("data-away", "true");
+  await page.evaluate(() => window.scrollBy(0, -40));
+  await expect(nav).not.toHaveAttribute("data-away", "true");
   await nav.getByRole("link", { name: "Explore" }).click();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(50);
 });

@@ -979,3 +979,35 @@ export async function getPlaylist(
       .filter((c) => allowedForProfile(c, profile)),
   };
 }
+
+/** What viewers in the visitor's own country are opening most (coarse country from the edge, aggregated counts only). Empty when too few viewers. */
+export async function getPopularInCountry(
+  rawLocale: string,
+  country: string | null,
+): Promise<CardModel[]> {
+  const locale = safe(rawLocale);
+  const db = publicClient();
+  if (!db || !country || !/^[A-Za-z]{2}$/.test(country)) return [];
+  const { data: pop } = await db.rpc("popular_in_country", {
+    p_country: country,
+    p_days: 14,
+    p_limit: 12,
+  });
+  const slugs = (pop ?? []).map((r) => r.title_slug);
+  if (slugs.length < 3) return [];
+  const profile = await getActiveProfile();
+  let q = db
+    .from("titles")
+    .select(`id,${CARD_SELECT}`)
+    .in("slug", slugs)
+    .eq("status", "published")
+    .is("deleted_at", null);
+  if (!showDemoContent()) q = q.eq("is_demo", false);
+  if (profile?.isKids) q = q.eq("is_kids_safe", true).eq("kids_review_status", "approved");
+  const { data } = await q;
+  const order = new Map(slugs.map((s, i) => [s, i]));
+  return ((data ?? []) as unknown as TitleRow[])
+    .sort((x, y) => (order.get(x.slug) ?? 0) - (order.get(y.slug) ?? 0))
+    .map((r) => toCard(r, locale))
+    .filter((c) => allowedForProfile(c, profile));
+}

@@ -113,6 +113,7 @@ export type Database = {
         Row: {
           account_id: string | null;
           at: string;
+          country: string | null;
           id: number;
           kind: string;
           path: string;
@@ -123,6 +124,7 @@ export type Database = {
         Insert: {
           account_id?: string | null;
           at?: string;
+          country?: string | null;
           id?: never;
           kind: string;
           path: string;
@@ -132,6 +134,7 @@ export type Database = {
         Update: {
           account_id?: string | null;
           at?: string;
+          country?: string | null;
           id?: never;
           kind?: string;
           path?: string;
@@ -447,6 +450,55 @@ export type Database = {
             columns: ["profile_id"];
             isOneToOne: false;
             referencedRelation: "viewer_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      community_posts: {
+        Row: {
+          account_id: string;
+          body: string;
+          created_at: string;
+          hidden_at: string | null;
+          id: string;
+          kind: string;
+          profile_id: string;
+          title_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          body: string;
+          created_at?: string;
+          hidden_at?: string | null;
+          id?: string;
+          kind: string;
+          profile_id: string;
+          title_id?: string | null;
+        };
+        Update: {
+          account_id?: string;
+          body?: string;
+          created_at?: string;
+          hidden_at?: string | null;
+          id?: string;
+          kind?: string;
+          profile_id?: string;
+          title_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "community_posts_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "viewer_profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "community_posts_title_id_fkey";
+            columns: ["title_id"];
+            isOneToOne: false;
+            referencedRelation: "titles";
             referencedColumns: ["id"];
           },
         ];
@@ -1727,6 +1779,40 @@ export type Database = {
           updated_at?: string;
         };
         Relationships: [];
+      };
+      post_likes: {
+        Row: {
+          created_at: string;
+          post_id: string;
+          profile_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          post_id: string;
+          profile_id: string;
+        };
+        Update: {
+          created_at?: string;
+          post_id?: string;
+          profile_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "post_likes_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "community_posts";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "post_likes_profile_id_fkey";
+            columns: ["profile_id"];
+            isOneToOne: false;
+            referencedRelation: "viewer_profiles";
+            referencedColumns: ["id"];
+          },
+        ];
       };
       profiles: {
         Row: {
@@ -3333,6 +3419,34 @@ export type Database = {
         };
         Returns: boolean;
       };
+      community_feed: {
+        Args: { p_kind?: string; p_limit?: number; p_profile?: string };
+        Returns: {
+          avatar: string;
+          body: string;
+          created_at: string;
+          id: string;
+          kind: string;
+          liked: boolean;
+          likes: number;
+          mine: boolean;
+          name: string;
+          title_name: string;
+          title_slug: string;
+        }[];
+      };
+      community_recent_comments: {
+        Args: { p_limit?: number };
+        Returns: {
+          avatar: string;
+          body: string;
+          created_at: string;
+          id: string;
+          name: string;
+          title_name: string;
+          title_slug: string;
+        }[];
+      };
       create_group_seat: { Args: { p_owner: string }; Returns: string };
       create_login_code: {
         Args: { p_email: string; p_expires: string; p_hash: string };
@@ -3432,6 +3546,14 @@ export type Database = {
           viewers: number;
           views: number;
           watch_seconds: number;
+        }[];
+      };
+      popular_in_country: {
+        Args: { p_country: string; p_days?: number; p_limit?: number };
+        Returns: {
+          hits: number;
+          title_slug: string;
+          visitors: number;
         }[];
       };
       popular_titles: {
