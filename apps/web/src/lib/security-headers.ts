@@ -46,7 +46,7 @@ export function buildCsp(i: HeaderInput): string {
       "blob:",
       ...(media ? [media] : []),
       // Uploaded originals play straight from private R2 through a short-lived signed link.
-      "https://*.r2.cloudflarestorage.com",
+      ...(i.extraConnect ?? []).filter((o) => o.includes("r2.cloudflarestorage.com")),
     ],
     "font-src": ["'self'", "data:"],
     "connect-src": connect as string[],
