@@ -95,12 +95,12 @@ export async function SiteHeader({ locale }: { locale: string }) {
           <Wordmark className="hidden text-sm min-[440px]:inline" />
         </Link>
         <nav aria-label={t("Site.primaryNav")} className="hidden lg:block">
-          <ul className="flex flex-wrap gap-x-1 gap-y-1">
+          <ul className="flex flex-nowrap gap-x-0.5 whitespace-nowrap xl:gap-x-1">
             {links.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="inline-flex min-h-11 items-center rounded-md px-3 text-sm text-text-2 hover:text-text"
+                  className="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-text-2 hover:text-text xl:px-3"
                 >
                   {l.label}
                 </Link>
@@ -111,7 +111,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
         <form
           action={`/${locale}/search`}
           role="search"
-          className="ms-auto hidden min-w-56 flex-1 items-center gap-2 xl:flex xl:max-w-xs"
+          className="ms-auto hidden min-w-56 flex-1 items-center gap-2 2xl:flex 2xl:max-w-xs"
         >
           <label htmlFor="site-search" className="sr-only">
             {t("Search.label")}
@@ -132,11 +132,11 @@ export async function SiteHeader({ locale }: { locale: string }) {
             {t("Search.submit")}
           </button>
         </form>
-        <div className="ms-auto flex items-center gap-1 lg:gap-2 xl:ms-0">
+        <div className="ms-auto flex items-center gap-1 lg:gap-2 2xl:ms-0">
           <Link
             href="/search"
             aria-label={t("Search.label")}
-            className="inline-flex size-11 items-center justify-center rounded-md border border-border bg-surface text-text hover:border-primary xl:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-border bg-surface text-text hover:border-primary 2xl:hidden"
           >
             <svg
               width="20"

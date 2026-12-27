@@ -1,5 +1,6 @@
 import "server-only";
 import { getMyRoles } from "./admin/ctx";
+import { ensureCover } from "./cover";
 import { r2 } from "./r2";
 import { adminClient } from "./supabase-server";
 
@@ -37,6 +38,8 @@ export const slugify = (s: string) =>
  * in storage, the asset becomes ready (delivery "direct"). Run before publishing so nothing waits on a converter.
  */
 export async function promoteOriginals(titleId: string): Promise<void> {
+  // Every published title has a cover: a missing poster/backdrop gets the brand placeholder (a real frame replaces nothing).
+  await ensureCover(titleId, null);
   const svc = adminClient();
   const store = r2();
   if (!svc || !store) return;

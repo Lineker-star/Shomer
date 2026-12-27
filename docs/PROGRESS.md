@@ -417,3 +417,7 @@
 ## Automatic cover images
 - Upload center grabs a still from each uploaded video in the browser (skips near-black frames), sends it to `/api/admin/upload/cover`, which makes the poster (2:3 smart crop) and backdrop (16:9) only where the title has none. An image uploaded by an admin is never replaced; uploading artwork on the title page still replaces.
 - Limits: needs a format the browser can decode (MP4/MOV; MKV varies; audio files get no frame). Titles uploaded before this change have no auto cover.
+
+## Covers for every title + UI polish
+- `lib/cover.ts` `ensureCover`: poster + backdrop from a video frame, or a text-free brand placeholder when no frame exists. Publishing (title page, upload center, bulk path via `promoteOriginals`) guarantees a cover; admin images are never replaced. The upload center posts the cover before auto-publishing.
+- UI: desktop header no longer wraps (search box only from 2xl, icon below), plural plan strings ("1 profile"), full-width hero buttons on phones, calmer title-page backdrop so text stays readable.

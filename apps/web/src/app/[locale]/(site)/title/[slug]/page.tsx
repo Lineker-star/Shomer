@@ -229,11 +229,11 @@ export default async function TitlePage({ params, searchParams }: Props) {
               src={d.backdropSrc}
               alt=""
               aria-hidden
-              className="absolute inset-0 -z-20 size-full object-cover opacity-80"
+              className="absolute inset-0 -z-20 size-full scale-105 object-cover opacity-60 blur-[3px]"
             />
             <div
               aria-hidden
-              className="absolute inset-0 -z-10 bg-linear-to-t from-bg via-bg/80 to-bg/30 sm:bg-linear-to-r sm:from-bg/95 sm:via-bg/75 sm:to-bg/20"
+              className="absolute inset-0 -z-10 bg-linear-to-t from-bg via-bg/90 to-bg/50 sm:bg-linear-to-r sm:from-bg/95 sm:via-bg/85 sm:to-bg/40"
             />
           </>
         ) : null}

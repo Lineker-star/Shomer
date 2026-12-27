@@ -260,16 +260,17 @@ export function UploadCenter({
       // Automatic cover image (only fills a missing poster/backdrop; an image the admin chose is never replaced).
       try {
         const blob = await shot;
-        if (blob && titleId) {
+        if (titleId) {
           const fd = new FormData();
           fd.set("titleId", titleId);
-          fd.set("file", blob, "cover.jpg");
+          if (blob) fd.set("file", blob, "cover.jpg");
           const cv = await fetch("/api/admin/upload/cover", { method: "POST", body: fd });
           if (cv.ok) patch(r.id, { cover: true });
         }
       } catch {
         /* the cover is optional */
       }
+      // Publish after the cover exists, so the new title never appears without one.
       if (auto) await publish({ ...r, titleId });
     } catch (e) {
       const aborted = e instanceof Error && e.message === "abort";

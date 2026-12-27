@@ -119,16 +119,16 @@ export default async function HomePage({ params }: Props) {
                 {t("Home.heroTitle")}
               </h1>
               <p className="max-w-prose text-fluid-base text-white/90">{t("Home.heroBody")}</p>
-              <div className="flex flex-wrap gap-3">
+              <div className="grid gap-3 sm:flex sm:flex-wrap">
                 <Link
                   href="/explore"
-                  className="inline-flex min-h-12 items-center rounded-full bg-white px-7 font-semibold text-violet-800 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full bg-white px-7 font-semibold text-violet-800 shadow-md transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
                   {t("Home.ctaBrowse")}
                 </Link>
                 <Link
                   href="/explore?type=kids"
-                  className="inline-flex min-h-12 items-center rounded-full border-2 border-white/80 px-7 font-semibold text-white transition hover:bg-white/15"
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-white/80 px-7 font-semibold text-white transition hover:bg-white/15"
                 >
                   {t("Home.ctaKids")}
                 </Link>

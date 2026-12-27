@@ -87,7 +87,7 @@ export function GetTheApp({ androidUrl, iosUrl, tone = "card" }: Props) {
     );
 
   return (
-    <div className="flex flex-wrap gap-3">
+    <div className="grid gap-3 sm:flex sm:flex-wrap">
       {androidUrl ? (
         <a className={btn} href={androidUrl} rel="noopener">
           <AndroidIcon />
