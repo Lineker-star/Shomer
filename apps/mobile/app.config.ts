@@ -57,7 +57,10 @@ const config: ExpoConfig = {
     ],
   ],
   experiments: { typedRoutes: true },
-  extra: { storeBuild: process.env.EXPO_PUBLIC_STORE_BUILD === "true" },
+  extra: {
+    storeBuild: process.env.EXPO_PUBLIC_STORE_BUILD === "true",
+    eas: { projectId: "5c3de8dc-2987-4962-9820-c37de853f5e5" },
+  },
 };
 
 export default config;

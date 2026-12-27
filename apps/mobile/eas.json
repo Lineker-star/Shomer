@@ -14,7 +14,8 @@
       },
       "ios": {
         "simulator": false
-      }
+      },
+      "environment": "production"
     },
     "production-apk": {
       "android": {
@@ -22,7 +23,8 @@
       },
       "env": {
         "EXPO_PUBLIC_STORE_BUILD": "false"
-      }
+      },
+      "environment": "production"
     },
     "production-store": {
       "android": {
@@ -30,13 +32,15 @@
       },
       "env": {
         "EXPO_PUBLIC_STORE_BUILD": "true"
-      }
+      },
+      "environment": "production"
     },
     "production-ios-store": {
       "ios": {},
       "env": {
         "EXPO_PUBLIC_STORE_BUILD": "true"
-      }
+      },
+      "environment": "production"
     }
   },
   "submit": {
