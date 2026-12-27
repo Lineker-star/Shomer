@@ -185,10 +185,26 @@ export async function startDownload(opts: {
 
 async function run(id: string, url: string, fileUri: string) {
   try {
+    // Uploaded originals come from storage through a signed link (no sign-in header needed or wanted there).
+    const headers = await authHeaders();
+    let source = url;
+    let sendAuth = true;
+    try {
+      const r = await fetch(`${url}${url.includes("?") ? "&" : "?"}resolve=1`, { headers });
+      if (r.ok && (r.headers.get("content-type") ?? "").includes("json")) {
+        const j = (await r.json()) as { url?: string };
+        if (j.url) {
+          source = j.url;
+          sendAuth = false;
+        }
+      }
+    } catch {
+      /* fall back to the plain file URL */
+    }
     const task = FileSystem.createDownloadResumable(
-      url,
+      source,
       fileUri,
-      { headers: await authHeaders() },
+      sendAuth ? { headers } : {},
       (p) => {
         const progress =
           p.totalBytesExpectedToWrite > 0 ? p.totalBytesWritten / p.totalBytesExpectedToWrite : 0;

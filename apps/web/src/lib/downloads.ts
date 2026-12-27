@@ -1,7 +1,7 @@
 import "server-only";
 import { expiryAfterFirstPlay, syncVerdict } from "@shomer/core";
 import { getEnv } from "@/env";
-import { authorizeDownload } from "./playback";
+import { authorizeDownload, authorizeSave } from "./playback";
 import type { Session, ViewerProfile } from "./session";
 import { adminClient } from "./supabase-server";
 
@@ -82,7 +82,7 @@ export async function issueLicence(
   const db = adminClient();
   if (!db) return { ok: false, status: 503, code: "UNCONFIGURED" };
   const deviceId = await ownedDevice(c.session.userId, c.deviceId);
-  const grant = await authorizeDownload({
+  const input = {
     accountId: c.session.userId,
     suspended: c.session.suspended,
     profile: c.profile,
@@ -90,11 +90,18 @@ export async function issueLicence(
     slug: c.slug,
     episodeId: c.episodeId,
     country: c.country,
-  });
+  };
+  // Uploaded originals can be saved by anyone who may watch the title (same rule as the web Download button): no plan
+  // download quota. Titles without such a file fall back to the plan-based offline rendition.
+  const save = await authorizeSave(input);
+  const direct = save.ok && Boolean(save.saveKey);
+  if (!save.ok && save.code !== "NO_OFFLINE_FILE")
+    return { ok: false, status: save.status, code: save.code };
+  const grant = direct ? { ...save, licenceTtlHours: 720 } : await authorizeDownload(input);
   if (!grant.ok)
     return { ok: false, status: grant.status === 429 ? 429 : grant.status, code: grant.code };
   if (!deviceId) return { ok: false, status: 409, code: "DEVICE_NOT_REGISTERED" };
-  if (!(await offlineAvailable(grant.titleId, grant.episodeId)))
+  if (!direct && !(await offlineAvailable(grant.titleId, grant.episodeId)))
     return { ok: false, status: 404, code: "NO_OFFLINE_FILE" };
 
   const now = new Date();

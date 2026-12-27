@@ -6,6 +6,7 @@ import { getEnv } from "@/env";
 import { apiError } from "@/lib/api";
 import { ownedDevice } from "@/lib/downloads";
 import { playbackSecret } from "@/lib/playback";
+import { r2 } from "@/lib/r2";
 import { getSession } from "@/lib/session";
 import { adminClient } from "@/lib/supabase-server";
 
@@ -30,6 +31,28 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ id: string 
     return apiError(410, "LICENCE_INVALID");
   if (lic.device_id !== (await ownedDevice(session.userId, req.headers.get("x-shomer-device"))))
     return apiError(403, "WRONG_DEVICE");
+  // An uploaded original is served straight from private storage through a short-lived signed link.
+  // The app asks for the link as JSON (?resolve=1) so it never forwards its sign-in header to the storage host.
+  const dq = db
+    .from("video_assets")
+    .select("r2_prefix")
+    .eq("kind", "main")
+    .eq("status", "ready")
+    .eq("delivery", "direct")
+    .not("r2_prefix", "is", null)
+    .limit(1);
+  const { data: direct } = await (
+    lic.episode_id ? dq.eq("episode_id", lic.episode_id) : dq.eq("title_id", lic.title_id)
+  ).maybeSingle();
+  if (direct?.r2_prefix) {
+    const store = r2();
+    if (!store) return apiError(503, "NO_OFFLINE_PROVIDER");
+    const url = await store.presignGet(direct.r2_prefix, 6 * 3600);
+    if (req.nextUrl.searchParams.get("resolve") === "1")
+      return NextResponse.json({ url }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.redirect(url, { status: 302, headers: { "Cache-Control": "no-store" } });
+  }
+  if (req.nextUrl.searchParams.get("resolve") === "1") return NextResponse.json({});
   const env = getEnv();
   if (env.APP_ENV === "production" || env.VIDEO_PROVIDER === "r2hls") {
     // Real delivery: redirect to the media worker with a 30-minute token for the offline rendition (R2 range requests).
