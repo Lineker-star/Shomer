@@ -10,7 +10,7 @@ import { getMyRoles } from "@/lib/admin/ctx";
 import { rateTitleAction, toggleListAction } from "@/lib/actions/mylist";
 import { addToPlaylistAction, toggleFollowSeriesAction } from "@/lib/actions/social";
 import { getActiveProfile, getSession } from "@/lib/session";
-import { userClient } from "@/lib/supabase-server";
+import { adminClient, userClient } from "@/lib/supabase-server";
 import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogRail } from "@/components/CatalogRail";
 import { SectionTabs } from "@/components/SectionTabs";
@@ -85,6 +85,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
   const { locale, slug } = await params;
   const sp = (await searchParams) ?? {};
   const commentStatus = Array.isArray(sp.c) ? sp.c[0] : sp.c;
+  const dlError = Array.isArray(sp.dl) ? sp.dl[0] : sp.dl;
   setRequestLocale(locale);
   if (!SLUG.test(slug)) notFound();
   const res = await getTitleDetail(locale, slug);
@@ -189,6 +190,27 @@ export default async function TitlePage({ params, searchParams }: Props) {
   const firstEpisode = isSeries
     ? [...d.episodes].sort((a, b) => a.season - b.season || a.number - b.number)[0]
     : { id: null };
+  // Which files can be saved to the device (originals uploaded without conversion). The server re-checks access on click.
+  const savable = new Set<string>();
+  {
+    const db = adminClient();
+    const tid = db
+      ? (await db.from("titles").select("id").eq("slug", d.slug).maybeSingle()).data?.id
+      : null;
+    if (db && tid) {
+      const epIds = d.episodes.map((e) => e.id).filter(Boolean) as string[];
+      const { data: files } = await db
+        .from("video_assets")
+        .select("title_id,episode_id")
+        .eq("kind", "main")
+        .eq("status", "ready")
+        .eq("delivery", "direct")
+        .or(`title_id.eq.${tid}${epIds.length ? `,episode_id.in.(${epIds.join(",")})` : ""}`);
+      for (const f of files ?? []) savable.add(f.episode_id ?? "title");
+    }
+  }
+  const saveHref = (e?: string) =>
+    `/api/downloads/web?slug=${d.slug}&l=${locale}${e ? `&e=${e}` : ""}`;
   const minutes = d.durationS ? Math.round(d.durationS / 60) : null;
   const dir = getLocaleMeta(locale).dir;
 
@@ -380,6 +402,15 @@ export default async function TitlePage({ params, searchParams }: Props) {
                 </Button>
               </form>
             ) : null}
+            {!isSeries && savable.has("title") ? (
+              <a
+                href={saveHref()}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-md border border-border bg-surface-2 px-5 text-sm font-semibold text-text transition hover:border-primary"
+              >
+                <span aria-hidden>⬇</span>
+                {t("saveFile")}
+              </a>
+            ) : null}
             {profile?.isKids ? null : (
               <ShareButton label={t("share")} copiedLabel={t("linkCopied")} title={d.title} />
             )}
@@ -387,6 +418,14 @@ export default async function TitlePage({ params, searchParams }: Props) {
           {d.synopsis ? <p className="max-w-prose text-text-2">{d.synopsis}</p> : null}
         </div>
       </header>
+
+      {dlError ? (
+        <p role="alert" className="rounded-lg border border-danger bg-surface p-4 text-sm">
+          {t.has(`saveErrors.${dlError}`)
+            ? t(`saveErrors.${dlError}` as never)
+            : t("saveErrors.generic")}
+        </p>
+      ) : null}
 
       <SectionTabs
         label={tt("Tabs.label")}
@@ -467,6 +506,9 @@ export default async function TitlePage({ params, searchParams }: Props) {
                       title: e.title,
                       href: session && profile ? `/${locale}/watch/${d.slug}?e=${e.id}` : undefined,
                       actionLabel: t("play"),
+                      ...(savable.has(e.id)
+                        ? { downloadHref: saveHref(e.id), downloadLabel: t("saveFile") }
+                        : {}),
                       durationLabel: e.durationS
                         ? t("duration", { minutes: Math.round(e.durationS / 60) })
                         : "",

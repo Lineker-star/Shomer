@@ -369,7 +369,21 @@
       "country": "country",
       "type": "format"
     },
-    "alsoWatched": "Viewers also watched"
+    "alsoWatched": "Viewers also watched",
+    "saveFile": "Download",
+    "saveErrors": {
+      "REQUIRES_PLAN": "Get access to this title (a plan, rental or purchase) to download it.",
+      "REQUIRES_RENTAL": "Rent this title to download it.",
+      "REQUIRES_PURCHASE": "Buy this title to download it.",
+      "RIGHTS_FORBID_ACTION": "Downloads are not allowed for this title.",
+      "TERRITORY_BLOCKED": "This title is not available in your country.",
+      "DRM_NO_OFFLINE": "This protected title cannot be downloaded.",
+      "NO_OFFLINE_FILE": "There is no downloadable file for this title yet.",
+      "RATE_LIMITED": "Too many downloads in a short time. Try again in a minute.",
+      "AGE_RESTRICTED": "This title is not available for this profile.",
+      "KIDS_PROFILE_BLOCKED": "This title is not available on a kids profile.",
+      "generic": "The download could not start. Please try again."
+    }
   },
   "Legal": {
     "draftNotice": "DRAFT — this text is a placeholder pending legal review. It is not final terms or advice.",

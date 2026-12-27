@@ -79,6 +79,8 @@ export type DownloadGrant =
       titleId: string;
       episodeId: string | null;
       licenceTtlHours: number;
+      /** "save" only: storage key of the original file to hand to the browser. */
+      saveKey?: string;
       durationS: number | null;
     }
   | { ok: false; status: number; code: string };
@@ -91,7 +93,7 @@ type StartInput = {
   slug: string;
   episodeId: string | null;
   country: string;
-  action?: "stream" | "download" | "audio_only";
+  action?: "stream" | "download" | "audio_only" | "save";
   /** Music audio-only mode: needs rights.allow_audio_only and an audio_only (or, in TEST MODE, the mock) asset. */
   audioOnly?: boolean;
   /** A licence being renewed does not count against its own limit. */
@@ -106,6 +108,11 @@ export async function startPlayback(input: StartInput): Promise<StartResult> {
 }
 
 /** Same rights/plan/territory decision as streaming, for an offline download (device + per-account/device limits apply). */
+/** Can this viewer save the original file to their device? (Same access rules as watching, plus the rights' download permission.) */
+export async function authorizeSave(input: StartInput): Promise<DownloadGrant> {
+  return (await run({ ...input, action: "save" })) as DownloadGrant;
+}
+
 export async function authorizeDownload(input: StartInput): Promise<DownloadGrant> {
   const r = await run({ ...input, action: "download" });
   return "licenceTtlHours" in r ? r : (r as DownloadGrant);
@@ -221,8 +228,20 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   const downloadsOnAccount = counted.length;
   const downloadsOnDevice = counted.filter((l) => l.device_id === input.deviceId).length;
 
+  // Rights rows that apply: no approved/blocked record means nothing restricts the title.
+  const rightsRows = title.rights_records.some(
+    (r) => r.status === "approved" || r.status === "blocked",
+  )
+    ? title.rights_records
+    : [OPEN_RIGHTS];
   const decision: AccessDecision = decideAccess({
-    action: input.action === "audio_only" ? "audio_only" : (input.action ?? "stream"),
+    // Saving a file to the device follows the same access rules as watching (no stream-count limit, no plan download quota).
+    action:
+      input.action === "audio_only"
+        ? "audio_only"
+        : input.action === "save"
+          ? "stream"
+          : (input.action ?? "stream"),
     now,
     country: input.country,
     title: {
@@ -237,10 +256,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
       requirement: title.access_rules?.requirement ?? (title.is_free ? "free" : "plan"),
       planIds: title.access_rules?.plan_ids ?? [],
       // No approved or blocked rights record = nothing restricts the title: stream/download worldwide. Any record added later still applies.
-      rights: (title.rights_records.some((r) => r.status === "approved" || r.status === "blocked")
-        ? title.rights_records
-        : [OPEN_RIGHTS]
-      ).map((r): RightsFacts => ({
+      rights: rightsRows.map((r): RightsFacts => ({
         status: r.status,
         startsAt: new Date(r.starts_at),
         endsAt: r.ends_at ? new Date(r.ends_at) : null,
@@ -263,7 +279,11 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
       hasPurchase: purchase !== null,
       deviceRegistered: input.deviceId !== null,
     },
-    usage: { activeStreams, downloadsOnAccount, downloadsOnDevice },
+    usage: {
+      activeStreams: input.action === "save" ? 0 : activeStreams,
+      downloadsOnAccount,
+      downloadsOnDevice,
+    },
     planLimits: {
       maxStreams: sub?.plans?.max_streams ?? 1,
       maxDownloads: sub?.plans?.max_downloads ?? 0,
@@ -306,6 +326,39 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
     : null;
   if (title.drm_required && !drmProvider)
     return { ok: false, status: 503, code: "DRM_UNAVAILABLE" };
+
+  if (input.action === "save") {
+    if (title.drm_required) return { ok: false, status: 403, code: "DRM_NO_OFFLINE" };
+    const allowed = rightsRows.some(
+      (r) =>
+        r.status === "approved" &&
+        r.allow_download &&
+        new Date(r.starts_at) <= now &&
+        (!r.ends_at || new Date(r.ends_at) > now) &&
+        (!input.profile.isKids || r.allow_kids),
+    );
+    if (!allowed) return { ok: false, status: 403, code: "RIGHTS_FORBID_ACTION" };
+    const q = db
+      .from("video_assets")
+      .select("r2_prefix")
+      .eq("kind", "main")
+      .eq("status", "ready")
+      .eq("delivery", "direct")
+      .not("r2_prefix", "is", null)
+      .limit(1);
+    const { data: file } = await (
+      episode ? q.eq("episode_id", episode.id) : q.eq("title_id", title.id)
+    ).maybeSingle();
+    if (!file?.r2_prefix) return { ok: false, status: 404, code: "NO_OFFLINE_FILE" };
+    return {
+      ok: true,
+      titleId: title.id,
+      episodeId: episode?.id ?? null,
+      licenceTtlHours: 0,
+      durationS: null,
+      saveKey: file.r2_prefix,
+    };
+  }
 
   if (input.action === "download") {
     return {

@@ -421,3 +421,7 @@
 ## Covers for every title + UI polish
 - `lib/cover.ts` `ensureCover`: poster + backdrop from a video frame, or a text-free brand placeholder when no frame exists. Publishing (title page, upload center, bulk path via `promoteOriginals`) guarantees a cover; admin images are never replaced. The upload center posts the cover before auto-publishing.
 - UI: desktop header no longer wraps (search box only from 2xl, icon below), plural plan strings ("1 profile"), full-width hero buttons on phones, calmer title-page backdrop so text stays readable.
+
+## Download to device (web)
+- `GET /api/downloads/web?slug=&l=&e=`: signed-in + profile required (guests go to sign-in, then back), rate limited, then the same access decision as watching (plan/rental/purchase, kids/age, territory) plus the rights' `allow_download` (open when a title has no rights record). No plan download quota, no device registration (those stay for the app's offline licences). DRM titles refuse. On success it redirects to a 10-minute signed R2 link with `Content-Disposition: attachment` and the title as file name. Denials return to the title page with `?dl=<code>` and a translated message.
+- Title page: Download button for non-series titles and per-episode Download links; shown only when an uploaded original exists (`delivery = direct`). Titles that only have converted HLS files have no web download.

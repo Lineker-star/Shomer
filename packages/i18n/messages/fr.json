@@ -369,7 +369,21 @@
       "country": "pays",
       "type": "format"
     },
-    "alsoWatched": "Les spectateurs ont aussi regardé"
+    "alsoWatched": "Les spectateurs ont aussi regardé",
+    "saveFile": "Télécharger",
+    "saveErrors": {
+      "REQUIRES_PLAN": "Obtenez l’accès à ce titre (abonnement, location ou achat) pour le télécharger.",
+      "REQUIRES_RENTAL": "Louez ce titre pour le télécharger.",
+      "REQUIRES_PURCHASE": "Achetez ce titre pour le télécharger.",
+      "RIGHTS_FORBID_ACTION": "Le téléchargement n’est pas autorisé pour ce titre.",
+      "TERRITORY_BLOCKED": "Ce titre n’est pas disponible dans votre pays.",
+      "DRM_NO_OFFLINE": "Ce titre protégé ne peut pas être téléchargé.",
+      "NO_OFFLINE_FILE": "Aucun fichier téléchargeable pour ce titre pour l’instant.",
+      "RATE_LIMITED": "Trop de téléchargements en peu de temps. Réessayez dans une minute.",
+      "AGE_RESTRICTED": "Ce titre n’est pas disponible pour ce profil.",
+      "KIDS_PROFILE_BLOCKED": "Ce titre n’est pas disponible sur un profil enfant.",
+      "generic": "Le téléchargement n’a pas pu démarrer. Réessayez."
+    }
   },
   "Legal": {
     "draftNotice": "BROUILLON — ce texte est un emplacement en attente de validation juridique. Ce ne sont ni des conditions définitives ni un avis juridique.",

@@ -112,6 +112,9 @@ export interface EpisodeItem {
   href?: string;
   /** Visible only to screen readers, e.g. "Play". */
   actionLabel?: string;
+  /** When set, a "save to device" link is shown beside the duration. */
+  downloadHref?: string;
+  downloadLabel?: string;
 }
 
 export function EpisodeList({ episodes, label }: { episodes: EpisodeItem[]; label: string }) {
@@ -145,6 +148,15 @@ export function EpisodeList({ episodes, label }: { episodes: EpisodeItem[]; labe
             ) : null}
           </div>
           <span className="text-xs text-text-2">{e.durationLabel}</span>
+          {e.downloadHref ? (
+            <a
+              href={e.downloadHref}
+              className="inline-flex min-h-11 items-center gap-1 rounded-md border border-border px-3 text-xs font-medium hover:bg-surface-2"
+            >
+              <span aria-hidden>⬇</span>
+              {e.downloadLabel}
+            </a>
+          ) : null}
         </li>
       ))}
     </ol>
