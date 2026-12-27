@@ -31,7 +31,8 @@ type Labels = Record<
   | "publish"
   | "published"
   | "publishFailed"
-  | "kidsFirst",
+  | "kidsFirst"
+  | "coverDone",
   string
 >;
 type Row = {
@@ -39,11 +40,67 @@ type Row = {
   file: File;
   title: string;
   state: "waiting" | "uploading" | "queued" | "failed" | "cancelled";
+  cover?: boolean;
   pub?: "busy" | "done" | "kids" | "failed";
   pct: number;
   titleId?: string;
   error?: keyof Labels | string;
 };
+
+/** Grabs a still from the video in the browser (no server conversion): tries a few moments and skips near-black frames. */
+async function grabFrame(file: File): Promise<Blob | null> {
+  if (!file.type.startsWith("video/")) return null;
+  const url = URL.createObjectURL(file);
+  const v = document.createElement("video");
+  v.muted = true;
+  v.preload = "auto";
+  v.playsInline = true;
+  v.src = url;
+  const wait = (ev: string, ms: number) =>
+    new Promise<boolean>((res) => {
+      const t = setTimeout(() => res(false), ms);
+      v.addEventListener(
+        ev,
+        () => {
+          clearTimeout(t);
+          res(true);
+        },
+        { once: true },
+      );
+      v.addEventListener("error", () => res(false), { once: true });
+    });
+  try {
+    if (!(await wait("loadeddata", 20_000)) || !v.videoWidth || !Number.isFinite(v.duration))
+      return null;
+    const w = Math.min(1280, v.videoWidth);
+    const h = Math.round((w * v.videoHeight) / v.videoWidth);
+    const c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext("2d");
+    if (!ctx) return null;
+    let best: Blob | null = null;
+    for (const at of [0.1, 0.25, 0.4, 0.6]) {
+      v.currentTime = Math.min(v.duration * at, Math.max(0, v.duration - 1));
+      if (!(await wait("seeked", 15_000))) continue;
+      ctx.drawImage(v, 0, 0, w, h);
+      const px = ctx.getImageData(0, 0, w, h).data;
+      let sum = 0;
+      for (let i = 0; i < px.length; i += 4 * 97) sum += (px[i]! + px[i + 1]! + px[i + 2]!) / 3;
+      const dark = sum / (px.length / (4 * 97)) < 18;
+      const blob = await new Promise<Blob | null>((res) => c.toBlob(res, "image/jpeg", 0.88));
+      if (blob) best = blob;
+      if (blob && !dark) break;
+    }
+    return best;
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(url);
+    v.removeAttribute("src");
+    v.load();
+  }
+}
 
 const OK = [
   "video/mp4",
@@ -156,6 +213,8 @@ export function UploadCenter({
     patch(r.id, { state: "uploading", pct: 0, error: undefined });
     let assetId = "";
     let titleId = r.titleId;
+    // Start grabbing the cover frame while the upload runs.
+    const shot = grabFrame(r.file);
     try {
       const start = await fetch("/api/admin/upload/start", {
         method: "POST",
@@ -198,6 +257,19 @@ export function UploadCenter({
       });
       if (!done.ok) throw new Error("complete");
       patch(r.id, { state: "queued", pct: 100 });
+      // Automatic cover image (only fills a missing poster/backdrop; an image the admin chose is never replaced).
+      try {
+        const blob = await shot;
+        if (blob && titleId) {
+          const fd = new FormData();
+          fd.set("titleId", titleId);
+          fd.set("file", blob, "cover.jpg");
+          const cv = await fetch("/api/admin/upload/cover", { method: "POST", body: fd });
+          if (cv.ok) patch(r.id, { cover: true });
+        }
+      } catch {
+        /* the cover is optional */
+      }
       if (auto) await publish({ ...r, titleId });
     } catch (e) {
       const aborted = e instanceof Error && e.message === "abort";
@@ -365,6 +437,7 @@ export function UploadCenter({
                         {labels[r.state]}
                       </span>
                     )}
+                    {r.cover ? <span className="text-text-2">{labels.coverDone}</span> : null}
                     {r.state === "queued" ? (
                       r.pub === "done" ? (
                         <span className="text-success">{labels.published}</span>

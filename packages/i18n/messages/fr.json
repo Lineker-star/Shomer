@@ -878,7 +878,8 @@
         "done": "fait",
         "required": "requis avant publication",
         "recommended": "recommandé"
-      }
+      },
+      "autoCoverHint": "Une affiche et un fond sont créés automatiquement à partir d’une image de chaque vidéo téléversée. Téléversez votre propre image ici pour les remplacer."
     },
     "rights": {
       "title": "Droits",
@@ -1268,7 +1269,8 @@
       "publish": "Publier maintenant",
       "published": "Publié",
       "publishFailed": "Publication impossible. Réessayez ou ouvrez le titre.",
-      "kidsFirst": "Téléversé. Les titres jeunesse doivent être validés avant publication."
+      "kidsFirst": "Téléversé. Les titres jeunesse doivent être validés avant publication.",
+      "coverDone": "Image de couverture créée à partir de la vidéo"
     },
     "verify": {
       "title": "Confirmez votre identité",

@@ -878,7 +878,8 @@
         "done": "done",
         "required": "required before publishing",
         "recommended": "recommended"
-      }
+      },
+      "autoCoverHint": "A poster and backdrop are made automatically from a frame of each uploaded video. Upload your own image here to replace them."
     },
     "rights": {
       "title": "Rights",
@@ -1268,7 +1269,8 @@
       "publish": "Publish now",
       "published": "Published",
       "publishFailed": "Could not publish. Try again or open the title.",
-      "kidsFirst": "Uploaded. Kids titles need the kids review before publishing."
+      "kidsFirst": "Uploaded. Kids titles need the kids review before publishing.",
+      "coverDone": "Cover image created from the video"
     },
     "verify": {
       "title": "Confirm it is you",

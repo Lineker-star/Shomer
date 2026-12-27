@@ -491,6 +491,7 @@ export default async function AdminTitle({ params, searchParams }: Props) {
       ) : null}
 
       <Panel id="artwork" title={t("titles.artwork")}>
+        <p className="text-sm text-text-2">{t("titles.autoCoverHint")}</p>
         {!artwork.data || artwork.data.length === 0 ? (
           <p className="text-sm text-text-2">{t("titles.noArtwork")}</p>
         ) : (

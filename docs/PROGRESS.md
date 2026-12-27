@@ -413,3 +413,7 @@
 - Upload `complete` marks the uploaded original `ready` + `direct` (no queue, no transcoder). Playback gives the browser a 6 h signed R2 link to the original (`media-src` allows R2); titles with no approved/blocked rights record stream and download worldwide, a blocked record still denies.
 - Upload center: "publish as soon as uploaded" switch (default on) and a per-row Publish button (`/api/admin/upload/publish`). Title page: rights is now optional in the checklist; the dual-control override form is gone.
 - Trade-off: originals are served as is (no quality ladder, no DRM/encryption, no Data Saver cap); MP4 H.264/AAC is the safe format. The transcoder and the HLS path remain for later.
+
+## Automatic cover images
+- Upload center grabs a still from each uploaded video in the browser (skips near-black frames), sends it to `/api/admin/upload/cover`, which makes the poster (2:3 smart crop) and backdrop (16:9) only where the title has none. An image uploaded by an admin is never replaced; uploading artwork on the title page still replaces.
+- Limits: needs a format the browser can decode (MP4/MOV; MKV varies; audio files get no frame). Titles uploaded before this change have no auto cover.
