@@ -428,3 +428,8 @@
 
 ## Download button in the mobile app
 - The Expo title screen already has Download (and per-episode download). It now works for uploaded originals: `issueLicence` uses the same open rule as the web button (`authorizeSave`; no plan quota; 30-day licence), falling back to the plan-based offline rendition for titles without such a file. `/api/downloads/file/[id]?resolve=1` returns the signed storage link as JSON so the app downloads without forwarding its sign-in header to storage. Expo changes are typechecked only (no device run); a new app build is needed to ship them.
+
+## Android build (EAS)
+- Expo project `@ztftech/shomer` (projectId in `app.config.ts`), env vars `EXPO_PUBLIC_SUPABASE_URL/ANON_KEY/API_URL` stored in EAS "production". `eas build --platform android --profile production-apk` produces an installable APK (keystore generated and kept by EAS; do not lose the Expo account).
+- Build fixes: react-native/react/expo pinned to the versions Expo SDK 58 expects (RN 0.89 broke `MainActivity`), Google Cast SDK pinned to 22.1.0 (23.x needs a newer Kotlin).
+- Not tested on a device. Store (AAB) build: profile `production-store`.
