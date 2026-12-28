@@ -436,3 +436,4 @@
 
 ## APK download from the landing page
 - The Android button now downloads the app: `/api/app/android` redirects to a 10-minute signed link for `ANDROID_APK_KEY` (private R2 object `app/android/shomerr.apk`, saved as Shomerr.apk). Google Play (`NEXT_PUBLIC_PLAY_STORE_URL`) wins when set. `NEXT_PUBLIC_APK_SHA256` is shown on /download. To ship a new version: upload the new APK to the same key and update the SHA-256 env var.
+- Play Store bundle: `eas build --platform android --profile production-store` (AAB, `EXPO_PUBLIC_STORE_BUILD=true`: no purchase UI). Same EAS-held signing key as the APK. First Play submission is manual (Play Console app, store listing, content rating, data safety); `eas submit` later needs a Play service-account key.
