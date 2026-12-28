@@ -1,3 +1,4 @@
+import { androidLinks } from "@/lib/app-links";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GetTheApp } from "@/components/GetTheApp";
@@ -19,8 +20,7 @@ export default async function DownloadPage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale, namespace: "Download" });
-  const apk = https(process.env.NEXT_PUBLIC_ANDROID_APK_URL);
-  const play = https(process.env.NEXT_PUBLIC_PLAY_STORE_URL);
+  const { apk, play } = androidLinks();
   const store = https(process.env.NEXT_PUBLIC_APP_STORE_URL);
   const sha = process.env.NEXT_PUBLIC_APK_SHA256?.trim();
   const btn =

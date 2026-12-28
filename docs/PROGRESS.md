@@ -433,3 +433,6 @@
 - Expo project `@ztftech/shomer` (projectId in `app.config.ts`), env vars `EXPO_PUBLIC_SUPABASE_URL/ANON_KEY/API_URL` stored in EAS "production". `eas build --platform android --profile production-apk` produces an installable APK (keystore generated and kept by EAS; do not lose the Expo account).
 - Build fixes: react-native/react/expo pinned to the versions Expo SDK 58 expects (RN 0.89 broke `MainActivity`), Google Cast SDK pinned to 22.1.0 (23.x needs a newer Kotlin).
 - Not tested on a device. Store (AAB) build: profile `production-store`.
+
+## APK download from the landing page
+- The Android button now downloads the app: `/api/app/android` redirects to a 10-minute signed link for `ANDROID_APK_KEY` (private R2 object `app/android/shomerr.apk`, saved as Shomerr.apk). Google Play (`NEXT_PUBLIC_PLAY_STORE_URL`) wins when set. `NEXT_PUBLIC_APK_SHA256` is shown on /download. To ship a new version: upload the new APK to the same key and update the SHA-256 env var.

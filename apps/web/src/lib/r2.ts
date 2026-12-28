@@ -42,12 +42,13 @@ export function r2() {
       if (media) await removeAll(media, `assets/${assetId}/`);
     },
     /** Signed, time-limited link that plays an uploaded original in the browser (range requests supported). */
-    presignGet: (key: string, ttlS: number, downloadName?: string) =>
+    presignGet: (key: string, ttlS: number, downloadName?: string, contentType?: string) =>
       getSignedUrl(
         client,
         new GetObjectCommand({
           Bucket: masters,
           Key: key,
+          ...(contentType ? { ResponseContentType: contentType } : {}),
           ...(downloadName
             ? {
                 ResponseContentDisposition: `attachment; filename="${downloadName.replace(/[^\x20-\x7e]|["\\]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(downloadName)}`,

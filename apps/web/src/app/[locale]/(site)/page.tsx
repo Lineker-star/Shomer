@@ -1,3 +1,4 @@
+import { androidLinks } from "@/lib/app-links";
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -72,8 +73,8 @@ export default async function HomePage({ params }: Props) {
         .slice(0, 3)
     : [];
   const https = (v: string | undefined) => (v && /^https:\/\//.test(v) ? v : null);
-  const androidUrl =
-    https(process.env.NEXT_PUBLIC_PLAY_STORE_URL) ?? https(process.env.NEXT_PUBLIC_ANDROID_APK_URL);
+  const { play, apk } = androidLinks();
+  const androidUrl = play ?? apk;
   const iosUrl = https(process.env.NEXT_PUBLIC_APP_STORE_URL);
   const benefits = [1, 2, 3, 4, 5] as const;
   const faqs = [1, 2, 3, 4] as const;
