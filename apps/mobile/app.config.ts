@@ -53,7 +53,12 @@ const config: ExpoConfig = {
     // Chromecast via the default media receiver; discovery starts only after the first tap on the Cast button.
     [
       "react-native-google-cast",
-      { receiverAppId: "CC1AD845", startDiscoveryAfterFirstTapOnCastButton: true },
+      {
+        receiverAppId: "CC1AD845",
+        startDiscoveryAfterFirstTapOnCastButton: true,
+        // 23.x is built with Kotlin 2.4 metadata, which this SDK's Kotlin 2.2 compiler cannot read (release build fails).
+        androidPlayServicesCastFrameworkVersion: "22.1.0",
+      },
     ],
   ],
   experiments: { typedRoutes: true },
