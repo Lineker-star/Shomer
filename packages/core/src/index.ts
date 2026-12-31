@@ -16,3 +16,4 @@ export * from "./licence";
 export * from "./recommend";
 export * from "./csv-import";
 export * from "./quiet-hours";
+export * from "./captions";

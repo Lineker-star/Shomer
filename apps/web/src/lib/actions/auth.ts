@@ -3,6 +3,8 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
+import { getEnv } from "@/env";
+import { sendLoginCode } from "../email-login";
 import { clientIp, rateLimit } from "../ratelimit";
 import { PROFILE_COOKIE, safeNext } from "../session";
 import { siteUrl } from "../seo";
@@ -148,6 +150,19 @@ export async function forgotPasswordAction(fd: FormData) {
   if (blocked) return go(locale, "/forgot-password", { error: blocked });
   const e = email.safeParse(fd.get("email"));
   if (!e.success) return go(locale, "/forgot-password", { error: "email" });
+  // The same emailed 6-digit code as sign-in proves the address; it then lands on the new-password page.
+  if (getEnv().RESEND_API_KEY) {
+    if (!(await rateLimit(`ecodeto:${e.data}`, 6, 60 * 60_000)).ok)
+      return go(locale, "/forgot-password", { error: "rate" });
+    const r = await sendLoginCode(e.data, locale);
+    if (r === "failed" || r === "unconfigured")
+      return go(locale, "/forgot-password", { error: "send" });
+    return go(locale, "/sign-in", {
+      code: e.data,
+      next: `/${locale}/reset-password`,
+      ...(r === "wait" ? { wait: "1" } : {}),
+    });
+  }
   const db = await userClient();
   if (!db) return go(locale, "/forgot-password", { error: "unconfigured" });
   await db.auth.resetPasswordForEmail(e.data, {

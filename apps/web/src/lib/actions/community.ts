@@ -74,6 +74,26 @@ export async function likeCommentAction(fd: FormData) {
   redirect(`${back}#discussion`);
 }
 
+/** Report a post/comment or block its author. The database counts reports, hides at three and never reveals who anyone is. */
+const REASONS = ["spam", "abuse", "hate", "sexual", "false_teaching", "other"] as const;
+
+export async function safetyAction(fd: FormData) {
+  const comment = fd.get("kind") === "comment";
+  const { back, db } = comment ? await ctx(fd) : await wallCtx(fd);
+  const end = (c: string): never => redirect(`${back}?c=${c}${comment ? "#discussion" : ""}`);
+  const id = String(fd.get("id") ?? "");
+  if (!UUID.test(id)) return end("safetyError");
+  const kind = comment ? "comment" : "post";
+  if (fd.get("intent") === "block") {
+    const { error } = await db.rpc("block_author", { p_kind: kind, p_id: id });
+    return end(error ? "safetyError" : "blocked");
+  }
+  const reason = String(fd.get("reason") ?? "");
+  if (!(REASONS as readonly string[]).includes(reason)) return end("safetyError");
+  const { error } = await db.rpc("report_content", { p_kind: kind, p_id: id, p_reason: reason });
+  return end(error ? "safetyError" : "reported");
+}
+
 // ---------------------------------------------------------------- community wall (testimonies, prayer, recommendations, questions)
 const KINDS = ["testimony", "prayer", "recommendation", "question"] as const;
 

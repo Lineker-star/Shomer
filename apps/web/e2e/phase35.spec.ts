@@ -69,7 +69,7 @@ test.describe("member on a phone", () => {
     await page.getByRole("button", { name: "Create profile" }).click();
     await expect(page).toHaveURL(/profiles\/manage\?saved=1/, { timeout: 60_000 });
     await page.goto("/en");
-    await expect(page.getByRole("link", { name: /Notifications \(\d+\)/ })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Notifications\s*\d+/ })).toBeVisible();
     await page.goto("/en/notifications");
     await expect(page.getByText("New on Shomerr: Harvest of Grace")).toBeVisible();
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

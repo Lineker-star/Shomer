@@ -1,0 +1,22 @@
+/** Languages a caption file can be uploaded in: the site's languages plus African languages the catalogue serves. */
+export const CAPTION_LOCALES = [
+  "en",
+  "fr",
+  "ar",
+  "es",
+  "pt",
+  "de",
+  "ru",
+  "zh-Hans",
+  "zh-Hant",
+  "sw",
+  "hi",
+  "it",
+  "ha",
+  "yo",
+  "ig",
+  "am",
+  "ln",
+  "zu",
+  "pcm",
+] as const;

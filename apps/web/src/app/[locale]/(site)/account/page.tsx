@@ -11,6 +11,7 @@ import { resetRecommendationsAction } from "@/lib/actions/social";
 import {
   cancelDeletionAction,
   changePasswordAction,
+  clearBlocksAction,
   requestDeletionAction,
   revokeDeviceAction,
   savePrefsAction,
@@ -50,6 +51,8 @@ export default async function AccountPage({ params, searchParams }: Props) {
   const thisDevice = (await cookies()).get(DEVICE_COOKIE)?.value;
   const fmt = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
+  const tSafety = await getTranslations({ locale, namespace: "Safety" });
+  const { data: blockCount } = await db.rpc("my_block_count");
   const [{ data: devices }, { data: prefs }] = await Promise.all([
     db
       .from("devices")
@@ -197,6 +200,19 @@ export default async function AccountPage({ params, searchParams }: Props) {
           </div>
         </form>
       </section>
+
+      {blockCount ? (
+        <section data-tabpane="security" aria-labelledby="acc-blocks" className="grid gap-2">
+          <h2 id="acc-blocks" className="text-fluid-lg font-semibold">
+            {tSafety("blockedTitle")}
+          </h2>
+          <p className="text-text-2">{tSafety("blockedCount", { count: blockCount })}</p>
+          <form action={clearBlocksAction}>
+            <input type="hidden" name="locale" value={locale} />
+            <SubmitButton variant="secondary">{tSafety("unblockAll")}</SubmitButton>
+          </form>
+        </section>
+      ) : null}
 
       <section data-tabpane="security" aria-labelledby="acc-dev" className="grid gap-3">
         <h2 id="acc-dev" className="text-fluid-lg font-semibold">

@@ -697,7 +697,8 @@
       "search": "Recherche",
       "upload": "Centre d’envoi",
       "reports": "Rapports",
-      "traffic": "Trafic"
+      "traffic": "Trafic",
+      "moderation": "Modération"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -752,7 +753,11 @@
       "generic": "Une erreur s’est produite. Réessayez.",
       "RIGHTS_NOT_CONFIRMED": "Confirmez les droits de diffusion avant de passer en direct.",
       "NO_STREAM": "Ajoutez l’URL du flux avant de passer en direct.",
-      "PUBLISHED_NEEDS_VIDEO": "Cette vidéo appartient à un titre publié. Dépubliez d’abord le titre, puis supprimez la vidéo."
+      "PUBLISHED_NEEDS_VIDEO": "Cette vidéo appartient à un titre publié. Dépubliez d’abord le titre, puis supprimez la vidéo.",
+      "EPISODE_NOT_READY": "Cet épisode n’a pas de vidéo prête à être lue. Téléversez d’abord sa vidéo.",
+      "MARKERS_INVALID": "Vérifiez les temps : remplissez les deux champs du générique de début, et la fin doit suivre le début.",
+      "CAPTIONS_INVALID": "Ce fichier ne contient pas de sous-titres lisibles. Utilisez un fichier .vtt ou .srt de 1 Mo maximum.",
+      "STORAGE_UNAVAILABLE": "Le stockage des fichiers est injoignable pour le moment. Réessayez bientôt."
     },
     "dashboard": {
       "title": "Tableau de bord",
@@ -893,7 +898,13 @@
         "required": "requis avant publication",
         "recommended": "recommandé"
       },
-      "autoCoverHint": "Une affiche et un fond sont créés automatiquement à partir d’une image de chaque vidéo téléversée. Téléversez votre propre image ici pour les remplacer."
+      "autoCoverHint": "Une affiche et un fond sont créés automatiquement à partir d’une image de chaque vidéo téléversée. Téléversez votre propre image ici pour les remplacer.",
+      "publishEpisode": "Publier l’épisode",
+      "unpublishEpisode": "Dépublier l’épisode",
+      "markers": "Temps du générique",
+      "introStart": "Début de l’intro (secondes)",
+      "introEnd": "Fin de l’intro (secondes)",
+      "creditsStart": "Début du générique de fin (secondes)"
     },
     "rights": {
       "title": "Droits",
@@ -1038,18 +1049,23 @@
       "approve": "Approuver",
       "reject": "Rejeter",
       "addMockSubs": "Ajouter des brouillons de sous-titres d’exemple",
-      "subsNote": "Les sous-titres n’atteignent les spectateurs qu’après approbation par une personne.",
+      "subsNote": "Les sous-titres que vous téléversez sont publiés aussitôt et remplacent ceux de la même langue. Les brouillons automatiques attendent une approbation.",
       "subsAdded": "Brouillons d’exemple ajoutés.",
       "subsApproved": "Sous-titres mis à jour.",
-      "uploadHelp": "Téléversez le film ou l’épisode ici. Il est stocké en privé, converti automatiquement en qualité streaming, puis apparaît ci-dessous une fois prêt. Pour plusieurs fichiers à la fois, utilisez le centre de téléversement.",
+      "uploadHelp": "Téléversez ici le film ou l’épisode. Il est stocké en privé et peut être lu dès la fin du téléversement. Pour plusieurs fichiers à la fois, utilisez le centre de téléversement.",
       "chooseFile": "Choisir une vidéo (MP4, MOV ou MKV)",
       "uploading": "Téléversement",
       "cancel": "Annuler",
-      "queuedNote": "Téléversé. La conversion démarre automatiquement ; cette page affiche l’état.",
+      "queuedNote": "Téléversement terminé. La vidéo est prête à être publiée.",
       "uploadFailed": "Le téléversement a échoué. Vérifiez le type de fichier et votre connexion, puis réessayez.",
       "processingNote": "Conversion en qualité streaming. Les longs films prennent plus de temps ; actualisez pour voir l’avancement.",
       "retry": "Relancer la conversion",
-      "deleteVideo": "Supprimer la vidéo"
+      "deleteVideo": "Supprimer la vidéo",
+      "subsLanguage": "Langue",
+      "subsFile": "Fichier de sous-titres (.vtt ou .srt)",
+      "subsUpload": "Téléverser les sous-titres",
+      "subsUploaded": "Sous-titres téléversés. Les spectateurs peuvent les utiliser dès maintenant.",
+      "deleteSubs": "Supprimer les sous-titres"
     },
     "finance": {
       "plans": "Offres et prix",
@@ -1383,6 +1399,20 @@
       "page": "Page",
       "title2": "Titre",
       "empty": "Pas encore de données."
+    },
+    "moderation": {
+      "title": "Modération",
+      "intro": "Publications et commentaires signalés par les spectateurs. Trois signalements masquent un contenu jusqu’à votre décision.",
+      "empty": "Rien à examiner.",
+      "reports": "{count, plural, one {# signalement} other {# signalements}}",
+      "kind": {
+        "post": "Publication de la communauté",
+        "comment": "Commentaire sur un titre"
+      },
+      "autoHidden": "Masqué en attente d’examen",
+      "reasons": "Motifs",
+      "kept": "Conserver",
+      "removed": "Retirer"
     }
   },
   "Billing": {
@@ -1804,7 +1834,20 @@
     "deleteAllConfirm": "Supprimer tous les téléchargements de cet appareil ?",
     "quickKids": "Enfants",
     "quickMusic": "Musique",
-    "quickLive": "Direct"
+    "quickLive": "Direct",
+    "safetyMenu": "Signaler ou bloquer",
+    "safetyWhy": "Quel est le problème ?",
+    "safetyBlock": "Bloquer cette personne",
+    "safetyBlockHint": "Vous ne verrez plus ses publications ni ses commentaires. Elle n’en est pas informée.",
+    "safetyReported": "Merci. Notre équipe va l’examiner.",
+    "safetyBlocked": "Personne bloquée. Vous ne verrez plus ses publications.",
+    "safetyError": "Cela n’a pas fonctionné. Réessayez plus tard.",
+    "reason_spam": "Spam ou publicité",
+    "reason_abuse": "Insultes ou harcèlement",
+    "reason_hate": "Haine ou violence",
+    "reason_sexual": "Contenu sexuel",
+    "reason_false_teaching": "Enseignement trompeur ou nuisible",
+    "reason_other": "Autre chose"
   },
   "Social": {
     "playlists": "Listes de lecture",
@@ -2137,5 +2180,26 @@
     "about": "À propos de",
     "on": "sur",
     "label": "Filtrer les publications"
+  },
+  "Safety": {
+    "menu": "Signaler ou bloquer",
+    "why": "Quel est le problème ?",
+    "report": "Envoyer le signalement",
+    "block": "Bloquer cette personne",
+    "blockHint": "Vous ne verrez plus ses publications ni ses commentaires. Elle n’en est pas informée.",
+    "reasons": {
+      "spam": "Spam ou publicité",
+      "abuse": "Insultes ou harcèlement",
+      "hate": "Haine ou violence",
+      "sexual": "Contenu sexuel",
+      "false_teaching": "Enseignement trompeur ou nuisible",
+      "other": "Autre chose"
+    },
+    "reported": "Merci. Notre équipe va l’examiner.",
+    "blocked": "Personne bloquée. Vous ne verrez plus ses publications.",
+    "safetyError": "Cela n’a pas fonctionné. Réessayez plus tard.",
+    "blockedTitle": "Personnes bloquées",
+    "blockedCount": "{count, plural, one {Vous avez bloqué # personne.} other {Vous avez bloqué # personnes.}}",
+    "unblockAll": "Débloquer tout le monde"
   }
 }

@@ -47,6 +47,25 @@ export type Database = {
           },
         ];
       };
+      account_blocks: {
+        Row: {
+          account_id: string;
+          blocked_id: string;
+          created_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          blocked_id: string;
+          created_at?: string;
+        };
+        Update: {
+          account_id?: string;
+          blocked_id?: string;
+          created_at?: string;
+        };
+        Relationships: [];
+      };
       admin_audit_logs: {
         Row: {
           action: string;
@@ -499,6 +518,58 @@ export type Database = {
             columns: ["title_id"];
             isOneToOne: false;
             referencedRelation: "titles";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      content_reports: {
+        Row: {
+          account_id: string;
+          comment_id: string | null;
+          created_at: string;
+          id: string;
+          post_id: string | null;
+          reason: string;
+          resolution: string | null;
+          resolved_at: string | null;
+          resolved_by: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          account_id: string;
+          comment_id?: string | null;
+          created_at?: string;
+          id?: string;
+          post_id?: string | null;
+          reason: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+        };
+        Update: {
+          account_id?: string;
+          comment_id?: string | null;
+          created_at?: string;
+          id?: string;
+          post_id?: string | null;
+          reason?: string;
+          resolution?: string | null;
+          resolved_at?: string | null;
+          resolved_by?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "content_reports_comment_id_fkey";
+            columns: ["comment_id"];
+            isOneToOne: false;
+            referencedRelation: "title_comments";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "content_reports_post_id_fkey";
+            columns: ["post_id"];
+            isOneToOne: false;
+            referencedRelation: "community_posts";
             referencedColumns: ["id"];
           },
         ];
@@ -3385,6 +3456,7 @@ export type Database = {
         }[];
       };
       billing_maintenance: { Args: { p_grace_days?: number }; Returns: Json };
+      block_author: { Args: { p_id: string; p_kind: string }; Returns: string };
       check_login_code: {
         Args: { p_email: string; p_hash: string };
         Returns: string;
@@ -3415,6 +3487,7 @@ export type Database = {
           isSetofReturn: false;
         };
       };
+      clear_my_blocks: { Args: Record<PropertyKey, never>; Returns: undefined };
       close_transaction: {
         Args: {
           p_status: Database["public"]["Enums"]["tx_status"];
@@ -3493,6 +3566,26 @@ export type Database = {
         };
         Returns: undefined;
       };
+      moderate_content: {
+        Args: { p_decision: string; p_id: string; p_kind: string };
+        Returns: undefined;
+      };
+      moderation_queue: {
+        Args: Record<PropertyKey, never>;
+        Returns: {
+          body: string;
+          context: string;
+          created_at: string;
+          hidden: boolean;
+          id: string;
+          kind: string;
+          last_report: string;
+          name: string;
+          reasons: string[];
+          reports: number;
+        }[];
+      };
+      my_block_count: { Args: Record<PropertyKey, never>; Returns: number };
       notify_new_title: { Args: { p_title_id: string }; Returns: number };
       override_dual_control: {
         Args: { p_reason: string; p_title_id: string };
@@ -3599,6 +3692,10 @@ export type Database = {
       refund_transaction: {
         Args: { p_actor: string; p_reason: string; p_tx: string };
         Returns: boolean;
+      };
+      report_content: {
+        Args: { p_id: string; p_kind: string; p_reason: string };
+        Returns: string;
       };
       review_kids_title: {
         Args: { p_decision: string; p_notes?: string; p_title_id: string };

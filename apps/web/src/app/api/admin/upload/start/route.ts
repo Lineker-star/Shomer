@@ -99,11 +99,10 @@ export async function POST(req: NextRequest) {
   if (b.episodeId) {
     const { data: ep } = await svc
       .from("episodes")
-      .select("id,season_id,series_seasons!inner(title_id)")
+      .select("id,season_id,series_seasons!inner(series_title_id)")
       .eq("id", b.episodeId)
       .maybeSingle();
-    if (!ep || (ep.series_seasons as unknown as { title_id: string }).title_id !== titleId)
-      return apiError(404, "NOT_FOUND");
+    if (!ep || ep.series_seasons.series_title_id !== titleId) return apiError(404, "NOT_FOUND");
   }
   const path = `${store ? "masters/" : ""}titles/${titleId}/${randomUUID()}.${STAFF_TYPES[b.contentType]}`;
   const { data: asset, error: aerr } = await svc

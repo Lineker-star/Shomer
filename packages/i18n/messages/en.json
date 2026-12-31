@@ -697,7 +697,8 @@
       "search": "Search",
       "upload": "Upload center",
       "reports": "Reports",
-      "traffic": "Traffic"
+      "traffic": "Traffic",
+      "moderation": "Moderation"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -752,7 +753,11 @@
       "generic": "Something went wrong. Please try again.",
       "RIGHTS_NOT_CONFIRMED": "Confirm the broadcast rights before going live.",
       "NO_STREAM": "Add the stream URL before going live.",
-      "PUBLISHED_NEEDS_VIDEO": "This video belongs to a published title. Unpublish the title first, then delete the video."
+      "PUBLISHED_NEEDS_VIDEO": "This video belongs to a published title. Unpublish the title first, then delete the video.",
+      "EPISODE_NOT_READY": "This episode has no video that is ready to play. Upload its video first.",
+      "MARKERS_INVALID": "Check the times: fill both intro fields, and the end must come after the start.",
+      "CAPTIONS_INVALID": "That file has no readable captions. Use a .vtt or .srt file up to 1 MB.",
+      "STORAGE_UNAVAILABLE": "File storage is not reachable right now. Try again shortly."
     },
     "dashboard": {
       "title": "Dashboard",
@@ -893,7 +898,13 @@
         "required": "required before publishing",
         "recommended": "recommended"
       },
-      "autoCoverHint": "A poster and backdrop are made automatically from a frame of each uploaded video. Upload your own image here to replace them."
+      "autoCoverHint": "A poster and backdrop are made automatically from a frame of each uploaded video. Upload your own image here to replace them.",
+      "publishEpisode": "Publish episode",
+      "unpublishEpisode": "Unpublish episode",
+      "markers": "Intro and credits times",
+      "introStart": "Intro starts (seconds)",
+      "introEnd": "Intro ends (seconds)",
+      "creditsStart": "Credits start (seconds)"
     },
     "rights": {
       "title": "Rights",
@@ -1038,18 +1049,23 @@
       "approve": "Approve",
       "reject": "Reject",
       "addMockSubs": "Add sample caption drafts",
-      "subsNote": "Captions reach viewers only after a person approves them.",
+      "subsNote": "Captions you upload go live at once and replace the same language. Machine drafts wait for approval.",
       "subsAdded": "Sample caption drafts added.",
       "subsApproved": "Captions updated.",
-      "uploadHelp": "Upload the film or episode here. It is stored privately, converted automatically to streaming quality, and appears below when ready. For many files at once use the Upload center.",
+      "uploadHelp": "Upload the film or episode here. It is stored privately and can be played as soon as the upload finishes. For many files at once use the Upload center.",
       "chooseFile": "Choose a video (MP4, MOV or MKV)",
       "uploading": "Uploading",
       "cancel": "Cancel",
-      "queuedNote": "Uploaded. Conversion starts automatically; this page shows the status.",
+      "queuedNote": "Uploaded. The video is ready to publish.",
       "uploadFailed": "The upload failed. Check the file type and your connection, then try again.",
       "processingNote": "Converting to streaming quality. Larger films take longer; refresh to see progress.",
       "retry": "Retry conversion",
-      "deleteVideo": "Delete video"
+      "deleteVideo": "Delete video",
+      "subsLanguage": "Language",
+      "subsFile": "Caption file (.vtt or .srt)",
+      "subsUpload": "Upload captions",
+      "subsUploaded": "Captions uploaded. Viewers can use them now.",
+      "deleteSubs": "Delete captions"
     },
     "finance": {
       "plans": "Plans and prices",
@@ -1383,6 +1399,20 @@
       "page": "Page",
       "title2": "Title",
       "empty": "No data yet."
+    },
+    "moderation": {
+      "title": "Moderation",
+      "intro": "Posts and comments that viewers reported. Three reports hide something automatically until you decide.",
+      "empty": "Nothing to review.",
+      "reports": "{count, plural, one {# report} other {# reports}}",
+      "kind": {
+        "post": "Community post",
+        "comment": "Title comment"
+      },
+      "autoHidden": "Hidden until reviewed",
+      "reasons": "Reasons",
+      "kept": "Keep it",
+      "removed": "Remove it"
     }
   },
   "Billing": {
@@ -1804,7 +1834,20 @@
     "deleteAllConfirm": "Delete every download on this device?",
     "quickKids": "Kids",
     "quickMusic": "Music",
-    "quickLive": "Live"
+    "quickLive": "Live",
+    "safetyMenu": "Report or block",
+    "safetyWhy": "What is wrong with it?",
+    "safetyBlock": "Block this person",
+    "safetyBlockHint": "You will no longer see their posts and comments. They are not told.",
+    "safetyReported": "Thank you. Our team will review it.",
+    "safetyBlocked": "Blocked. You will not see this person’s posts any more.",
+    "safetyError": "That did not work. Please try again later.",
+    "reason_spam": "Spam or advertising",
+    "reason_abuse": "Insults or harassment",
+    "reason_hate": "Hate or violence",
+    "reason_sexual": "Sexual content",
+    "reason_false_teaching": "Misleading or harmful teaching",
+    "reason_other": "Something else"
   },
   "Social": {
     "playlists": "Playlists",
@@ -2137,5 +2180,26 @@
     "about": "About",
     "on": "on",
     "label": "Filter posts"
+  },
+  "Safety": {
+    "menu": "Report or block",
+    "why": "What is wrong with it?",
+    "report": "Send report",
+    "block": "Block this person",
+    "blockHint": "You will no longer see their posts and comments. They are not told.",
+    "reasons": {
+      "spam": "Spam or advertising",
+      "abuse": "Insults or harassment",
+      "hate": "Hate or violence",
+      "sexual": "Sexual content",
+      "false_teaching": "Misleading or harmful teaching",
+      "other": "Something else"
+    },
+    "reported": "Thank you. Our team will review it.",
+    "blocked": "Blocked. You will not see this person’s posts any more.",
+    "safetyError": "That did not work. Please try again later.",
+    "blockedTitle": "Blocked people",
+    "blockedCount": "{count, plural, one {You have blocked # person.} other {You have blocked # people.}}",
+    "unblockAll": "Unblock everyone"
   }
 }

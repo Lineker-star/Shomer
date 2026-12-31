@@ -26,6 +26,14 @@ export async function changePasswordAction(fd: FormData) {
   return go(locale, "/account", error ? { error: "generic" } : { password: "1" });
 }
 
+/** Unblocks everyone this account blocked in the community. */
+export async function clearBlocksAction(fd: FormData) {
+  const locale = localeOf(fd);
+  if (!(await getSession())) return go(locale, "/sign-in");
+  const { error } = await (await userClient())!.rpc("clear_my_blocks");
+  return go(locale, "/account", error ? { error: "generic" } : { saved: "1" });
+}
+
 export async function signOutOthersAction(fd: FormData) {
   const locale = localeOf(fd);
   if (!(await getSession())) return go(locale, "/sign-in");

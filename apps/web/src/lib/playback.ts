@@ -118,6 +118,9 @@ export async function authorizeDownload(input: StartInput): Promise<DownloadGran
   return "licenceTtlHours" in r ? r : (r as DownloadGrant);
 }
 
+/** Where uploaded caption files live in the private bucket. */
+export const CAPTION_PREFIX = "captions/";
+
 /** Default when a title has no rights record: open to everyone, forever. */
 const OPEN_RIGHTS = {
   status: "approved" as const,
@@ -458,7 +461,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   // Captions appear only once approved by a human (machine drafts are never shown to viewers).
   const { data: tracks } = await db
     .from("subtitle_tracks")
-    .select("locale")
+    .select("id,locale,r2_key")
     .eq("status", "approved")
     .eq(episode ? "episode_id" : "title_id", episode?.id ?? title.id);
   const progress = await db
@@ -485,9 +488,13 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
     durationS,
     subtitles: (tracks ?? []).map((t) => ({
       locale: t.locale,
-      url: `${urls.baseUrl}/${t.locale}.vtt`,
+      // Uploaded caption files are served by the app; converted/demo videos carry theirs next to the stream.
+      url: t.r2_key?.startsWith(CAPTION_PREFIX)
+        ? `/api/playback/captions/${token}/${t.id}`
+        : `${urls.baseUrl}/${t.locale}.vtt`,
     })),
-    thumbnailsUrl: input.audioOnly ? null : `${urls.baseUrl}/thumbs/thumbs.vtt`,
+    // Uploaded originals have no preview sprite.
+    thumbnailsUrl: input.audioOnly || directUrl ? null : `${urls.baseUrl}/thumbs/thumbs.vtt`,
     expiresInS: TOKEN_TTL_S,
     drm,
     markers: {

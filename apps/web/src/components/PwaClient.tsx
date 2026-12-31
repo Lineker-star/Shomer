@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Button } from "@shomer/ui";
 
@@ -7,13 +7,15 @@ import { Button } from "@shomer/ui";
 export function PwaClient() {
   const t = useTranslations("PwaUpdate");
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
+  const accepted = useRef(false);
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
-    let reloading = false;
+    // The first install also takes control of the page. Reloading then would throw away whatever a new visitor is typing
+    // or submitting, so only an update the visitor accepted reloads.
     const onControllerChange = () => {
-      if (reloading) return;
-      reloading = true;
+      if (!accepted.current) return;
+      accepted.current = false;
       window.location.reload();
     };
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
@@ -43,7 +45,14 @@ export function PwaClient() {
       className="fixed inset-x-4 bottom-20 z-40 lg:bottom-4 mx-auto flex max-w-md items-center justify-between gap-3 rounded-lg border border-border bg-surface-2 p-3 shadow-lg"
     >
       <span className="text-sm">{t("available")}</span>
-      <Button onClick={() => waiting.postMessage({ type: "SKIP_WAITING" })}>{t("reload")}</Button>
+      <Button
+        onClick={() => {
+          accepted.current = true;
+          waiting.postMessage({ type: "SKIP_WAITING" });
+        }}
+      >
+        {t("reload")}
+      </Button>
     </div>
   );
 }

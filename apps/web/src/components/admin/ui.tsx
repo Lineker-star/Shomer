@@ -21,6 +21,7 @@ const OK_MESSAGE: Record<string, string> = {
   refunded: "finance.refunded",
   batchCreated: "finance.created",
   subsAdded: "video.subsAdded",
+  subsUploaded: "video.subsUploaded",
   subsApproved: "video.subsApproved",
   partnerInvited: "partners.invited",
   reviewed: "partners.reviewed",

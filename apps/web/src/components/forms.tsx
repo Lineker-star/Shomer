@@ -29,36 +29,7 @@ export function Field({
   );
 }
 
-export function SubmitButton({
-  children,
-  variant = "primary",
-  name,
-  value,
-  formAction,
-}: {
-  children: ReactNode;
-  name?: string;
-  value?: string;
-  formAction?: (fd: FormData) => void | Promise<void>;
-  variant?: "primary" | "secondary" | "danger";
-}) {
-  const style = {
-    primary: "btn-vivid",
-    secondary: "border border-border bg-surface-2 text-text hover:border-primary",
-    danger: "bg-danger text-bg hover:brightness-110",
-  }[variant];
-  return (
-    <button
-      type="submit"
-      name={name}
-      value={value}
-      formAction={formAction}
-      className={`inline-flex min-h-11 items-center justify-center rounded-md px-5 text-sm font-semibold ${style}`}
-    >
-      {children}
-    </button>
-  );
-}
+export { SubmitButton } from "./SubmitButton";
 
 /** Errors use text colour with a danger border (danger text on surfaces fails WCAG AA). */
 export function Notice({

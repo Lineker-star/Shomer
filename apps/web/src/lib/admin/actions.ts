@@ -3,9 +3,11 @@ import { randomUUID } from "node:crypto";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Json } from "@shomer/db";
-import { AGE_RATINGS } from "@shomer/core";
+import { AGE_RATINGS, toVtt } from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
 import { getEnv } from "@/env";
+import { CAPTION_LOCALES } from "../caption-locales";
+import { CAPTION_PREFIX } from "../playback";
 import { promoteOriginals } from "../staff-upload";
 import { r2 } from "../r2";
 import { adminClient } from "../supabase-server";
@@ -354,6 +356,68 @@ export async function addEpisodeAction(fd: FormData) {
   return ok(locale, back, "saved");
 }
 
+/** An episode that belongs to the given series, or null. */
+async function ownEpisode(ctx: AdminCtx, titleId: string, episodeId: string) {
+  const { data } = await ctx.db
+    .from("episodes")
+    .select("id,series_seasons!inner(series_title_id)")
+    .eq("id", episodeId)
+    .maybeSingle();
+  return data && data.series_seasons.series_title_id === titleId ? data : null;
+}
+
+/** Publishes or hides one episode. The database refuses to publish an episode without a ready video. */
+export async function setEpisodeStatusAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const ep = z.uuid().safeParse(fd.get("episodeId"));
+  const status = z.enum(["published", "unpublished"]).safeParse(fd.get("status"));
+  if (!id.success || !ep.success || !status.success) return fail(locale, "/titles", "invalid");
+  const back = `/titles/${id.data}`;
+  if (!(await ownEpisode(ctx, id.data, ep.data))) return fail(locale, back, "notFound");
+  const { error } = await ctx.db.from("episodes").update({ status: status.data }).eq("id", ep.data);
+  if (error)
+    return fail(
+      locale,
+      back,
+      error.message.includes("VIDEO_NOT_READY")
+        ? "EPISODE_NOT_READY"
+        : errorCode(error.message, error.code),
+    );
+  return ok(locale, back, "saved");
+}
+
+/** Intro and credits markers: they drive "Skip intro" and the next-episode countdown. */
+export async function saveEpisodeMarkersAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const ep = z.uuid().safeParse(fd.get("episodeId"));
+  if (!id.success || !ep.success) return fail(locale, "/titles", "invalid");
+  const back = `/titles/${id.data}`;
+  const secs = z.number().int().min(0).max(36_000).nullable();
+  const v = z
+    .object({ start: secs, end: secs, credits: secs })
+    .refine((x) => (x.start === null) === (x.end === null))
+    .refine((x) => x.start === null || x.end === null || x.end > x.start)
+    .safeParse({
+      start: optInt(fd, "introStart"),
+      end: optInt(fd, "introEnd"),
+      credits: optInt(fd, "creditsStart"),
+    });
+  if (!v.success) return fail(locale, back, "MARKERS_INVALID");
+  if (!(await ownEpisode(ctx, id.data, ep.data))) return fail(locale, back, "notFound");
+  const { error } = await ctx.db
+    .from("episodes")
+    .update({
+      intro_start_s: v.data.start,
+      intro_end_s: v.data.end,
+      credits_start_s: v.data.credits,
+    })
+    .eq("id", ep.data);
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  return ok(locale, back, "saved");
+}
+
 // ------------------------------------------------------------------ rights
 
 const EVIDENCE_TYPES: Record<string, string> = {
@@ -624,7 +688,7 @@ export async function deleteAssetAction(fd: FormData) {
   if (!svc) return fail(locale, back, "NOT_AUTHORISED");
   const { data: a } = await svc
     .from("video_assets")
-    .select("id,provider,r2_prefix,title_id,status")
+    .select("id,provider,r2_prefix,title_id,episode_id,status,episodes(status)")
     .eq("id", assetId.data)
     .maybeSingle();
   if (!a) return fail(locale, back, "notFound");
@@ -637,6 +701,8 @@ export async function deleteAssetAction(fd: FormData) {
       .maybeSingle();
     if (t?.status === "published") return fail(locale, back, "PUBLISHED_NEEDS_VIDEO");
   }
+  if (a.episode_id && a.status === "ready" && a.episodes?.status === "published")
+    return fail(locale, back, "PUBLISHED_NEEDS_VIDEO");
   if (a.provider === "r2hls") {
     const store = r2();
     if (store) await store.deleteAsset(a.r2_prefix, a.id).catch(() => undefined);
@@ -683,6 +749,87 @@ export async function addMockSubtitlesAction(fd: FormData) {
   const { error } = await ctx.db.from("subtitle_tracks").insert(rows);
   if (error) return fail(locale, back, errorCode(error.message, error.code));
   return ok(locale, back, "subsAdded");
+}
+
+/**
+ * Uploads a caption file (.vtt or .srt). A person supplied it, so it goes live at once; machine drafts still need approval.
+ * A new file replaces the captions in the same language.
+ */
+export async function uploadSubtitleAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, TRANSLATORS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const epRaw = str(fd, "episodeId");
+  const ep = epRaw ? z.uuid().safeParse(epRaw) : null;
+  if (!id.success || (ep && !ep.success)) return fail(locale, "/titles", "notFound");
+  const back = `/titles/${id.data}`;
+  const lang = z.enum(CAPTION_LOCALES).safeParse(fd.get("lang"));
+  const file = fd.get("file");
+  if (!lang.success || !(file instanceof File) || file.size === 0 || file.size > 1_000_000)
+    return fail(locale, back, "CAPTIONS_INVALID");
+  const bytes = await file.arrayBuffer();
+  let source: string;
+  try {
+    source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
+  } catch {
+    // Older subtitle tools save Western European text in this encoding.
+    source = new TextDecoder("windows-1252").decode(bytes);
+  }
+  const vtt = toVtt(source);
+  if (!vtt) return fail(locale, back, "CAPTIONS_INVALID");
+  if (ep && !(await ownEpisode(ctx, id.data, ep.data!))) return fail(locale, back, "notFound");
+  const store = r2();
+  if (!store) return fail(locale, back, "STORAGE_UNAVAILABLE");
+
+  const scope = ep ? { episode_id: ep.data! } : { title_id: id.data };
+  const old = ctx.db.from("subtitle_tracks").select("id,r2_key").eq("locale", lang.data);
+  const { data: previous } = await (ep
+    ? old.eq("episode_id", ep.data!)
+    : old.eq("title_id", id.data));
+  const key = `${CAPTION_PREFIX}${randomUUID()}.vtt`;
+  try {
+    await store.putText(key, vtt, "text/vtt; charset=utf-8");
+  } catch {
+    return fail(locale, back, "STORAGE_UNAVAILABLE");
+  }
+  const { error } = await ctx.db.from("subtitle_tracks").insert({
+    ...scope,
+    locale: lang.data,
+    r2_key: key,
+    source: "human",
+    status: "approved",
+    reviewed_by: ctx.session.userId,
+    reviewed_at: new Date().toISOString(),
+  });
+  if (error) {
+    await store.deleteKey(key).catch(() => undefined);
+    return fail(locale, back, errorCode(error.message, error.code));
+  }
+  for (const p of previous ?? []) {
+    await ctx.db.from("subtitle_tracks").delete().eq("id", p.id);
+    if (p.r2_key?.startsWith(CAPTION_PREFIX))
+      await store.deleteKey(p.r2_key).catch(() => undefined);
+  }
+  return ok(locale, back, "subsUploaded");
+}
+
+export async function deleteSubtitleAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, TRANSLATORS);
+  const id = z.uuid().safeParse(fd.get("id"));
+  const sub = z.uuid().safeParse(fd.get("subId"));
+  if (!id.success || !sub.success) return fail(locale, "/titles", "invalid");
+  const back = `/titles/${id.data}`;
+  const { data, error } = await ctx.db
+    .from("subtitle_tracks")
+    .delete()
+    .eq("id", sub.data)
+    .select("r2_key")
+    .maybeSingle();
+  if (error) return fail(locale, back, errorCode(error.message, error.code));
+  if (data?.r2_key?.startsWith(CAPTION_PREFIX))
+    await r2()
+      ?.deleteKey(data.r2_key)
+      .catch(() => undefined);
+  return ok(locale, back, "saved");
 }
 
 export async function reviewSubtitleAction(fd: FormData) {
@@ -1046,6 +1193,28 @@ export async function setLiveReplayAction(fd: FormData) {
     .eq("id", id.data);
   if (error) return fail(locale, "/live", errorCode(error.message, error.code));
   return ok(locale, "/live", "saved");
+}
+
+// ------------------------------------------------------------------ community moderation
+
+/** Staff decision on reported content: keep it (visible again) or remove it (hidden for everyone). Audited in the database. */
+export async function moderateContentAction(fd: FormData) {
+  const { locale, ctx } = await gate(fd, WRITERS);
+  const v = z
+    .object({
+      kind: z.enum(["post", "comment"]),
+      id: z.uuid(),
+      decision: z.enum(["kept", "removed"]),
+    })
+    .safeParse({ kind: fd.get("kind"), id: fd.get("id"), decision: fd.get("decision") });
+  if (!v.success) return fail(locale, "/moderation", "invalid");
+  const { error } = await ctx.db.rpc("moderate_content", {
+    p_kind: v.data.kind,
+    p_id: v.data.id,
+    p_decision: v.data.decision,
+  });
+  if (error) return fail(locale, "/moderation", errorCode(error.message, error.code));
+  return ok(locale, "/moderation", "saved");
 }
 
 // ------------------------------------------------------------------ support

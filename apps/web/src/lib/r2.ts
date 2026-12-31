@@ -66,6 +66,26 @@ export function r2() {
           expiresIn: 3600,
         },
       ),
+    /** Small text files (captions) kept next to the originals in the private bucket. */
+    putText: async (key: string, body: string, contentType: string) => {
+      await client.send(
+        new PutObjectCommand({ Bucket: masters, Key: key, Body: body, ContentType: contentType }),
+      );
+    },
+    getText: async (key: string): Promise<string | null> => {
+      try {
+        const o = await client.send(new GetObjectCommand({ Bucket: masters, Key: key }));
+        return (await o.Body?.transformToString("utf-8")) ?? null;
+      } catch {
+        return null;
+      }
+    },
+    /** Deletes exactly one object. */
+    deleteKey: async (key: string) => {
+      await client.send(
+        new DeleteObjectsCommand({ Bucket: masters, Delete: { Objects: [{ Key: key }] } }),
+      );
+    },
     /** Size of an uploaded master, or null when it does not exist. */
     masterSize: async (key: string) => {
       try {

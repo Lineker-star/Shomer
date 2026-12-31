@@ -310,70 +310,86 @@
 - Tests: e2e `native-feel` (phone chrome, pinned play, desktop unaffected) and `phase19` (reports, role refusal, CSV).
 
 ## Phase 21 — Report and download polish
+
 - `admin_engagement(p_days)` RPC (DAU/WAU/MAU, viewers, plays, avg session, 8-week retention cohorts, revenue by title; super_admin/finance/analyst only). Reports page shows engagement cards, revenue by title and retention table (en/fr/ar). DB test `19-admin-reports`, e2e `phase19`.
 - Offline download path verified against real R2 via the deployed media worker: a freshly converted clip served `offline.mp4` with `Range: bytes=0-1023` → 206 + Content-Range. Worker fixed to support suffix ranges (`bytes=-N`) and send Content-Length on full responses; redeployed.
 - Not verified: the Expo offline-download UI on a physical device.
 
 ## Phase 22 — Quiet hours and push preferences
+
 - Account page: per-category Push switch plus a quiet-hours window (From/To, wraps midnight) saved on `notification_prefs`; the browser's time zone is stored on `profiles.timezone` (migration `quiet_hours_timezone`).
 - `isQuietHour` / `hourInZone` in `packages/core` (tested). The maintenance push job holds notifications back during quiet hours and sends them on a later run while they are still unread and under 6 hours old. Strings in en/fr/ar.
 - E2E `account.spec.ts` covers saving the window. The Kids-mode test in that file timed out once under dev-server load (unrelated redirect wait); not changed.
 
 ## Phase 23 — Netflix-style ratings, Top 10, New & Popular
+
 - Ratings: `title_ratings` table (RLS: owner only; values -1 dislike, 1 like, 2 love), three round buttons on the title page (`aria-pressed`, tap again to clear). DB test `20-title-ratings`, e2e `phase23`.
 - Home "Top 10 this week" ranked rail (rank badge on each card) built from the existing popularity function; `/new` page "New & Popular" (Top 10, new episodes from followed series, just added) linked in the header. en/fr/ar.
 - Not done: ratings do not yet feed recommendations; "Acadexxa" integration was not built (no specification available in this repo).
 
 ## Phase 24 — Cinematic UI upgrade
+
 - Signed-in home opens with a full-bleed Billboard (featured title backdrop, Play / More info); signed-out visitors keep the brand hero. Cards get a hover/focus gradient with a play button. Titles a profile marks "Not for me" are hidden from its personalised home rails (popular, because-you-watched, new episodes).
 - E2E: phase23 and public specs pass. Billboard needs uploaded backdrop/poster artwork, so it only shows once titles have artwork (the auto poster frames provide it for converted films); not screenshot-reviewed on a real signed-in catalogue.
 
 ## Phase 25 — Rails and title page polish
+
 - Rails: room for the hover lift (no clipping), soft edge fade, thin scrollbar, snap scrolling, wider cards on large screens. Title page header shows the backdrop sharper with a bottom-up fade on phones. Player already had speed, PiP, fullscreen and keyboard shortcuts (unchanged). Public and native-feel e2e pass.
 
 ## Phase 26 — Viewing activity
+
 - `/history` (Netflix-style "Viewing activity"): one line per watched title with date and minutes, a Hide button that removes that title's history for the active profile (so it stops shaping recommendations), linked from the account page. en/fr/ar. E2E `phase26`.
 
 ## Phase 27 — Dark cinema theme as default
+
 - Dark "cinema black" palette (near-black background, charcoal surfaces, violet accent kept) is now the default for new visitors; the header toggle switches to light and the choice is remembered (`shomer-theme`). Theme colour / manifest background follow. Glassy header, quieter glow, violet ring on card hover.
 - My List shows a "Titles you liked" rail from ratings. E2E: theme (default dark, toggle, axe in dark on 6 pages), phase23, public, native-feel, gallery pass.
 - Open: `commerce.spec` "failed payment can be retried" failed at the sign-in step in two runs (Supabase slowness from this machine; other commerce tests pass). Not verified on a fast connection.
 
 ## Phase 28 — Responsiveness and native mobile behaviour
+
 - Audited 12 pages at 320/375/768 px: no horizontal overflow except the Arabic header at 320 px (fixed: tighter sign-up button padding below 360 px). Logo link now at least 44 px wide; on touch devices text links get a 44 px hit area without changing layout.
 - Native-style: swipe in from the leading screen edge goes back (RTL-aware, with a light vibration); a site-wide offline banner (it existed only in the UI gallery before) shows on every page. E2E `phase28`.
 - Not verified on real phones; touch hit areas were checked by CSS reasoning, not measured with a coarse pointer.
 
 ## Phase 29 — Search experience
+
 - Search page with no query now shows quick category chips and a "Popular this week" rail (was a single sentence); recent searches are remembered in this browser only (localStorage, never sent to the server) with a Clear button. en/fr/ar. E2E `phase29`.
 
 ## Phase 30 — Publishing checklist
+
 - Admin title page: a "Ready to publish?" checklist in the Publishing panel (converted video, approved rights, kids review for kids titles = required; English synopsis, poster, backdrop, genre = recommended), with text for screen readers. en/fr/ar; asserted in `admin.spec`.
 
 ## Phase 31 — Resend domain verification guide
+
 - `docs/RESEND_DOMAIN.md`: step-by-step for verifying shomerr.site in Resend, sending-only API key, and Supabase custom SMTP. The admin 2FA mailer now retries with Resend's sandbox sender if the configured sender fails (unverified domain), so the admin is never locked out. Verification itself needs the owner's Resend and DNS accounts (the app's key is send-only, so it cannot create domains).
 
 ## Phase 32 — Email-code sign-up and sign-in
+
 - Sign-in and sign-up are now one step: enter an email, receive a 6-digit code (Resend, `no-reply@shomerr.site`, domain verified), enter it → signed in; a new address gets an account on the spot (confirmed email). No dependence on Supabase's rate-limited built-in mailer. Codes: hashed, 10-minute life, 5 tries, one per 30 s per address, per-IP/per-address rate limits, Turnstile when enabled; the answer never reveals whether an address had an account. Table `login_email_codes` (RLS on, no client access). Password sign-in stays at `/sign-in?mode=password` (and Google/phone when enabled). en/fr/ar.
 - E2E `phase32` sends a real email through Resend to Resend's test inbox (`delivered+…@resend.dev`), swaps in a known code hash, and checks wrong code → refused, right code → signed in. Existing auth specs updated to the password mode URLs.
 - Still on Supabase's mailer: password reset and password-sign-up confirmation (set custom SMTP in Supabase to move them to Resend). A user who forgets a password can sign in with a code instead and set a new password in Account.
 
 ## Phase 33 — Sign-up with email confirmation code, community, guest limits, traffic statistics
+
 - Sign-up: email + password → "Validate" → 6-digit code emailed (Resend) → paste it → account confirmed and signed in (the password also works for later password sign-ins). Returning visitors can sign in by email code or by password. A still-unconfirmed account can only be claimed by whoever proves the email with the code; a confirmed account's password is never changed by sign-up. DB helper `auth_user_state` (service role only).
 - Community: discussion on every title (public to read; signed-in non-Kids profiles can post, like, delete their own; content/super admins can delete any; no links, 10 posts/hour). Ratings (dislike/like/love) stay. Table `title_comments`/`comment_likes` (RLS), public read through `title_comments_list` (no account ids). Guests see everything but get "sign in" prompts instead of rating/commenting; `/watch` and downloads already refuse guests (verified in e2e).
 - Statistics: `/admin/traffic` (super admin, content admin, analyst, finance): visitors, guests vs signed-in, registered/new users, page views, title clicks, streams, people streaming, downloads, comments, ratings, daily charts, top pages and titles. Anonymous collection via `/api/track` (random browser id, no IP/user agent stored; respects Do-Not-Track; bots and staff pages skipped). DB tests `21-community-traffic`; e2e `phase32`, `phase33`.
 - Not built: live chat on regular titles (the existing live chat stays for live events; title discussion is the "chat"), comment moderation queue/report button, download counts for the web (downloads exist only in the mobile app, counted from licences).
 
 ## Fix — production sign-up "We could not send the email"
+
 - Cause: the production `RESEND_API_KEY` on Vercel was not the working key (the local key sent fine). Re-set `RESEND_API_KEY` and `EMAIL_FROM` from the owner's key, redeployed, and confirmed on the live site that sign-up reaches the code step. The mailer now logs Resend's status/message on failure (never the key) so this is visible in Vercel logs next time.
 
 ## Phase 34 — Faster, branded sign-in emails; admin clean-up
+
 - Speed: Vercel functions now run in `fra1` (same region as the Supabase project, `eu-central-1`; they ran in the US before, which added ~100 ms to every database call); creating and checking a login code are one database call each (`create_login_code`, `check_login_code`, atomic).
 - Branded emails: HTML + plain-text template (gradient header with the flame logo and SHOMERR wordmark, six large digit tiles, expiry note, footer; en/fr/ar with RTL) used for sign-in/sign-up codes and the admin 2FA code.
 - Admin: audited all 23 admin pages as a super admin (no errors); dashboard now shows 7-day visitors, guests, page views, title clicks, streams and downloads with a Traffic quick link. Removed leftover test data from the live database (87 `@example.com` test accounts, two Real-Upload drafts, and the published "E2E Paid Film" that was visible to the public); only the two real accounts remain. Note: the database test suite and e2e suites run against this same project and can leave such rows behind when interrupted.
 - Found while verifying on the live site: a client component on the code page (auto-submit field) made the browser hard-reload the sign-up page instead of showing the code step after the server action redirect (reproduced with `next start`; plain server-rendered field works, and so does no-JS). The auto-submit field was removed. Lesson: after any change to sign-in/sign-up pages, test against a production build (`next build && next start`) — the dev server hides this.
 
 ## Phase 35 — Native app feel on phones and tablets (web app) + app updates
+
 - Short screens: below 1024 px the title page and the account page become app-style tabs (title: Episodes/Details/Discussion/More like this; account: Profile/Alerts/Security/Plan & data) with a sticky pill bar; desktop still shows everything, and without JavaScript everything stays visible (`SectionTabs`, `data-tabpane`). The footer collapses to one "About & legal" row on phones/tablets (the tab bar no longer covers it).
 - Bottom tab bar restyled (glass, pill highlight on the active tab, larger targets, up to tablet width). Header: notification bell with unread count on every screen size; My List link moved to the tab bar on phones.
 - Notifications: inbox grouped Today/Earlier, unread dots, tapping opens the title; staff publishing a title now creates a "New on Shomerr: …" notification for every account (`notify_new_title`, service role only; honours the in-app Announcements preference) and push for subscribers (pref-aware). Web manifest shortcuts: Search, My List, Notifications.
@@ -382,6 +398,7 @@
 - Not verified: the Expo app was only typechecked (no device/emulator here, and store builds need EAS); real pushes to phones need the VAPID keys (web) and an EAS project id (app).
 
 ## Phase 36 — Mobile behaviour upgrade
+
 - Found by auditing 8 pages at 390 px: the phone **Search tab had no search box** (the header box only exists from 1280 px up) → the search page now has its own sticky rounded search field below that width (auto-focused when empty). Rail arrow buttons squashed the "See all" link into three lines → arrows now only for mouse/keyboard (touch swipes), "See all" no longer wraps. FAQ rows were 24 px tall → 44 px.
 - Shorter screens: in the installed app (standalone) the marketing sections (benefits, install, FAQ) are hidden; in the browser the benefits became a swipeable strip; tighter spacing between rails on phones.
 - Tab bar: tapping the tab you are on scrolls to top; it steps aside while the on-screen keyboard is open. Touch press feedback (cards dip, buttons fade), momentum rails.
@@ -390,12 +407,14 @@
 - E2E `phase36` (phone: no rail arrows/no squashed links/44 px FAQ rows/axe; tab bar hides with keyboard and scrolls to top; desktop keeps arrows).
 
 ## Phase 37 — Guest-first app, security pass, livelier UI
+
 - Expo app opens on the catalogue for everyone (no login screen). Sign-in is asked only when a visitor tries to stream, download, save to My List (title screen prompts with a "Sign in / Not now" dialog; watch/live/downloads redirect to sign-in as a safety net; the server already enforces this). Sign-in screen has "Continue as guest"; after signing in and picking a profile the app returns to where the visitor was. Me tab shows a join card for guests.
 - Security review: dependency audit (production) shows only 2 moderate advisories in Expo's build tooling (not shipped). Hardened `safeNext` (control characters such as tab/newline, which browsers strip, could turn `/\t/host` into `//host`). Rate limits were per serverless instance unless Redis is set → now a shared Postgres window (`rate_limit_hit`, service role only, table `rate_limits` RLS on, no client access); order: Redis → Postgres → in-memory. DB test `22-rate-limits`.
 - Livelier UI: sections below the fold glide in on scroll (respects reduced motion), the chosen reaction pops. Cameroon-minded: WhatsApp share button on desktop (phones use the native share sheet), and the player starts light (cap 480p) on slow/metered networks (`saveData`, 2G/3G).
 - Not done / open question for the owner: a "LinkedIn-style platform for locals in Cameroon" with courses, jobs and opportunities is a different product from Shomerr's streaming spec (and the owner earlier asked to drop the Acadexxa idea); not built without confirmation.
 
 ## Phase 38 — Social and local Shomerr, new bottom bar
+
 - Bottom bar (web, phones and tablets): Home · Explore · Community · My List · My Shomerr (Search moved to a header icon on phones/tablets; the Search page itself is unchanged). The bar slides away while scrolling down and returns on scroll up.
 - Community wall (`/community`, also a tab): testimonies, prayer requests, recommendations (optionally about a title) and questions; public to read, signed-in non-Kids profiles can post/react/delete their own (staff can delete any); no links, 10 posts/hour (app + database trigger `guard_community_post`, so the mobile app gets the same protection). Also shows "Latest discussions" (recent title comments across non-Kids titles). Tables `community_posts`, `post_likes` (RLS; public read only through `community_feed`, no account ids). DB test `23`, e2e `phase37`.
 - Local: `/api/track` now stores a coarse two-letter country from the hosting edge (`x-vercel-ip-country`; never IP or city); home and Community show "Popular in <country>" once at least 3 titles have clicks from ≥2 distinct visitors there (`popular_in_country`), otherwise the global Top 10 as before.
@@ -405,35 +424,55 @@
 - Not built: report/flag button and moderation queue for posts (staff can delete only).
 
 ## Fix — admin upload "Failed" with no reason
+
 - Cause (from Vercel logs): the admin tab was left open past the 8 h admin gate / emailed-2FA session; `POST /api/admin/upload/start` returned 403 FORBIDDEN while the page still looked signed in. R2 CORS/CSP verified fine.
 - `UploadCenter` now tells the cause apart (session expired, start failed, file could not reach storage, could not register, offline) and shows it in en/fr/ar; rows stay retryable.
 
 ## Easy publishing (no rights approval, no conversion)
+
 - Migration `relax_publishing`: publishing no longer needs an approved rights record or dual control; a film needs only a `ready` main video. Kids-safe titles still need the kids review. `run_maintenance` no longer unpublishes titles for missing rights. New `video_assets.delivery` (`hls` | `direct`).
 - Upload `complete` marks the uploaded original `ready` + `direct` (no queue, no transcoder). Playback gives the browser a 6 h signed R2 link to the original (`media-src` allows R2); titles with no approved/blocked rights record stream and download worldwide, a blocked record still denies.
 - Upload center: "publish as soon as uploaded" switch (default on) and a per-row Publish button (`/api/admin/upload/publish`). Title page: rights is now optional in the checklist; the dual-control override form is gone.
 - Trade-off: originals are served as is (no quality ladder, no DRM/encryption, no Data Saver cap); MP4 H.264/AAC is the safe format. The transcoder and the HLS path remain for later.
 
 ## Automatic cover images
+
 - Upload center grabs a still from each uploaded video in the browser (skips near-black frames), sends it to `/api/admin/upload/cover`, which makes the poster (2:3 smart crop) and backdrop (16:9) only where the title has none. An image uploaded by an admin is never replaced; uploading artwork on the title page still replaces.
 - Limits: needs a format the browser can decode (MP4/MOV; MKV varies; audio files get no frame). Titles uploaded before this change have no auto cover.
 
 ## Covers for every title + UI polish
+
 - `lib/cover.ts` `ensureCover`: poster + backdrop from a video frame, or a text-free brand placeholder when no frame exists. Publishing (title page, upload center, bulk path via `promoteOriginals`) guarantees a cover; admin images are never replaced. The upload center posts the cover before auto-publishing.
 - UI: desktop header no longer wraps (search box only from 2xl, icon below), plural plan strings ("1 profile"), full-width hero buttons on phones, calmer title-page backdrop so text stays readable.
 
 ## Download to device (web)
+
 - `GET /api/downloads/web?slug=&l=&e=`: signed-in + profile required (guests go to sign-in, then back), rate limited, then the same access decision as watching (plan/rental/purchase, kids/age, territory) plus the rights' `allow_download` (open when a title has no rights record). No plan download quota, no device registration (those stay for the app's offline licences). DRM titles refuse. On success it redirects to a 10-minute signed R2 link with `Content-Disposition: attachment` and the title as file name. Denials return to the title page with `?dl=<code>` and a translated message.
 - Title page: Download button for non-series titles and per-episode Download links; shown only when an uploaded original exists (`delivery = direct`). Titles that only have converted HLS files have no web download.
 
 ## Download button in the mobile app
+
 - The Expo title screen already has Download (and per-episode download). It now works for uploaded originals: `issueLicence` uses the same open rule as the web button (`authorizeSave`; no plan quota; 30-day licence), falling back to the plan-based offline rendition for titles without such a file. `/api/downloads/file/[id]?resolve=1` returns the signed storage link as JSON so the app downloads without forwarding its sign-in header to storage. Expo changes are typechecked only (no device run); a new app build is needed to ship them.
 
 ## Android build (EAS)
+
 - Expo project `@ztftech/shomer` (projectId in `app.config.ts`), env vars `EXPO_PUBLIC_SUPABASE_URL/ANON_KEY/API_URL` stored in EAS "production". `eas build --platform android --profile production-apk` produces an installable APK (keystore generated and kept by EAS; do not lose the Expo account).
 - Build fixes: react-native/react/expo pinned to the versions Expo SDK 58 expects (RN 0.89 broke `MainActivity`), Google Cast SDK pinned to 22.1.0 (23.x needs a newer Kotlin).
 - Not tested on a device. Store (AAB) build: profile `production-store`.
 
 ## APK download from the landing page
+
 - The Android button now downloads the app: `/api/app/android` redirects to a 10-minute signed link for `ANDROID_APK_KEY` (private R2 object `app/android/shomerr.apk`, saved as Shomerr.apk). Google Play (`NEXT_PUBLIC_PLAY_STORE_URL`) wins when set. `NEXT_PUBLIC_APK_SHA256` is shown on /download. To ship a new version: upload the new APK to the same key and update the SHA-256 env var.
 - Play Store bundle: `eas build --platform android --profile production-store` (AAB, `EXPO_PUBLIC_STORE_BUILD=true`: no purchase UI). Same EAS-held signing key as the APK. First Play submission is manual (Play Console app, store listing, content rating, data safety); `eas submit` later needs a Play service-account key.
+
+## Audit and batch 1 (31 December 2026)
+
+- Full inventory of what is missing, by priority: `docs/ROADMAP.md`. Work continues from there, batch by batch.
+- Series work end to end: episode video upload (wrong column fixed), publish/unpublish per episode, intro/credits times. A published episode's video cannot be deleted until the episode is unpublished.
+- Captions: upload .vtt or .srt per title/episode and language (`toVtt` in core, stored under `captions/` in the private bucket, served by `/api/playback/captions/<token>/<id>` to a live session of that title only). Human uploads go live at once; machine drafts still need approval.
+- Community safety (migration `community_safety`): report, block, hide after three reporters, Admin > Moderation (audited). Web and Expo app. Title comments now have the same database guards as wall posts. DB test `24`.
+- Password reset sends the 6-digit code through Resend, then opens the new-password page.
+- Fixed: the service worker reloaded the page on every first visit (this was also the unexplained reload in Phase 34). Fixed: `account/loading.tsx` made Next drop the redirect after a form on slow connections, so do not add a `loading.tsx` to a route that has server-action forms.
+- Submit buttons show a spinner and ignore a second tap.
+- E2E `series-safety` (run against `next start` with `E2E_PORT=3004 REAL_UPLOAD=1` for the storage part).
+- Not verified: the Expo report/block screen on a device (typechecked only); the next app build must include it before the Play submission.

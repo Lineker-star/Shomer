@@ -163,11 +163,6 @@ export async function SiteHeader({ locale }: { locale: string }) {
               </Link>
               <Link
                 href="/notifications"
-                aria-label={
-                  unread > 0
-                    ? `${t("Nav.notifications")} (${unread > 99 ? "99+" : unread})`
-                    : t("Nav.notifications")
-                }
                 className="relative inline-flex size-11 items-center justify-center rounded-md text-text-2 hover:text-text"
               >
                 <svg
@@ -184,11 +179,9 @@ export async function SiteHeader({ locale }: { locale: string }) {
                   <path d="M6 9a6 6 0 1 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9z" />
                   <path d="M10 20a2 2 0 0 0 4 0" />
                 </svg>
+                <span className="sr-only">{t("Nav.notifications")}</span>
                 {unread > 0 ? (
-                  <span
-                    aria-hidden
-                    className="absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.625rem] font-bold leading-4 text-bg"
-                  >
+                  <span className="absolute end-1 top-1 grid min-w-4 place-items-center rounded-full bg-primary px-1 text-[0.625rem] font-bold leading-4 text-bg">
                     {unread > 99 ? "99+" : unread}
                   </span>
                 ) : null}

@@ -77,3 +77,28 @@ export async function setLiked(postId: string, profileId: string, liked: boolean
 export async function deletePost(id: string): Promise<void> {
   await supabase.from("community_posts").delete().eq("id", id);
 }
+
+export const REPORT_REASONS = [
+  "spam",
+  "abuse",
+  "hate",
+  "sexual",
+  "false_teaching",
+  "other",
+] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** Both return true when it worked. The author is never told and their account id is never sent to the app. */
+export async function reportPost(id: string, reason: ReportReason): Promise<boolean> {
+  const { error } = await supabase.rpc("report_content", {
+    p_kind: "post",
+    p_id: id,
+    p_reason: reason,
+  });
+  return !error;
+}
+
+export async function blockAuthor(postId: string): Promise<boolean> {
+  const { error } = await supabase.rpc("block_author", { p_kind: "post", p_id: postId });
+  return !error;
+}

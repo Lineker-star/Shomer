@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { Avatar } from "@/components/Avatar";
 import { Notice, SubmitButton } from "@/components/forms";
+import { SafetyMenu, SafetyNotice } from "@/components/SafetyMenu";
 import { Link } from "@/i18n/navigation";
 import { deleteCommentAction, likeCommentAction, postCommentAction } from "@/lib/actions/community";
 import { publicClient } from "@/lib/supabase";
@@ -52,6 +53,7 @@ export async function Comments({
       <h2 id="discussion-h" className="text-fluid-lg font-semibold">
         {t("title")}
       </h2>
+      <SafetyNotice locale={locale} {...(status ? { status } : {})} />
       {note ? <Notice tone="error">{note}</Notice> : null}
       {status === "ok" ? <Notice tone="success">{t("posted")}</Notice> : null}
       {!signedIn ? (
@@ -138,6 +140,9 @@ export async function Comments({
                       {t("delete")}
                     </button>
                   </form>
+                ) : null}
+                {signedIn && profileId && !isKids && !c.mine ? (
+                  <SafetyMenu locale={locale} kind="comment" id={c.id} slug={slug} />
                 ) : null}
               </div>
             </li>

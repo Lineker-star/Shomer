@@ -5,6 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Avatar } from "@/components/Avatar";
 import { CatalogRail } from "@/components/CatalogRail";
 import { Notice, SubmitButton } from "@/components/forms";
+import { SafetyMenu, SafetyNotice } from "@/components/SafetyMenu";
 import { Link } from "@/i18n/navigation";
 import { deleteWallAction, likeWallAction, postWallAction } from "@/lib/actions/community";
 import { getMyRoles } from "@/lib/admin/ctx";
@@ -96,6 +97,7 @@ export default async function CommunityPage({ params, searchParams }: Props) {
         locale={locale}
       />
 
+      <SafetyNotice locale={locale} {...(status ? { status } : {})} />
       {note ? <Notice tone="error">{note}</Notice> : null}
       {status === "ok" ? <Notice tone="success">{t("posted")}</Notice> : null}
 
@@ -223,7 +225,7 @@ export default async function CommunityPage({ params, searchParams }: Props) {
                     🎬 {t("about")}: {p.title_name}
                   </Link>
                 ) : null}
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {session && profile ? (
                     <form action={likeWallAction}>
                       <input type="hidden" name="locale" value={locale} />
@@ -255,6 +257,9 @@ export default async function CommunityPage({ params, searchParams }: Props) {
                         {t("remove")}
                       </button>
                     </form>
+                  ) : null}
+                  {session && profile && !p.mine ? (
+                    <SafetyMenu locale={locale} kind="post" id={p.id} />
                   ) : null}
                 </div>
               </li>

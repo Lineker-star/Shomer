@@ -117,7 +117,7 @@ test.describe.serial("profiles, Kids mode and account", () => {
     await axe(page);
 
     const res = await page.request.post("/api/me/export", {
-      headers: { origin: "http://localhost:3100" },
+      headers: { origin: `http://localhost:${process.env.E2E_PORT ?? 3100}` },
     });
     expect(res.status()).toBe(200);
     const body = await res.json();
@@ -177,7 +177,10 @@ test.describe.serial("profiles, Kids mode and account", () => {
     await page.getByLabel("Parental PIN").first().fill("2580");
     await page.getByRole("button", { name: "Unlock" }).click();
     await expect(page).toHaveURL(/\/en$/);
-    await expect(page.getByRole("searchbox")).toBeVisible();
+    // The search box needs a very wide header; at this width search is an icon link.
+    await expect(
+      page.getByRole("banner").locator(`a[href$="/search"]:visible`).first(),
+    ).toBeVisible();
   });
 
   test("five wrong PINs lock the PIN, even for the right one", async ({ page }) => {

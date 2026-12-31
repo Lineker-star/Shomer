@@ -10,6 +10,10 @@ import {
   addMockSubtitlesAction,
   addMockVideoAction,
   deleteAssetAction,
+  deleteSubtitleAction,
+  saveEpisodeMarkersAction,
+  setEpisodeStatusAction,
+  uploadSubtitleAction,
   retryAssetAction,
   reviewSubtitleAction,
   addRightsAction,
@@ -22,6 +26,7 @@ import {
   uploadArtworkAction,
 } from "@/lib/admin/actions";
 import { requireAdmin } from "@/lib/admin/ctx";
+import { CAPTION_LOCALES } from "@/lib/caption-locales";
 import { publicArtworkUrl } from "@/lib/admin/artwork";
 import { getEnv } from "@/env";
 import { Link } from "@/i18n/navigation";
@@ -74,7 +79,9 @@ export default async function AdminTitle({ params, searchParams }: Props) {
         .order("created_at", { ascending: false }),
       db
         .from("series_seasons")
-        .select("id,number,episodes(id,number,episode_translations(locale,title))")
+        .select(
+          "id,number,episodes(id,number,status,intro_start_s,intro_end_s,credits_start_s,episode_translations(locale,title))",
+        )
         .eq("series_title_id", id)
         .order("number"),
     ]);
@@ -550,14 +557,75 @@ export default async function AdminTitle({ params, searchParams }: Props) {
           {(seasons.data ?? []).map((s) => (
             <div key={s.id} className="grid gap-2 rounded-md border border-border p-3">
               <h3 className="font-medium">{t("titles.season", { number: s.number })}</h3>
-              <ul className="text-sm text-text-2">
+              <ul className="grid gap-2 text-sm">
                 {[...s.episodes]
                   .sort((a, b) => a.number - b.number)
                   .map((e) => (
-                    <li key={e.id}>
-                      {e.number}.{" "}
-                      {e.episode_translations.find((x) => x.locale === locale)?.title ??
-                        e.episode_translations[0]?.title}
+                    <li
+                      key={e.id}
+                      className="grid gap-2 border-b border-border pb-2 last:border-0 last:pb-0"
+                    >
+                      <div className="flex flex-wrap items-center gap-3">
+                        <span className="min-w-0 flex-1">
+                          {e.number}.{" "}
+                          {e.episode_translations.find((x) => x.locale === locale)?.title ??
+                            e.episode_translations[0]?.title}
+                        </span>
+                        <span className="text-text-2">{t(`titles.statusLabels.${e.status}`)}</span>
+                        {canWrite ? (
+                          <form action={setEpisodeStatusAction}>
+                            <input type="hidden" name="locale" value={locale} />
+                            <input type="hidden" name="id" value={id} />
+                            <input type="hidden" name="episodeId" value={e.id} />
+                            <input
+                              type="hidden"
+                              name="status"
+                              value={e.status === "published" ? "unpublished" : "published"}
+                            />
+                            <SubmitButton variant="secondary">
+                              {e.status === "published"
+                                ? t("titles.unpublishEpisode")
+                                : t("titles.publishEpisode")}
+                            </SubmitButton>
+                          </form>
+                        ) : null}
+                      </div>
+                      {canWrite ? (
+                        <details>
+                          <summary className="inline-flex min-h-11 cursor-pointer items-center text-primary">
+                            {t("titles.markers")}
+                          </summary>
+                          <form
+                            action={saveEpisodeMarkersAction}
+                            className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto] sm:items-end"
+                          >
+                            <input type="hidden" name="locale" value={locale} />
+                            <input type="hidden" name="id" value={id} />
+                            <input type="hidden" name="episodeId" value={e.id} />
+                            {(
+                              [
+                                ["introStart", e.intro_start_s],
+                                ["introEnd", e.intro_end_s],
+                                ["creditsStart", e.credits_start_s],
+                              ] as const
+                            ).map(([k, v]) => (
+                              <div key={k}>
+                                <Label htmlFor={`${k}-${e.id}`}>{t(`titles.${k}`)}</Label>
+                                <input
+                                  id={`${k}-${e.id}`}
+                                  name={k}
+                                  type="number"
+                                  min={0}
+                                  max={36000}
+                                  defaultValue={v ?? ""}
+                                  className={input}
+                                />
+                              </div>
+                            ))}
+                            <SubmitButton variant="secondary">{t("common.save")}</SubmitButton>
+                          </form>
+                        </details>
+                      ) : null}
                     </li>
                   ))}
               </ul>
@@ -712,10 +780,59 @@ export default async function AdminTitle({ params, searchParams }: Props) {
                           </button>
                         </form>
                       ) : null}
+                      {canTranslate ? (
+                        <form action={deleteSubtitleAction}>
+                          <input type="hidden" name="locale" value={locale} />
+                          <input type="hidden" name="id" value={id} />
+                          <input type="hidden" name="subId" value={x.id} />
+                          <button className="min-h-11 px-2 text-danger">
+                            {t("video.deleteSubs")}
+                          </button>
+                        </form>
+                      ) : null}
                     </li>
                   ))}
                 </ul>
               )}
+              {canTranslate ? (
+                <form
+                  action={uploadSubtitleAction}
+                  className="grid gap-2 sm:grid-cols-[12rem_1fr_auto] sm:items-end"
+                >
+                  <input type="hidden" name="locale" value={locale} />
+                  <input type="hidden" name="id" value={id} />
+                  {sc.episodeId ? (
+                    <input type="hidden" name="episodeId" value={sc.episodeId} />
+                  ) : null}
+                  <div>
+                    <Label htmlFor={`cl-${sc.key}`}>{t("video.subsLanguage")}</Label>
+                    <select
+                      id={`cl-${sc.key}`}
+                      name="lang"
+                      defaultValue={title.original_locale}
+                      className={input}
+                    >
+                      {CAPTION_LOCALES.map((l) => (
+                        <option key={l} value={l}>
+                          {new Intl.DisplayNames([locale], { type: "language" }).of(l) ?? l}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <Label htmlFor={`cf-${sc.key}`}>{t("video.subsFile")}</Label>
+                    <input
+                      id={`cf-${sc.key}`}
+                      name="file"
+                      type="file"
+                      accept=".vtt,.srt,text/vtt,application/x-subrip"
+                      required
+                      className={`${input} py-2`}
+                    />
+                  </div>
+                  <SubmitButton variant="secondary">{t("video.subsUpload")}</SubmitButton>
+                </form>
+              ) : null}
               {canTranslate && !isProd && subs.length === 0 ? (
                 <form action={addMockSubtitlesAction}>
                   <input type="hidden" name="locale" value={locale} />

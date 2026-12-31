@@ -17,13 +17,17 @@ import {
 import { Button, Loading, Message, s } from "../../src/components/ui";
 import { useAuth } from "../../src/lib/auth";
 import {
+  blockAuthor,
   createPost,
   deletePost,
   KINDS,
   listPosts,
+  REPORT_REASONS,
+  reportPost,
   setLiked,
   type Kind,
   type Post,
+  type ReportReason,
 } from "../../src/lib/community";
 import { useSignInGate } from "../../src/lib/gate";
 import { locale, t } from "../../src/lib/i18n";
@@ -47,6 +51,7 @@ export default function Community() {
   const [draft, setDraft] = useState("");
   const [draftKind, setDraftKind] = useState<Kind>("testimony");
   const [busy, setBusy] = useState(false);
+  const [menuFor, setMenuFor] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -93,6 +98,27 @@ export default function Community() {
         : cur,
     );
     await setLiked(p.id, profile.id, !p.liked).catch(() => undefined);
+  }
+
+  async function report(p: Post, reason: ReportReason) {
+    setMenuFor(null);
+    Alert.alert(t((await reportPost(p.id, reason)) ? "safetyReported" : "safetyError"));
+  }
+
+  function block(p: Post) {
+    Alert.alert(t("safetyBlock"), t("safetyBlockHint"), [
+      { text: t("cancel"), style: "cancel" },
+      {
+        text: t("safetyBlock"),
+        style: "destructive",
+        onPress: () =>
+          void blockAuthor(p.id).then((ok) => {
+            setMenuFor(null);
+            Alert.alert(t(ok ? "safetyBlocked" : "safetyError"));
+            return ok ? load() : undefined;
+          }),
+      },
+    ]);
   }
 
   if (profile?.isKids) return <Message title={t("communityKids")} />;
@@ -293,8 +319,47 @@ export default function Community() {
                 >
                   <Text style={{ color: c.danger }}>{t("delete")}</Text>
                 </Pressable>
-              ) : null}
+              ) : (
+                <Pressable
+                  onPress={() => {
+                    if (gate(t("signInToPost")))
+                      setMenuFor((cur) => (cur === item.id ? null : item.id));
+                  }}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: menuFor === item.id }}
+                  style={{
+                    marginStart: "auto",
+                    minHeight: 44,
+                    justifyContent: "center",
+                    paddingHorizontal: 8,
+                  }}
+                >
+                  <Text style={{ color: c.muted }}>{t("safetyMenu")}</Text>
+                </Pressable>
+              )}
             </View>
+            {menuFor === item.id ? (
+              <View style={{ gap: 4, padding: 12, borderRadius: 12, backgroundColor: c.surface2 }}>
+                <Text style={{ color: c.text2 }}>{t("safetyWhy")}</Text>
+                {REPORT_REASONS.map((r) => (
+                  <Pressable
+                    key={r}
+                    accessibilityRole="button"
+                    onPress={() => void report(item, r)}
+                    style={{ minHeight: 44, justifyContent: "center" }}
+                  >
+                    <Text style={{ color: c.text }}>{t(`reason_${r}`)}</Text>
+                  </Pressable>
+                ))}
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => block(item)}
+                  style={{ minHeight: 44, justifyContent: "center" }}
+                >
+                  <Text style={{ color: c.danger }}>{t("safetyBlock")}</Text>
+                </Pressable>
+              </View>
+            ) : null}
           </View>
         )}
       />
