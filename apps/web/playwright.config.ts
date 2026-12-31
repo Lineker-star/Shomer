@@ -18,10 +18,13 @@ export default defineConfig({
     trace: "retain-on-failure",
   },
   webServer: {
-    command: `pnpm exec next dev -p ${port}`,
+    // CI tests the production build: faster per page, and what visitors get.
+    command: process.env.CI
+      ? `pnpm exec next build && pnpm exec next start -p ${port}`
+      : `pnpm exec next dev -p ${port}`,
     url: `http://localhost:${port}/en`,
     reuseExistingServer: !process.env.CI,
-    timeout: 180_000,
+    timeout: process.env.CI ? 600_000 : 180_000,
     env: {
       APP_ENV: "development",
       E2E_NO_RATELIMIT: "1",
@@ -30,6 +33,7 @@ export default defineConfig({
       ADMIN_EMAIL_2FA: "",
       // Tests must not write to the real R2 buckets: uploads fall back to Supabase Storage.
       R2_ACCOUNT_ID: "",
+      NEXT_PUBLIC_APP_URL: `http://localhost:${port}`,
       VIDEO_PROVIDER: "mock",
       CRON_SECRET: "e2e-cron-secret-0123456789abcdef",
     },

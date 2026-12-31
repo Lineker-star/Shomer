@@ -76,18 +76,23 @@ export function LiveChat({ slug, labels }: { slug: string; labels: ChatLabels })
     if (!text.trim() || busy) return;
     setBusy(true);
     setErr(null);
+    // Cleared now, not when the server answers: by then the viewer may be typing the next message.
+    const sent = text;
+    const restore = () => setText((now) => now || sent);
+    setText("");
     try {
       const r = await fetch("/api/live/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ slug, text }),
+        body: JSON.stringify({ slug, text: sent }),
       });
-      if (r.ok) setText("");
-      else {
+      if (!r.ok) {
+        restore();
         const j = (await r.json().catch(() => ({}))) as { error?: { code?: string } };
         setErr(labels.errors[j.error?.code ?? ""] ?? labels.errors.generic ?? "");
       }
     } catch {
+      restore();
       setErr(labels.offline);
     } finally {
       setBusy(false);

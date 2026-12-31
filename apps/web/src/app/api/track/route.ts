@@ -2,7 +2,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, apiOk, readJson, sameOrigin } from "@/lib/api";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
-import { getSession } from "@/lib/session";
+import { getActiveProfile, getSession } from "@/lib/session";
 import { adminClient } from "@/lib/supabase-server";
 
 const body = z.object({
@@ -31,6 +31,8 @@ export async function POST(req: NextRequest) {
   const db = adminClient();
   if (!db) return apiOk({});
   const session = await getSession();
+  // Kids profiles are never part of audience statistics (SPEC, children's privacy).
+  if (session && (await getActiveProfile())?.isKids) return apiOk({});
   // Coarse country from the hosting edge (two letters). Never an IP address or a city.
   const cc = req.headers.get("x-vercel-ip-country") ?? "";
   await db.from("analytics_events").insert({

@@ -250,7 +250,8 @@
     "signInLater": "Accounts arrive in a later phase",
     "download": "Get the app",
     "mobileNav": "Main tabs",
-    "refreshing": "Refreshing…"
+    "refreshing": "Refreshing…",
+    "communityGuidelines": "Community guidelines"
   },
   "Rails": {
     "featured": "Featured",
@@ -386,43 +387,7 @@
     }
   },
   "Legal": {
-    "draftNotice": "DRAFT — this text is a placeholder pending legal review. It is not final terms or advice.",
-    "about": {
-      "title": "About Shomerr",
-      "body": "Shomerr is a Christian streaming platform: films, series, kids’ cartoons and worship music from Africa and around the world. We publish only content whose rights we have verified."
-    },
-    "contact": {
-      "title": "Contact",
-      "body": "A contact form and support address will be published here before launch."
-    },
-    "help": {
-      "title": "Help",
-      "body": "Help articles will be published here before launch. For now, see the questions on the home page."
-    },
-    "terms": {
-      "title": "Terms of use",
-      "body": "The terms of use will be published here after legal review."
-    },
-    "privacy": {
-      "title": "Privacy",
-      "body": "The privacy notice will be published here after legal review. Shomerr collects only the data it needs."
-    },
-    "kids-privacy": {
-      "title": "Kids privacy",
-      "body": "The children’s privacy notice will be published here after legal review. Kids profiles are not tracked for analytics."
-    },
-    "content-policy": {
-      "title": "Content policy",
-      "body": "Shomerr carries Christian-themed content only. Every title needs verified rights, and kids titles need a safety review before publication."
-    },
-    "takedown": {
-      "title": "Rights and takedown",
-      "body": "A rights contact and takedown procedure will be published here before launch."
-    },
-    "refund": {
-      "title": "Refund policy",
-      "body": "The refund policy will be published here after legal review, before payments open."
-    }
+    "draftNotice": "DRAFT — this text awaits legal review. It is not final terms or advice."
   },
   "Install": {
     "title": "Install Shomerr",
@@ -1057,7 +1022,7 @@
       "uploading": "Uploading",
       "cancel": "Cancel",
       "queuedNote": "Uploaded. The video is ready to publish.",
-      "uploadFailed": "The upload failed. Check the file type and your connection, then try again.",
+      "uploadFailed": "The file could not reach storage. What was already sent is kept: check your connection and press Retry, or choose the same file again later, and it continues where it stopped.",
       "processingNote": "Converting to streaming quality. Larger films take longer; refresh to see progress.",
       "retry": "Retry conversion",
       "deleteVideo": "Delete video",
@@ -1065,7 +1030,9 @@
       "subsFile": "Caption file (.vtt or .srt)",
       "subsUpload": "Upload captions",
       "subsUploaded": "Captions uploaded. Viewers can use them now.",
-      "deleteSubs": "Delete captions"
+      "deleteSubs": "Delete captions",
+      "waitingForConnection": "Connection lost. Waiting to continue:",
+      "continuing": "Continuing the earlier upload:"
     },
     "finance": {
       "plans": "Plans and prices",
@@ -1292,7 +1259,7 @@
       "empty": "No files yet.",
       "errSession": "Your admin session has expired (it lasts 8 hours). Reload the page, open your secret admin link, sign in and confirm the emailed code, then press Retry.",
       "errStart": "The server could not start this upload. Wait a moment and press Retry.",
-      "errUpload": "The file could not reach storage. Check your connection and press Retry (large files need a steady connection).",
+      "errUpload": "The file could not reach storage. What was already sent is kept: check your connection and press Retry, or choose the same file again later, and it continues where it stopped.",
       "errComplete": "The file uploaded but could not be registered. Press Retry.",
       "errOffline": "You are offline. Reconnect and press Retry.",
       "autoPublish": "Publish each title as soon as its upload finishes",
@@ -1300,7 +1267,9 @@
       "published": "Published",
       "publishFailed": "Could not publish. Try again or open the title.",
       "kidsFirst": "Uploaded. Kids titles need the kids review before publishing.",
-      "coverDone": "Cover image created from the video"
+      "coverDone": "Cover image created from the video",
+      "waitingForConnection": "Connection lost. Waiting to continue:",
+      "willContinue": "Unfinished upload found: continues where it stopped"
     },
     "verify": {
       "title": "Confirm it is you",

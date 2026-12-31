@@ -12,7 +12,7 @@ const host = process.env.APP_LINK_HOST ?? "shomerr.site";
 const config: ExpoConfig = {
   name: "Shomerr",
   slug: "shomer",
-  version: "0.1.0",
+  version: "0.2.0",
   scheme: "shomer",
   orientation: "default",
   userInterfaceStyle: "light",
@@ -31,7 +31,6 @@ const config: ExpoConfig = {
   },
   android: {
     package: "app.shomer.mobile",
-    versionCode: 1,
     adaptiveIcon: { foregroundImage: "./assets/adaptive-icon.png", backgroundColor: "#FFFFFF" },
     permissions: ["POST_NOTIFICATIONS"],
     // Release builds must never allow cleartext traffic; the dev client does.

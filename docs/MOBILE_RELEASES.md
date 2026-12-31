@@ -65,3 +65,11 @@ Upload the signed APK to the private R2 bucket or GitHub Releases, set `NEXT_PUB
 ## iOS (R3)
 
 Not built or run yet. Prerequisites: Apple Developer Program account, the app created in App Store Connect, `APP_LINK_HOST` and `APPLE_TEAM_ID` set. Then `eas build -p ios --profile production-ios-store` and `eas submit -p ios --profile production-ios-store`. The config enables background audio and universal links; Chromecast/AirPlay need a development or release build (they do not work in Expo Go). The store build keeps the reader-app rule: no purchase UI inside the app. Test on a real iPhone: playback, background audio, AirPlay, Cast, universal links, push.
+
+## Publishing a new APK behind the install button
+
+1. Raise `version` in `apps/mobile/app.config.ts` (the version code rises by itself on EAS), build `production-apk` and `production-store`.
+2. Upload the APK to the masters bucket as `app/android/shomerr.apk` (keep the previous one as `shomerr-<version>.apk`).
+3. Put its version and SHA-256 in `apps/web/src/lib/app-release.ts`, commit and push. The old Vercel variable `NEXT_PUBLIC_APK_SHA256` is no longer read.
+
+Current release: 0.2.0, APK version code 2, store bundle version code 3 (31 December 2026).

@@ -31,6 +31,7 @@ export const LEGAL_SLUGS = [
   "privacy",
   "kids-privacy",
   "content-policy",
+  "community-guidelines",
   "takedown",
   "refund",
 ] as const;

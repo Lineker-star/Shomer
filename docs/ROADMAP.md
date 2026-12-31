@@ -17,6 +17,8 @@ Audit of 31 December 2026: SPEC.md compared with the code, the live site, the li
 | No intro/credits times in the admin                                                      | "Skip intro" never appeared on real episodes                                 | Fixed                                   |
 | Buttons gave no sign of working                                                          | Slow connections looked broken                                               | Fixed: spinner, second tap ignored      |
 
+Batch 2 also found and fixed: visit statistics were recorded on Kids profiles, although the site promises they are not.
+
 ## Needs the owner (code cannot solve these)
 
 | #   | Item                                                                                                         | Why it matters                                                   |
@@ -26,7 +28,7 @@ Audit of 31 December 2026: SPEC.md compared with the code, the live site, the li
 | O3  | **The GitHub repository is public**                                                                          | Anyone can read and copy the source. No secret files are tracked |
 | O4  | 35 of the 37 published titles are demo titles that play a test clip                                          | Visitors meet fake content; replace it before promoting the site |
 | O5  | No payment provider; all prices are placeholders                                                             | No income is possible                                            |
-| O6  | Legal pages are one-paragraph drafts                                                                         | Required by the stores and by payment providers                  |
+| O6  | Legal pages are drafts for a lawyer to review, with gaps to fill in                                          | Required by the stores and by payment providers                  |
 | O7  | Separate production database                                                                                 | Development, tests and live users share one database             |
 | O8  | `security.txt` still says `security@example.com`                                                             | Security reports reach nobody                                    |
 | O9  | Keys for Web Push, Turnstile, Sentry                                                                         | No browser push, no bot protection, no error alerts              |
@@ -36,11 +38,11 @@ Audit of 31 December 2026: SPEC.md compared with the code, the live site, the li
 
 ### Batch 2: reach and trust
 
-- [ ] Scheduled jobs on time: they run every 4 to 7 hours on GitHub instead of every 10 minutes, so reminders, push and payment checks are late (S)
-- [ ] CI is red on `main`: find the cause and make it green (S)
-- [ ] Full draft legal pages, plus community guidelines, for a lawyer to review (M)
-- [ ] The nine languages at 4 % (es, pt, de, ru, zh-Hans, zh-Hant, sw, hi, it) fall back to English. Translate the viewer screens, or hide them until ready (L)
-- [ ] Resumable upload: one dropped connection restarts a 2 GB file (M)
+- [x] Scheduled jobs on time: the database now calls the app every 5 minutes (GitHub stays as an hourly fallback)
+- [x] CI: outdated browser tests repaired, two shards on the production build; the header bug they revealed (sideways scroll in most languages) is fixed
+- [x] Full draft legal pages in English, French and Arabic, plus community guidelines. Items only the owner can supply are marked “To be completed”
+- [x] Viewer screens and the app translated into the nine remaining languages (machine drafts: a native speaker should review them). Admin and partner screens stay in English there
+- [x] Resumable upload: large files go up in 8 MB parts and continue after a lost connection, a reload or a restart
 
 ### Batch 3: catalogue management
 

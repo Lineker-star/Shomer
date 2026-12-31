@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { GetTheApp } from "@/components/GetTheApp";
 import { InstallSection } from "@/components/InstallSection";
+import { ANDROID_RELEASE } from "@/lib/app-release";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = { params: Promise<{ locale: string }> };
@@ -22,7 +23,7 @@ export default async function DownloadPage({ params }: Props) {
   const t = await getTranslations({ locale, namespace: "Download" });
   const { apk, play } = androidLinks();
   const store = https(process.env.NEXT_PUBLIC_APP_STORE_URL);
-  const sha = process.env.NEXT_PUBLIC_APK_SHA256?.trim();
+  const sha = ANDROID_RELEASE.sha256;
   const btn =
     "btn-vivid inline-flex min-h-12 items-center justify-center rounded-full px-6 font-semibold";
   const none = !apk && !play && !store;

@@ -22,7 +22,7 @@ test("guests can look but not interact, stream or download", async ({ page }) =>
   await page.goto("/en/watch/demo-harvest-of-grace");
   await expect(page).toHaveURL(/sign-in/);
   const dl = await page.request.post("/api/downloads/licences", {
-    headers: { origin: "http://localhost:3100" },
+    headers: { origin: `http://localhost:${process.env.E2E_PORT ?? 3100}` },
     data: { slug: "demo-harvest-of-grace" },
   });
   expect(dl.status()).toBe(401);
@@ -77,7 +77,7 @@ test.describe("members and statistics", () => {
 
   test("traffic is counted and shown to analysts", async ({ page }) => {
     test.setTimeout(180_000);
-    const origin = "http://localhost:3100";
+    const origin = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
     const visitor = "e2e0000000000000";
     const post = (kind: string, title?: string) =>
       page.request.post("/api/track", {

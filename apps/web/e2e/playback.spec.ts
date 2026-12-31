@@ -16,7 +16,7 @@ const secret = () =>
   createHash("sha256")
     .update(`shomer-dev-playback:${process.env.SUPABASE_SERVICE_ROLE_KEY}`)
     .digest("hex");
-const ORIGIN = "http://localhost:3100";
+const ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 const json = { "Content-Type": "application/json", Origin: ORIGIN };
 
 test.describe("playback", () => {

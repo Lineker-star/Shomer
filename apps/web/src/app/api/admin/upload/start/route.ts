@@ -3,6 +3,7 @@ import type { NextRequest } from "next/server";
 import { z } from "zod";
 import { apiError, apiOk, readJson, sameOrigin } from "@/lib/api";
 import { r2 } from "@/lib/r2";
+import { UPLOAD_PART_BYTES } from "@shomer/core";
 import { rateLimit } from "@/lib/ratelimit";
 import { getSession } from "@/lib/session";
 import {
@@ -123,7 +124,21 @@ export async function POST(req: NextRequest) {
     return apiError(500, "ERROR");
   }
   if (store) {
-    // Cloudflare R2: the browser uploads straight to the private masters bucket with a one-hour signed URL.
+    // Cloudflare R2: the browser uploads straight to the private masters bucket. Anything bigger than one part goes up in
+    // parts (signed by ../parts), so a dropped connection only repeats the part it interrupted.
+    if (b.size > UPLOAD_PART_BYTES) {
+      try {
+        await store.createUpload(path, b.contentType);
+      } catch (e) {
+        console.error("staff upload: multipart start failed", (e as Error).name);
+        await svc
+          .from("video_assets")
+          .update({ status: "failed", error: "storage refused the upload" })
+          .eq("id", asset.id);
+        return apiError(502, "STORAGE");
+      }
+      return apiOk({ titleId, slug, assetId: asset.id, path, multipart: true });
+    }
     const url = await store.presignPut(path, b.contentType);
     return apiOk({ titleId, slug, assetId: asset.id, path, url });
   }

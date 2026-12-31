@@ -53,7 +53,7 @@ test.describe("admin CMS", () => {
     await expect(page).toHaveURL(/\/en\/admin\/forbidden/);
   });
 
-  test("create → blocked → rights → dual control → publish → public + audit", async ({
+  test("create → blocked without video → rights → publish → public + audit", async ({
     browser,
   }) => {
     const ctxA = await browser.newContext();
@@ -69,21 +69,20 @@ test.describe("admin CMS", () => {
     titleId = pa.url().match(/titles\/([0-9a-f-]{36})/)![1]!;
 
     const list = pa.getByRole("list", { name: "Ready to publish?" });
-    await expect(list).toContainText("Rights approved — required before publishing");
-    await expect(list).toContainText("A converted video is ready — required before publishing");
+    await expect(list).toContainText("A video is ready — required before publishing");
+    await expect(list).toContainText("Rights approved — recommended");
 
-    // 2. Publishing is blocked in plain language (no rights yet).
+    // 2. Publishing is blocked in plain language (no video yet).
     await pa.getByRole("button", { name: "Publish", exact: true }).click();
     await expect(pa.locator("#admin-main").getByRole("alert")).toContainText(
-      /no approved rights record/,
+      /no video that is ready to play/,
     );
 
-    // 3. Seed a ready video (video assets are server-only writes), add rights with evidence, approve.
+    // 3. A rights record with evidence can be added and approved (optional since the owner removed the approval step).
     const { error } = await svc()
       .from("video_assets")
       .insert({ title_id: titleId, kind: "main", status: "ready", provider: "mock" });
     expect(error).toBeNull();
-
     await pa.getByLabel("Rights holder").fill("E2E Studio");
     await pa.getByLabel("Evidence file").setInputFiles({
       name: "licence.png",
@@ -92,36 +91,24 @@ test.describe("admin CMS", () => {
     });
     await pa.getByRole("button", { name: "Add rights record" }).click();
     await expect(pa).toHaveURL(/ok=/);
-
     await pa.goto("/en/admin/rights");
     const row = pa.getByRole("listitem").filter({ hasText: "E2E Film" });
     await row.getByRole("button", { name: "Approve" }).click();
     await expect(pa.locator("#admin-main").getByText("Rights approved.")).toBeVisible();
 
-    // 4. The approver cannot publish (dual control).
+    // 4. The same admin publishes; no second person is needed.
     await pa.goto(`/en/admin/titles/${titleId}`);
     await pa.getByRole("button", { name: "Publish", exact: true }).click();
-    await expect(pa.locator("#admin-main").getByRole("alert")).toContainText(
-      /different admin must publish/,
-    );
+    await expect(pa.locator("#admin-main").getByText("The title is now published.")).toBeVisible();
     await ctxA.close();
 
-    // 5. A different content admin publishes.
-    const ctxB = await browser.newContext();
-    const pb = await ctxB.newPage();
-    await pw(pb, b);
-    await pb.goto(`/en/admin/titles/${titleId}`);
-    await pb.getByRole("button", { name: "Publish", exact: true }).click();
-    await expect(pb.locator("#admin-main").getByText("The title is now published.")).toBeVisible();
-    await ctxB.close();
-
-    // 6. It appears on the public site.
+    // 5. It appears on the public site.
     const pub = await browser.newPage();
     await pub.goto(`/en/title/${slug}`);
     await expect(pub.getByRole("heading", { name: "E2E Film" }).first()).toBeVisible();
     await pub.close();
 
-    // 7. Publish, rights approval and the failed attempt are audited.
+    // 6. Publishing is audited.
     const { data: logs } = await svc()
       .from("admin_audit_logs")
       .select("action")

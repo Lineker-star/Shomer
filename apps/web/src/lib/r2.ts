@@ -1,11 +1,17 @@
 import "server-only";
 import {
+  AbortMultipartUploadCommand,
+  CompleteMultipartUploadCommand,
+  CreateMultipartUploadCommand,
   DeleteObjectsCommand,
   GetObjectCommand,
   HeadObjectCommand,
+  ListMultipartUploadsCommand,
   ListObjectsV2Command,
+  ListPartsCommand,
   PutObjectCommand,
   S3Client,
+  UploadPartCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -20,6 +26,8 @@ export function r2() {
     region: "auto",
     endpoint: `https://${account}.r2.cloudflarestorage.com`,
     credentials: { accessKeyId, secretAccessKey },
+    // Signed part URLs are used by the browser, which cannot add the SDK's optional checksums.
+    requestChecksumCalculation: "WHEN_REQUIRED",
   });
   const media = process.env.R2_BUCKET_MEDIA?.trim();
   const removeAll = async (bucket: string, prefix: string) => {
@@ -31,10 +39,70 @@ export function r2() {
       if (!l.IsTruncated) return;
     }
   };
+  /** The open multipart upload for exactly this key, if there is one. */
+  const openUpload = async (key: string): Promise<string | null> => {
+    const l = await client.send(new ListMultipartUploadsCommand({ Bucket: masters, Prefix: key }));
+    return (l.Uploads ?? []).find((u) => u.Key === key)?.UploadId ?? null;
+  };
+  const listParts = async (key: string, uploadId: string) => {
+    const parts: { n: number; size: number; etag: string }[] = [];
+    let marker: string | undefined;
+    for (;;) {
+      const l = await client.send(
+        new ListPartsCommand({
+          Bucket: masters,
+          Key: key,
+          UploadId: uploadId,
+          PartNumberMarker: marker,
+        }),
+      );
+      for (const p of l.Parts ?? [])
+        parts.push({ n: p.PartNumber!, size: Number(p.Size ?? 0), etag: p.ETag! });
+      if (!l.IsTruncated || !l.NextPartNumberMarker) return parts;
+      marker = l.NextPartNumberMarker;
+    }
+  };
+  const abortUpload = async (key: string) => {
+    const id = await openUpload(key);
+    if (id)
+      await client.send(
+        new AbortMultipartUploadCommand({ Bucket: masters, Key: key, UploadId: id }),
+      );
+  };
   return {
     masters,
+    openUpload,
+    listParts,
+    abortUpload,
+    createUpload: async (key: string, contentType: string) => {
+      await client.send(
+        new CreateMultipartUploadCommand({ Bucket: masters, Key: key, ContentType: contentType }),
+      );
+    },
+    presignPart: (key: string, uploadId: string, n: number) =>
+      getSignedUrl(
+        client,
+        new UploadPartCommand({ Bucket: masters, Key: key, UploadId: uploadId, PartNumber: n }),
+        { expiresIn: 3600 },
+      ),
+    /** Joins the uploaded parts into the final file. */
+    completeUpload: async (
+      key: string,
+      uploadId: string,
+      parts: { n: number; etag: string }[],
+    ): Promise<void> => {
+      await client.send(
+        new CompleteMultipartUploadCommand({
+          Bucket: masters,
+          Key: key,
+          UploadId: uploadId,
+          MultipartUpload: { Parts: parts.map((p) => ({ PartNumber: p.n, ETag: p.etag })) },
+        }),
+      );
+    },
     /** Removes one asset's original upload and its converted files (exact key / asset prefix only). */
     deleteAsset: async (masterKey: string | null, assetId: string) => {
+      if (masterKey) await abortUpload(masterKey);
       if (masterKey)
         await client.send(
           new DeleteObjectsCommand({ Bucket: masters, Delete: { Objects: [{ Key: masterKey }] } }),

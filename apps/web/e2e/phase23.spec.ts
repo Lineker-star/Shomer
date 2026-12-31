@@ -46,6 +46,11 @@ test.describe("ratings and New & Popular", () => {
     );
 
     await page.getByRole("button", { name: "I like this" }).click();
+    await expect(page.getByRole("button", { name: "I like this" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    await page.waitForLoadState("networkidle");
     await page.goto("/en/my-list");
     await expect(page.getByRole("heading", { name: "Titles you liked" })).toBeVisible();
 

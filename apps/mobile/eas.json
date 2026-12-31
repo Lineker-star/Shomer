@@ -24,7 +24,8 @@
       "env": {
         "EXPO_PUBLIC_STORE_BUILD": "false"
       },
-      "environment": "production"
+      "environment": "production",
+      "autoIncrement": true
     },
     "production-store": {
       "android": {
@@ -33,7 +34,8 @@
       "env": {
         "EXPO_PUBLIC_STORE_BUILD": "true"
       },
-      "environment": "production"
+      "environment": "production",
+      "autoIncrement": true
     },
     "production-ios-store": {
       "ios": {},

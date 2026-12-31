@@ -90,7 +90,7 @@ describe("promo codes", () => {
     expect((await quote("NOPE", buyer.id)).error?.message).toBe("PROMO_INVALID");
     const old = await promo({
       percent_off: 10,
-      expires_at: new Date(Date.now() - 1000).toISOString(),
+      expires_at: new Date(Date.now() - 3_600_000).toISOString(),
     });
     expect((await quote(old.code, buyer.id)).error?.message).toBe("PROMO_EXPIRED");
     const other = await promo({ percent_off: 10, plan_id: groupPlan });

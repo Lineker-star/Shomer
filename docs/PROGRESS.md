@@ -476,3 +476,12 @@
 - Submit buttons show a spinner and ignore a second tap.
 - E2E `series-safety` (run against `next start` with `E2E_PORT=3004 REAL_UPLOAD=1` for the storage part).
 - Not verified: the Expo report/block screen on a device (typechecked only); the next app build must include it before the Play submission.
+
+## Batch 2 of the roadmap (31 December 2026)
+
+- [x] Resumable multipart uploads in the upload center and on title/episode pages (`e2e/resumable-upload.spec.ts`: offline, reload, continue, exact size)
+- [x] Scheduled jobs every 5 minutes from the database (`packages/db/tests/25-cron-tickets.test.ts`)
+- [x] Nine languages: all viewer screens and the app
+- [x] Legal drafts (en, fr, ar) and community guidelines
+- [x] Kids profiles excluded from visit statistics
+- [x] Android 0.2.0 with report/block and the new languages; version codes now increase with every EAS build

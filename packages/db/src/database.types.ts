@@ -593,6 +593,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      cron_tickets: {
+        Row: {
+          created_at: string;
+          token_hash: string;
+          used_at: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          token_hash: string;
+          used_at?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          token_hash?: string;
+          used_at?: string | null;
+        };
+        Relationships: [];
+      };
       devices: {
         Row: {
           account_id: string;
@@ -3457,6 +3476,10 @@ export type Database = {
       };
       billing_maintenance: { Args: { p_grace_days?: number }; Returns: Json };
       block_author: { Args: { p_id: string; p_kind: string }; Returns: string };
+      call_app_maintenance: {
+        Args: Record<PropertyKey, never>;
+        Returns: undefined;
+      };
       check_login_code: {
         Args: { p_email: string; p_hash: string };
         Returns: string;
@@ -3750,6 +3773,7 @@ export type Database = {
       };
       title_has_valid_rights: { Args: { p_title_id: string }; Returns: boolean };
       title_visible: { Args: { tid: string }; Returns: boolean };
+      use_cron_ticket: { Args: { p_token: string }; Returns: boolean };
     };
     Enums: {
       access_action: "view_metadata" | "stream" | "download" | "trailer" | "audio_only";

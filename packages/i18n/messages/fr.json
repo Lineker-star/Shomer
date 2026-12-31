@@ -250,7 +250,8 @@
     "signInLater": "Les comptes arrivent dans une prochaine phase",
     "download": "Obtenir l’application",
     "mobileNav": "Onglets principaux",
-    "refreshing": "Actualisation…"
+    "refreshing": "Actualisation…",
+    "communityGuidelines": "Règles de la communauté"
   },
   "Rails": {
     "featured": "À la une",
@@ -386,43 +387,7 @@
     }
   },
   "Legal": {
-    "draftNotice": "BROUILLON — ce texte est un emplacement en attente de validation juridique. Ce ne sont ni des conditions définitives ni un avis juridique.",
-    "about": {
-      "title": "À propos de Shomerr",
-      "body": "Shomerr est une plateforme de streaming chrétienne : films, séries, dessins animés et musiques de louange d’Afrique et du monde entier. Nous ne publions que des contenus dont les droits sont vérifiés."
-    },
-    "contact": {
-      "title": "Contact",
-      "body": "Un formulaire de contact et une adresse d’assistance seront publiés ici avant le lancement."
-    },
-    "help": {
-      "title": "Aide",
-      "body": "Des articles d’aide seront publiés ici avant le lancement. En attendant, consultez les questions de la page d’accueil."
-    },
-    "terms": {
-      "title": "Conditions d’utilisation",
-      "body": "Les conditions d’utilisation seront publiées ici après validation juridique."
-    },
-    "privacy": {
-      "title": "Confidentialité",
-      "body": "L’avis de confidentialité sera publié ici après validation juridique. Shomerr ne collecte que les données nécessaires."
-    },
-    "kids-privacy": {
-      "title": "Confidentialité des enfants",
-      "body": "L’avis de confidentialité pour les enfants sera publié ici après validation juridique. Les profils enfants ne sont pas suivis par les statistiques."
-    },
-    "content-policy": {
-      "title": "Politique de contenu",
-      "body": "Shomerr ne propose que des contenus à thématique chrétienne. Chaque titre exige des droits vérifiés, et les titres pour enfants passent une revue de sécurité avant publication."
-    },
-    "takedown": {
-      "title": "Droits et retrait",
-      "body": "Un contact pour les droits et une procédure de retrait seront publiés ici avant le lancement."
-    },
-    "refund": {
-      "title": "Politique de remboursement",
-      "body": "La politique de remboursement sera publiée ici après validation juridique, avant l’ouverture des paiements."
-    }
+    "draftNotice": "PROJET — ce texte attend une relecture juridique. Il ne s’agit ni de conditions définitives ni d’un conseil."
   },
   "Install": {
     "title": "Installer Shomerr",
@@ -1057,7 +1022,7 @@
       "uploading": "Téléversement",
       "cancel": "Annuler",
       "queuedNote": "Téléversement terminé. La vidéo est prête à être publiée.",
-      "uploadFailed": "Le téléversement a échoué. Vérifiez le type de fichier et votre connexion, puis réessayez.",
+      "uploadFailed": "Le fichier n’a pas pu atteindre le stockage. Ce qui a déjà été envoyé est conservé : vérifiez votre connexion et appuyez sur Réessayer, ou choisissez le même fichier plus tard, et l’envoi reprendra où il s’est arrêté.",
       "processingNote": "Conversion en qualité streaming. Les longs films prennent plus de temps ; actualisez pour voir l’avancement.",
       "retry": "Relancer la conversion",
       "deleteVideo": "Supprimer la vidéo",
@@ -1065,7 +1030,9 @@
       "subsFile": "Fichier de sous-titres (.vtt ou .srt)",
       "subsUpload": "Téléverser les sous-titres",
       "subsUploaded": "Sous-titres téléversés. Les spectateurs peuvent les utiliser dès maintenant.",
-      "deleteSubs": "Supprimer les sous-titres"
+      "deleteSubs": "Supprimer les sous-titres",
+      "waitingForConnection": "Connexion perdue. En attente de reprise :",
+      "continuing": "Reprise de l’envoi précédent :"
     },
     "finance": {
       "plans": "Offres et prix",
@@ -1292,7 +1259,7 @@
       "empty": "Aucun fichier pour l’instant.",
       "errSession": "Votre session admin a expiré (elle dure 8 heures). Rechargez la page, ouvrez votre lien admin secret, connectez-vous et confirmez le code reçu par e-mail, puis appuyez sur Réessayer.",
       "errStart": "Le serveur n’a pas pu démarrer ce téléversement. Patientez un instant et appuyez sur Réessayer.",
-      "errUpload": "Le fichier n’a pas atteint le stockage. Vérifiez votre connexion et appuyez sur Réessayer (les gros fichiers demandent une connexion stable).",
+      "errUpload": "Le fichier n’a pas pu atteindre le stockage. Ce qui a déjà été envoyé est conservé : vérifiez votre connexion et appuyez sur Réessayer, ou choisissez le même fichier plus tard, et l’envoi reprendra où il s’est arrêté.",
       "errComplete": "Le fichier est téléversé mais n’a pas pu être enregistré. Appuyez sur Réessayer.",
       "errOffline": "Vous êtes hors ligne. Reconnectez-vous et appuyez sur Réessayer.",
       "autoPublish": "Publier chaque titre dès la fin de son téléversement",
@@ -1300,7 +1267,9 @@
       "published": "Publié",
       "publishFailed": "Publication impossible. Réessayez ou ouvrez le titre.",
       "kidsFirst": "Téléversé. Les titres jeunesse doivent être validés avant publication.",
-      "coverDone": "Image de couverture créée à partir de la vidéo"
+      "coverDone": "Image de couverture créée à partir de la vidéo",
+      "waitingForConnection": "Connexion perdue. En attente de reprise :",
+      "willContinue": "Envoi inachevé trouvé : il reprendra où il s’est arrêté"
     },
     "verify": {
       "title": "Confirmez votre identité",

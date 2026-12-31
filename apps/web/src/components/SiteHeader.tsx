@@ -85,7 +85,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
   ] as { href: string; label: string }[];
   return (
     <header className="site-header brand-line-bottom sticky top-0 z-40 border-b border-border glass shadow-sm">
-      <div className="mx-auto flex max-w-7xl items-center gap-x-4 gap-y-3 px-4 py-2 lg:gap-x-6 lg:py-3">
+      <div className="mx-auto flex max-w-7xl items-center gap-x-2 px-4 py-2 sm:gap-x-4 lg:flex-wrap lg:gap-x-6 2xl:max-w-[96rem] 2xl:flex-nowrap 2xl:py-3">
         <Link
           href="/"
           className="flex min-h-11 min-w-11 items-center gap-2"
@@ -94,13 +94,17 @@ export async function SiteHeader({ locale }: { locale: string }) {
           <LogoMark size={32} />
           <Wordmark className="hidden text-sm min-[440px]:inline" />
         </Link>
-        <nav aria-label={t("Site.primaryNav")} className="hidden lg:block">
-          <ul className="flex flex-nowrap gap-x-0.5 whitespace-nowrap xl:gap-x-1">
+        {/* Laptops: the links get a row of their own, so long labels fit in every language. One row again from 2xl. */}
+        <nav
+          aria-label={t("Site.primaryNav")}
+          className="order-last hidden basis-full lg:block 2xl:order-none 2xl:basis-auto"
+        >
+          <ul className="-mx-2 flex flex-wrap gap-x-1 whitespace-nowrap 2xl:mx-0 2xl:flex-nowrap 2xl:gap-x-0">
             {links.map((l) => (
               <li key={l.href}>
                 <Link
                   href={l.href}
-                  className="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-text-2 hover:text-text xl:px-3"
+                  className="inline-flex min-h-11 items-center rounded-md px-2 text-sm text-text-2 hover:text-text"
                 >
                   {l.label}
                 </Link>
@@ -111,7 +115,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
         <form
           action={`/${locale}/search`}
           role="search"
-          className="ms-auto hidden min-w-56 flex-1 items-center gap-2 2xl:flex 2xl:max-w-xs"
+          className="ms-auto hidden min-w-0 flex-1 items-center gap-2 lg:flex lg:max-w-md 2xl:hidden min-[112.5rem]:flex"
         >
           <label htmlFor="site-search" className="sr-only">
             {t("Search.label")}
@@ -132,11 +136,11 @@ export async function SiteHeader({ locale }: { locale: string }) {
             {t("Search.submit")}
           </button>
         </form>
-        <div className="ms-auto flex items-center gap-1 lg:gap-2 2xl:ms-0">
+        <div className="ms-auto flex items-center gap-1 lg:ms-0 lg:gap-2 2xl:ms-auto min-[112.5rem]:ms-0">
           <Link
             href="/search"
             aria-label={t("Search.label")}
-            className="inline-flex size-11 items-center justify-center rounded-md border border-border bg-surface text-text hover:border-primary 2xl:hidden"
+            className="inline-flex size-11 items-center justify-center rounded-md border border-border bg-surface text-text hover:border-primary lg:hidden 2xl:inline-flex min-[112.5rem]:hidden"
           >
             <svg
               width="20"
@@ -152,7 +156,11 @@ export async function SiteHeader({ locale }: { locale: string }) {
               <path d="m20 20-3.500-3.500" />
             </svg>
           </Link>
-          <ThemeToggle toDark={t("Theme.toDark")} toLight={t("Theme.toLight")} />
+          <ThemeToggle
+            toDark={t("Theme.toDark")}
+            toLight={t("Theme.toLight")}
+            className={session ? undefined : "max-[399px]:hidden"}
+          />
           {session ? (
             <>
               <Link
@@ -191,7 +199,7 @@ export async function SiteHeader({ locale }: { locale: string }) {
                 className="inline-flex min-h-11 items-center gap-2 rounded-md px-2 text-sm hover:bg-surface-2"
               >
                 {profile ? <Avatar avatar={profile.avatar} name={profile.name} size={28} /> : null}
-                <span className="hidden lg:inline">
+                <span className="hidden max-w-32 truncate lg:inline">
                   {profile?.name ?? t("Profiles.switchProfile")}
                 </span>
               </Link>

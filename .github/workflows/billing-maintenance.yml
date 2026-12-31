@@ -1,10 +1,11 @@
 name: Billing maintenance
 
 # Calls the app's maintenance endpoint (grace/expiry, renewal reminders, pending-payment reconciliation).
+# Fallback only: the database calls the same endpoint every 5 minutes (GitHub runs schedules late).
 # Needs repo secrets: APP_URL (e.g. https://shomer.example.com), CRON_SECRET.
 on:
   schedule:
-    - cron: "*/10 * * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions: {}

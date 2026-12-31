@@ -20,7 +20,7 @@ const signed = (body: object) => {
   const raw = JSON.stringify(body);
   return { raw, sig: createHmac("sha256", payKey()).update(raw).digest("hex") };
 };
-const ORIGIN = "http://localhost:3100";
+const ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3100}`;
 
 async function withProfile(page: Page, a: TestAccount) {
   await signIn(page, a);

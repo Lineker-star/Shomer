@@ -2,6 +2,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { recallUpload, sendFile, startUpload, UploadError } from "@/lib/resumable-upload";
 
 type Props = { titleId: string; episodeId?: string };
 const TYPES = ["video/mp4", "video/quicktime", "video/x-matroska"];
@@ -11,7 +12,9 @@ export function VideoUploader({ titleId, episodeId }: Props) {
   const t = useTranslations("Admin.video");
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
-  const xhr = useRef<XMLHttpRequest | null>(null);
+  const abort = useRef<AbortController | null>(null);
+  const [waiting, setWaiting] = useState(false);
+  const [resumed, setResumed] = useState(false);
   const [state, setState] = useState<"idle" | "uploading" | "queued" | "failed">("idle");
   const [pct, setPct] = useState(0);
 
@@ -19,54 +22,25 @@ export function VideoUploader({ titleId, episodeId }: Props) {
     if (!TYPES.includes(file.type)) return setState("failed");
     setState("uploading");
     setPct(0);
-    let assetId = "";
+    setWaiting(false);
+    const ctl = new AbortController();
+    abort.current = ctl;
+    const target = { titleId, episodeId };
+    setResumed(Boolean(recallUpload(file, target)));
     try {
-      const start = await fetch("/api/admin/upload/start", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          titleId,
-          episodeId,
-          filename: file.name,
-          contentType: file.type,
-          size: file.size,
-        }),
+      const s = await startUpload(file, target, { titleId, episodeId });
+      await sendFile(file, s, target, {
+        signal: ctl.signal,
+        onProgress: setPct,
+        onWaiting: setWaiting,
       });
-      if (!start.ok) throw new Error("start");
-      const s = (await start.json()) as { assetId: string; url?: string };
-      assetId = s.assetId;
-      if (!s.url) throw new Error("storage");
-      await new Promise<void>((resolve, reject) => {
-        const x = new XMLHttpRequest();
-        xhr.current = x;
-        x.open("PUT", s.url!);
-        x.setRequestHeader("content-type", file.type);
-        x.upload.onprogress = (e) =>
-          e.lengthComputable && setPct(Math.round((e.loaded / e.total) * 100));
-        x.onload = () => (x.status >= 200 && x.status < 300 ? resolve() : reject(new Error("put")));
-        x.onerror = () => reject(new Error("put"));
-        x.onabort = () => reject(new Error("abort"));
-        x.send(file);
-      });
-      const done = await fetch("/api/admin/upload/complete", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ assetId }),
-      });
-      if (!done.ok) throw new Error("complete");
       setState("queued");
       router.refresh();
-    } catch {
-      if (assetId)
-        void fetch("/api/admin/upload/complete", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ assetId, failed: true }),
-        });
-      setState("failed");
+    } catch (e) {
+      setState(e instanceof UploadError && e.code === "abort" ? "idle" : "failed");
       router.refresh();
     } finally {
-      xhr.current = null;
+      abort.current = null;
       if (input.current) input.current.value = "";
     }
   }
@@ -92,9 +66,10 @@ export function VideoUploader({ titleId, episodeId }: Props) {
           <progress value={pct} max={100} className="w-full" aria-label={t("uploading")} />
           <div className="flex items-center justify-between text-sm">
             <span>
-              {t("uploading")} {pct}%
+              {waiting ? t("waitingForConnection") : resumed ? t("continuing") : t("uploading")}{" "}
+              {pct}%
             </span>
-            <button type="button" className="underline" onClick={() => xhr.current?.abort()}>
+            <button type="button" className="underline" onClick={() => abort.current?.abort()}>
               {t("cancel")}
             </button>
           </div>

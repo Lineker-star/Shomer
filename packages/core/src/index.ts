@@ -17,3 +17,4 @@ export * from "./recommend";
 export * from "./csv-import";
 export * from "./quiet-hours";
 export * from "./captions";
+export * from "./upload-parts";

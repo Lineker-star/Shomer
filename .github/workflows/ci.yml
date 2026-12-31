@@ -7,7 +7,8 @@ on:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # A cancelled browser or database run leaves its test accounts behind, so pushes to main always finish.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -68,11 +69,15 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
 
-      - name: Link dev project
-        run: pnpm supabase link --project-ref "$SHOMER_DEV_PROJECT_REF"
-
+      # Migrations are also pushed by hand, so the tests below stay useful when the CLI token is not configured.
       - name: Apply migrations to shomer-dev
-        run: pnpm supabase db push --remote --yes
+        run: |
+          if [ -z "$SUPABASE_ACCESS_TOKEN" ] || [ -z "$SHOMER_DEV_PROJECT_REF" ]; then
+            echo "::warning::SUPABASE_ACCESS_TOKEN / SUPABASE_PROJECT_REF are not set: migrations were NOT applied from CI"
+            exit 0
+          fi
+          pnpm supabase link --project-ref "$SHOMER_DEV_PROJECT_REF"
+          pnpm supabase db push --remote --yes
 
       - name: Database tests
         run: pnpm db:test
@@ -81,9 +86,15 @@ jobs:
   e2e:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     env:
       CI: "true"
+      # Signs links to the local test server only; unrelated to the real key.
+      PLAYBACK_JWT_SECRET: ci-only-playback-secret-0123456789abcdef
       NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
       NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
       # Test accounts are created pre-confirmed through the admin API.
@@ -98,11 +109,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @shomer/web exec playwright install --with-deps chromium
       - name: End-to-end tests
-        run: pnpm test:e2e
+        run: pnpm --filter @shomer/web exec playwright test --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-traces
+          name: playwright-traces-${{ matrix.shard }}
           path: apps/web/test-results
           retention-days: 7
 # No Docker anywhere.

@@ -11,6 +11,7 @@ const LEGAL = [
   ["privacy", "privacy"],
   ["kids-privacy", "kidsPrivacy"],
   ["content-policy", "contentPolicy"],
+  ["community-guidelines", "communityGuidelines"],
   ["takedown", "takedown"],
   ["refund", "refund"],
   ["download", "download"],

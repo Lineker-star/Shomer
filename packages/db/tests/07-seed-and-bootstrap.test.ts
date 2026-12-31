@@ -52,7 +52,10 @@ describe.skipIf(!seeded)("demo seed (SPEC 22.1)", () => {
   });
 
   it("translations exist in en and fr for every demo title, plus ar/es/zh-Hans for three", async () => {
-    const { data } = await anon().from("title_translations").select("title_id, locale");
+    const { data } = await anon()
+      .from("title_translations")
+      .select("title_id, locale, titles!inner(slug)")
+      .like("titles.slug", "demo-%");
     const byTitle = new Map<string, Set<string>>();
     for (const r of data ?? [])
       byTitle.set(r.title_id, (byTitle.get(r.title_id) ?? new Set()).add(r.locale));

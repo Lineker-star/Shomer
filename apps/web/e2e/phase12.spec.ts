@@ -177,7 +177,7 @@ test.describe("phase 12: printable voucher cards", () => {
       await signIn(page, staff);
       const r = await page.request.post("/api/admin/vouchers", {
         form,
-        headers: { Origin: "http://localhost:3100" },
+        headers: { Origin: `http://localhost:${process.env.E2E_PORT ?? 3100}` },
       });
       expect(r.status()).toBe(200);
       expect(r.headers()["content-type"]).toContain("text/html");
@@ -188,7 +188,7 @@ test.describe("phase 12: printable voucher cards", () => {
       await signIn(page, plain);
       const denied = await page.request.post("/api/admin/vouchers", {
         form,
-        headers: { Origin: "http://localhost:3100" },
+        headers: { Origin: `http://localhost:${process.env.E2E_PORT ?? 3100}` },
         maxRedirects: 0,
       });
       expect(denied.status()).not.toBe(200);

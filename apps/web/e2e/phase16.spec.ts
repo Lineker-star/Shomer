@@ -72,7 +72,7 @@ test.describe("admin upload center, search, bulk and export", () => {
       new RegExp(`Up ${tag} Film`, "i"),
     );
     await page.getByRole("button", { name: "Start uploading" }).click();
-    await expect(page.getByText("Uploaded and queued for processing")).toBeVisible({
+    await expect(page.getByText("Uploaded and ready")).toBeVisible({
       timeout: 60_000,
     });
     const t = (

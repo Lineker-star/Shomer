@@ -21,16 +21,16 @@ Never point production at the dev project. `APP_ENV=production` enables MFA enfo
    `MEDIA_WORKER_URL`, `PAYMENT_PROVIDERS=notchpay` + keys, Resend, Turnstile, Upstash, Sentry/PostHog.
 6. `wrangler secret put PLAYBACK_JWT_SECRET` for each worker env; update `ALLOWED_ORIGIN` in `apps/media-worker/wrangler.toml`.
 7. Create the first admin: `pnpm admin:bootstrap --email you@example.com`.
-8. Repo secrets `APP_URL` and `CRON_SECRET` activate `billing-maintenance.yml` (every 10 min) and `uptime.yml` (every 15 min).
+8. Repo secrets `APP_URL` and `CRON_SECRET` activate `billing-maintenance.yml` (hourly fallback; the database makes the 5-minute calls to the address in `app_config` key `cron.site_url`, change it when the domain changes) and `uptime.yml` (every 15 min).
 
 ## Scheduled jobs
 
-| Job                 | Where                                                  | Frequency | Failure means                                                   |
-| ------------------- | ------------------------------------------------------ | --------- | --------------------------------------------------------------- |
-| Billing maintenance | `billing-maintenance.yml` → `/api/billing/maintenance` | 10 min    | grace/expiry and reminders delayed (idempotent, safe to re-run) |
-| DB maintenance      | pg_cron (migration `maintenance`)                      | hourly+   | stale heartbeats/sessions cleanup delayed                       |
-| Uptime              | `uptime.yml` → `/api/health`, `/en`                    | 15 min    | Site or database unreachable                                    |
-| Backup              | `backup.yml`                                           | nightly   | No fresh backup — fix same day                                  |
+| Job                 | Where                                                                                                      | Frequency | Failure means                                                   |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- | --------- | --------------------------------------------------------------- |
+| Billing maintenance | pg_cron `shomer-app-maintenance` → `/api/billing/maintenance` (hourly fallback: `billing-maintenance.yml`) | 5 min     | grace/expiry and reminders delayed (idempotent, safe to re-run) |
+| DB maintenance      | pg_cron (migration `maintenance`)                                                                          | hourly+   | stale heartbeats/sessions cleanup delayed                       |
+| Uptime              | `uptime.yml` → `/api/health`, `/en`                                                                        | 15 min    | Site or database unreachable                                    |
+| Backup              | `backup.yml`                                                                                               | nightly   | No fresh backup — fix same day                                  |
 
 `/api/health` returns `{status, db}` only. Add an external monitor (Better Stack/UptimeRobot) on it for paging.
 

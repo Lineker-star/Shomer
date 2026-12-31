@@ -52,6 +52,8 @@ export default async function UploadPage({ params }: { params: Promise<{ locale:
     "publishFailed",
     "kidsFirst",
     "coverDone",
+    "waitingForConnection",
+    "willContinue",
   ] as const;
   return (
     <div className="grid max-w-5xl gap-5">

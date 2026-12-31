@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { recallUpload, sendFile, startUpload, UploadError } from "@/lib/resumable-upload";
 
 type Labels = Record<
   | "type"
@@ -32,7 +33,9 @@ type Labels = Record<
   | "published"
   | "publishFailed"
   | "kidsFirst"
-  | "coverDone",
+  | "coverDone"
+  | "waitingForConnection"
+  | "willContinue",
   string
 >;
 type Row = {
@@ -41,6 +44,8 @@ type Row = {
   title: string;
   state: "waiting" | "uploading" | "queued" | "failed" | "cancelled";
   cover?: boolean;
+  offline?: boolean;
+  resumes?: boolean;
   pub?: "busy" | "done" | "kids" | "failed";
   pct: number;
   titleId?: string;
@@ -146,11 +151,19 @@ export function UploadCenter({
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [auto, setAuto] = useState(true);
-  const xhrs = useRef(new Map<number, XMLHttpRequest>());
+  const aborts = useRef(new Map<number, AbortController>());
   const next = useRef(1);
 
   const patch = (id: number, p: Partial<Row>) =>
     setRows((rs) => rs.map((r) => (r.id === id ? { ...r, ...p } : r)));
+
+  // Leaving mid-upload asks first; what was already sent is kept either way.
+  useEffect(() => {
+    if (!busy) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [busy]);
 
   async function publish(r: Row) {
     if (!r.titleId) return;
@@ -182,80 +195,51 @@ export function UploadCenter({
         setMsg(`${f.name}: ${labels.tooLarge}`);
         continue;
       }
-      added.push({ id: next.current++, file: f, title: nice(f.name), state: "waiting", pct: 0 });
+      added.push({
+        id: next.current++,
+        file: f,
+        title: nice(f.name),
+        state: "waiting",
+        pct: 0,
+        resumes: Boolean(recallUpload(f, {})),
+      });
     }
     setRows((r) => [...r, ...added]);
   }
 
-  function put(url: string, f: File, id: number, direct: boolean): Promise<void> {
-    return new Promise((resolve, reject) => {
-      const x = new XMLHttpRequest();
-      xhrs.current.set(id, x);
-      x.open("PUT", url);
-      if (!direct) {
-        x.setRequestHeader("apikey", anonKey);
-        x.setRequestHeader("authorization", `Bearer ${anonKey}`);
-        x.setRequestHeader("x-upsert", "false");
-        x.setRequestHeader("cache-control", "max-age=3600");
-      }
-      x.setRequestHeader("content-type", f.type);
-      x.upload.onprogress = (e) =>
-        e.lengthComputable && patch(id, { pct: Math.round((e.loaded / e.total) * 100) });
-      x.onload = () =>
-        x.status >= 200 && x.status < 300 ? resolve() : reject(new Error("upload"));
-      x.onerror = () => reject(new Error("upload"));
-      x.onabort = () => reject(new Error("abort"));
-      x.send(f);
-    });
-  }
-
   async function one(r: Row) {
     patch(r.id, { state: "uploading", pct: 0, error: undefined });
-    let assetId = "";
     let titleId = r.titleId;
     // Start grabbing the cover frame while the upload runs.
     const shot = grabFrame(r.file);
+    const ctl = new AbortController();
+    aborts.current.set(r.id, ctl);
+    const target = { titleId: r.titleId };
     try {
-      const start = await fetch("/api/admin/upload/start", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({
-          title: r.title,
-          type,
-          filename: r.file.name,
-          contentType: r.file.type,
-          size: r.file.size,
-          titleId: r.titleId,
-        }),
-      });
-      // A tab left open past the 8-hour admin session still shows the page, but the server refuses: say so plainly.
-      if (start.status === 401 || start.status === 403) throw new Error("session");
-      if (!start.ok) throw new Error("start");
-      const s = (await start.json()) as {
-        titleId: string;
-        assetId: string;
-        path: string;
-        token?: string;
-        bucket?: string;
-        url?: string;
-      };
-      assetId = s.assetId;
+      const s = await startUpload(r.file, target, { title: r.title, type, titleId: r.titleId });
       titleId = s.titleId;
       patch(r.id, { titleId: s.titleId });
-      const url =
-        s.url ??
-        `${supabaseUrl}/storage/v1/object/upload/sign/${s.bucket}/${s.path.split("/").map(encodeURIComponent).join("/")}?token=${encodeURIComponent(s.token ?? "")}`;
-      try {
-        await put(url, r.file, r.id, Boolean(s.url));
-      } catch (e) {
-        throw e instanceof Error && e.message === "abort" ? e : new Error("upload");
-      }
-      const done = await fetch("/api/admin/upload/complete", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify({ assetId }),
-      });
-      if (!done.ok) throw new Error("complete");
+      await sendFile(
+        r.file,
+        s,
+        target,
+        {
+          signal: ctl.signal,
+          onProgress: (pct) => patch(r.id, { pct }),
+          onWaiting: (offline) => patch(r.id, { offline }),
+        },
+        s.url || s.multipart
+          ? undefined
+          : {
+              url: `${supabaseUrl}/storage/v1/object/upload/sign/${s.bucket}/${(s.path ?? "").split("/").map(encodeURIComponent).join("/")}?token=${encodeURIComponent(s.token ?? "")}`,
+              headers: {
+                apikey: anonKey,
+                authorization: `Bearer ${anonKey}`,
+                "x-upsert": "false",
+                "cache-control": "max-age=3600",
+              },
+            },
+      );
       patch(r.id, { state: "queued", pct: 100 });
       // Automatic cover image (only fills a missing poster/backdrop; an image the admin chose is never replaced).
       try {
@@ -273,14 +257,8 @@ export function UploadCenter({
       // Publish after the cover exists, so the new title never appears without one.
       if (auto) await publish({ ...r, titleId });
     } catch (e) {
-      const aborted = e instanceof Error && e.message === "abort";
-      if (assetId)
-        void fetch("/api/admin/upload/complete", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ assetId, failed: true }),
-        });
-      const why = e instanceof Error ? e.message : "start";
+      const why = e instanceof UploadError ? e.code : "start";
+      const aborted = why === "abort";
       const key =
         why === "session"
           ? "errSession"
@@ -294,7 +272,7 @@ export function UploadCenter({
       if (!aborted) setMsg(labels[key]);
       patch(r.id, { state: aborted ? "cancelled" : "failed", error: key });
     } finally {
-      xhrs.current.delete(r.id);
+      aborts.current.delete(r.id);
     }
   }
 
@@ -415,12 +393,12 @@ export function UploadCenter({
                           <div className="bg-vivid h-full" style={{ width: `${r.pct}%` }} />
                         </div>
                         <span>
-                          {labels.uploading} {r.pct}%
+                          {r.offline ? labels.waitingForConnection : labels.uploading} {r.pct}%
                         </span>
                         <button
                           type="button"
                           className="w-fit text-primary underline"
-                          onClick={() => xhrs.current.get(r.id)?.abort()}
+                          onClick={() => aborts.current.get(r.id)?.abort()}
                         >
                           {labels.cancel}
                         </button>
@@ -435,7 +413,7 @@ export function UploadCenter({
                               : ""
                         }
                       >
-                        {labels[r.state]}
+                        {r.state === "waiting" && r.resumes ? labels.willContinue : labels[r.state]}
                       </span>
                     )}
                     {r.cover ? <span className="text-text-2">{labels.coverDone}</span> : null}

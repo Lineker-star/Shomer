@@ -299,3 +299,15 @@ Masters uploaded by staff go to `staff-masters` through one-file signed URLs aft
 ## ADR-0069 — Breakpoints: app layout below 1024 px
 
 Tablets get the phone-style header and bottom tab bar because the desktop header (seven links, search, account links) does not fit at 768–1023 px. The desktop layout starts at `lg` (1024 px).
+
+## ADR-0070 — The database triggers scheduled jobs with single-use tickets
+
+GitHub ran the 10-minute schedule every 4 to 7 hours. pg_cron + pg_net now call `/api/billing/maintenance` every 5 minutes. Each call carries a random ticket whose hash is stored in `cron_tickets`; the endpoint redeems it once, within 5 minutes. This avoids copying `CRON_SECRET` into the database. The address is in `app_config` (`cron.site_url`); null switches the calls off.
+
+## ADR-0071 — Large staff uploads use storage's own part list as the source of truth
+
+Files above 8 MB use S3 multipart on R2. The browser stores only the asset id; `/api/admin/upload/parts` lists the parts R2 holds and signs the missing ones, and `complete` checks every part's size before joining. No upload state is kept in our database and no ETag has to be readable in the browser. R2 drops unfinished uploads after 7 days, and maintenance then marks the asset failed.
+
+## ADR-0072 — Legal drafts live in `apps/web/src/content/legal`, not in the message catalogues
+
+They are long, server-only and reviewed as documents. English, French and Arabic exist with identical structure (tested); other languages show the English draft with a notice in their own language.
