@@ -14,4 +14,6 @@ allowBuilds:
 
 # Security: Next pins an old postcss (build-time CSS tooling) with published advisories; use the patched line.
 overrides:
+  # Build-time only (Expo CLI); 1.4.x has open denial-of-service advisories.
+  "node-forge@<1.5.0": "^1.5.0"
   "postcss@<8.5.23": ">=8.5.23"

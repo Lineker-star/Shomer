@@ -80,7 +80,12 @@ jobs:
           pnpm supabase db push --remote --yes
 
       - name: Database tests
-        run: pnpm db:test
+        run: |
+          if [ -z "$NEXT_PUBLIC_SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::warning::Supabase secrets are not set: the database tests did NOT run (docs/ROADMAP.md, O7)"
+            exit 0
+          fi
+          pnpm db:test
 
   # Browser tests (Playwright + axe) read the seeded catalogue from the hosted dev project (read-only, anon key).
   e2e:
@@ -107,8 +112,18 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm --filter @shomer/web exec playwright install --with-deps chromium
+      - name: Is a test database configured?
+        id: db
+        run: |
+          if [ -n "$NEXT_PUBLIC_SUPABASE_URL" ] && [ -n "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "ready=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Supabase secrets are not set: the browser tests did NOT run (docs/ROADMAP.md, O7)"
+          fi
+      - if: steps.db.outputs.ready == 'yes'
+        run: pnpm --filter @shomer/web exec playwright install --with-deps chromium
       - name: End-to-end tests
+        if: steps.db.outputs.ready == 'yes'
         run: pnpm --filter @shomer/web exec playwright test --shard=${{ matrix.shard }}/2
       - uses: actions/upload-artifact@v4
         if: failure()
