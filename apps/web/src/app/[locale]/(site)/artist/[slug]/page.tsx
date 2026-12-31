@@ -48,7 +48,15 @@ export default async function ArtistPage({ params }: Props) {
   const following = profile ? await isFollowingArtist(profile.id, slug) : false;
   return (
     <div className="grid gap-6">
-      <header className="grid gap-2">
+      <header className="grid justify-items-start gap-2">
+        {a.photoSrc ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={a.photoSrc}
+            alt=""
+            className="size-32 rounded-full border border-border object-cover sm:size-40"
+          />
+        ) : null}
         <p className="text-sm text-accent">{t(`kind.${a.kind}`)}</p>
         <h1 className="text-fluid-xl font-semibold">{a.name}</h1>
         {a.bio ? <p className="max-w-prose text-text-2">{a.bio}</p> : null}

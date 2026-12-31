@@ -485,3 +485,12 @@
 - [x] Legal drafts (en, fr, ar) and community guidelines
 - [x] Kids profiles excluded from visit statistics
 - [x] Android 0.2.0 with report/block and the new languages; version codes now increase with every EAS build
+
+## Batch 3 of the roadmap: catalogue management (31 December 2026)
+
+- [x] Everything in the batch 3 list of `docs/ROADMAP.md`. Migrations `catalogue_management` and `artwork_writers_read`; core `catalogue.ts`; DB test `26`; e2e `catalogue-management` (the trailer test needs `REAL_UPLOAD=1 FFMPEG_BIN=ffmpeg` and real R2)
+- Server actions for these screens are in `lib/admin/catalogue-actions.ts`; shared helpers in `lib/admin/action-helpers.ts`
+- Rule: a form with a hidden field named `id` must not use submit buttons with a name and value; React loses the value. Name the field `titleId`, `collectionId`… (`lib/form-fields.test.ts` checks it)
+- Rule: storage needs a SELECT policy as well as INSERT/UPDATE/DELETE for upsert and remove to work
+- On Windows, build from a path with a capital `C:\`; mixed casing bundles Next's modules twice and every page fails
+- The Expo app is unchanged: it does not show trailers or "Coming soon" yet

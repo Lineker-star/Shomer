@@ -410,32 +410,47 @@ export type Database = {
       };
       collections: {
         Row: {
+          countries: string[];
           created_at: string;
+          ends_at: string | null;
+          home_sort: number | null;
           id: string;
           is_demo: boolean;
           is_published: boolean;
           kind: string;
+          locales: string[];
           slug: string;
           sort: number;
+          starts_at: string | null;
         };
         ComputedFields: never;
         Insert: {
+          countries?: string[];
           created_at?: string;
+          ends_at?: string | null;
+          home_sort?: number | null;
           id?: string;
           is_demo?: boolean;
           is_published?: boolean;
           kind?: string;
+          locales?: string[];
           slug: string;
           sort?: number;
+          starts_at?: string | null;
         };
         Update: {
+          countries?: string[];
           created_at?: string;
+          ends_at?: string | null;
+          home_sort?: number | null;
           id?: string;
           is_demo?: boolean;
           is_published?: boolean;
           kind?: string;
+          locales?: string[];
           slug?: string;
           sort?: number;
+          starts_at?: string | null;
         };
         Relationships: [];
       };
@@ -775,6 +790,8 @@ export type Database = {
           intro_end_s: number | null;
           intro_start_s: number | null;
           number: number;
+          publish_at: string | null;
+          publish_error: string | null;
           published_at: string | null;
           season_id: string;
           status: Database["public"]["Enums"]["content_status"];
@@ -789,6 +806,8 @@ export type Database = {
           intro_end_s?: number | null;
           intro_start_s?: number | null;
           number: number;
+          publish_at?: string | null;
+          publish_error?: string | null;
           published_at?: string | null;
           season_id: string;
           status?: Database["public"]["Enums"]["content_status"];
@@ -802,6 +821,8 @@ export type Database = {
           intro_end_s?: number | null;
           intro_start_s?: number | null;
           number?: number;
+          publish_at?: string | null;
+          publish_error?: string | null;
           published_at?: string | null;
           season_id?: string;
           status?: Database["public"]["Enums"]["content_status"];
@@ -1063,6 +1084,25 @@ export type Database = {
             referencedColumns: ["id"];
           },
         ];
+      };
+      home_rails: {
+        Row: {
+          is_visible: boolean;
+          key: string;
+          sort: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          is_visible?: boolean;
+          key: string;
+          sort: number;
+        };
+        Update: {
+          is_visible?: boolean;
+          key?: string;
+          sort?: number;
+        };
+        Relationships: [];
       };
       languages: {
         Row: {
@@ -2877,6 +2917,7 @@ export type Database = {
         Row: {
           advisories: string[];
           age_rating: Database["public"]["Enums"]["age_rating"];
+          announce: boolean;
           available_from: string | null;
           available_until: string | null;
           created_at: string;
@@ -2893,6 +2934,8 @@ export type Database = {
           original_locale: string;
           original_title: string;
           partner_id: string | null;
+          publish_at: string | null;
+          publish_error: string | null;
           published_at: string | null;
           search_tsv: unknown;
           slug: string;
@@ -2905,6 +2948,7 @@ export type Database = {
         Insert: {
           advisories?: string[];
           age_rating?: Database["public"]["Enums"]["age_rating"];
+          announce?: boolean;
           available_from?: string | null;
           available_until?: string | null;
           created_at?: string;
@@ -2921,6 +2965,8 @@ export type Database = {
           original_locale?: string;
           original_title: string;
           partner_id?: string | null;
+          publish_at?: string | null;
+          publish_error?: string | null;
           published_at?: string | null;
           search_tsv?: unknown;
           slug: string;
@@ -2932,6 +2978,7 @@ export type Database = {
         Update: {
           advisories?: string[];
           age_rating?: Database["public"]["Enums"]["age_rating"];
+          announce?: boolean;
           available_from?: string | null;
           available_until?: string | null;
           created_at?: string;
@@ -2948,6 +2995,8 @@ export type Database = {
           original_locale?: string;
           original_title?: string;
           partner_id?: string | null;
+          publish_at?: string | null;
+          publish_error?: string | null;
           published_at?: string | null;
           search_tsv?: unknown;
           slug?: string;
@@ -3518,6 +3567,21 @@ export type Database = {
         };
         Returns: boolean;
       };
+      coming_soon: {
+        Args: { p_limit?: number };
+        Returns: {
+          age_rating: string;
+          is_demo: boolean;
+          kids_approved: boolean;
+          original_locale: string;
+          original_title: string;
+          poster: Json;
+          publish_at: string;
+          slug: string;
+          translations: Json;
+          type: string;
+        }[];
+      };
       community_feed: {
         Args: { p_kind?: string; p_limit?: number; p_profile?: string };
         Returns: {
@@ -3551,6 +3615,11 @@ export type Database = {
         Args: { p_email: string; p_expires: string; p_hash: string };
         Returns: string;
       };
+      downloadable_titles: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
+      explore_facets: { Args: { p_demo?: boolean }; Returns: Json };
       fulfil_transaction: {
         Args: { p_provider_ref?: string; p_tx: string };
         Returns: boolean;
@@ -3683,6 +3752,7 @@ export type Database = {
         }[];
       };
       profile_screen_seconds: { Args: { p_profile: string }; Returns: number };
+      publish_due: { Args: Record<PropertyKey, never>; Returns: Json };
       quote_promo: {
         Args: {
           p_account: string;

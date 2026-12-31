@@ -177,9 +177,10 @@ test.describe.serial("profiles, Kids mode and account", () => {
     await page.getByLabel("Parental PIN").first().fill("2580");
     await page.getByRole("button", { name: "Unlock" }).click();
     await expect(page).toHaveURL(/\/en$/);
-    // The search box needs a very wide header; at this width search is an icon link.
+    // Depending on the width, search is a box or an icon link.
+    const header = page.getByRole("banner");
     await expect(
-      page.getByRole("banner").locator(`a[href$="/search"]:visible`).first(),
+      header.getByRole("searchbox").or(header.locator(`a[href$="/search"]:visible`)),
     ).toBeVisible();
   });
 

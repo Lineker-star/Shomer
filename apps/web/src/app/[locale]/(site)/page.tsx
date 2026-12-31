@@ -1,5 +1,7 @@
 import { androidLinks } from "@/lib/app-links";
 import type { Metadata } from "next";
+import { Fragment, type ReactNode } from "react";
+import type { HomeRailKey } from "@shomer/core";
 import { headers } from "next/headers";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { Billboard } from "@/components/Billboard";
@@ -14,12 +16,14 @@ import {
   getBecauseYouWatched,
   getContinueWatching,
   getDislikedSlugs,
+  getHomePlan,
   getHomeRails,
   getNewEpisodesFromFollowed,
   getPopularInCountry,
   getPopularThisWeek,
   listCollections,
 } from "@/lib/catalog";
+import { visitorCountry } from "@/lib/country";
 import { getActiveProfile } from "@/lib/session";
 import { pageMetadata } from "@/lib/seo";
 
@@ -37,8 +41,10 @@ export default async function HomePage({ params }: Props) {
   const { locale } = await params;
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
-  const [rails, collections, profile] = await Promise.all([
+  const country = visitorCountry(await headers());
+  const [rails, plan, collections, profile] = await Promise.all([
     getHomeRails(locale),
+    getHomePlan(locale, country),
     listCollections(locale),
     getActiveProfile(),
   ]);
@@ -49,23 +55,21 @@ export default async function HomePage({ params }: Props) {
   ]);
   const keep = (cards: CardModel[]) => cards.filter((c) => !disliked.has(c.slug));
   const because = because0 ? { ...because0, cards: keep(because0.cards) } : null;
-  const country = (await headers()).get("x-vercel-ip-country");
   const [popular0, freshEpisodes0, local0] = await Promise.all([
     getPopularThisWeek(locale),
     profile && !profile.isKids ? getNewEpisodesFromFollowed(locale, profile) : Promise.resolve([]),
     getPopularInCountry(locale, country),
   ]);
   const local = keep(local0);
-  const countryName =
-    country && /^[A-Za-z]{2}$/.test(country)
-      ? new Intl.DisplayNames([locale], { type: "region" }).of(country.toUpperCase())
-      : undefined;
+  const countryName = country
+    ? new Intl.DisplayNames([locale], { type: "region" }).of(country)
+    : undefined;
 
   const popular = keep(popular0);
   const freshEpisodes = keep(freshEpisodes0);
 
   const heroCards = rails.ok
-    ? [...rails.data.featured, ...rails.data.films, ...rails.data.newest]
+    ? [...plan.hero, ...rails.data.featured, ...rails.data.films, ...rails.data.newest]
         .filter(
           (c, i, all) =>
             c.imageSrc && c.type !== "music_video" && all.findIndex((x) => x.slug === c.slug) === i,
@@ -81,10 +85,60 @@ export default async function HomePage({ params }: Props) {
 
   const billboard =
     profile && rails.ok
-      ? [...rails.data.featured, ...rails.data.films, ...rails.data.series, ...rails.data.newest]
+      ? [
+          ...plan.hero,
+          ...rails.data.featured,
+          ...rails.data.films,
+          ...rails.data.series,
+          ...rails.data.newest,
+        ]
           .filter((c) => allowedForProfile(c, profile) && (c.backdropSrc || c.imageSrc))
           .at(0)
       : undefined;
+
+  const rail = (key: string, cards: CardModel[], seeAllHref?: string) => (
+    <CatalogRail title={t(`Rails.${key}`)} cards={cards} locale={locale} seeAllHref={seeAllHref} />
+  );
+  // Every built-in row by name; the editors choose which ones show and in what order (Admin > Editorial > Home page).
+  const rows: Partial<Record<HomeRailKey, ReactNode>> = rails.ok
+    ? {
+        continue: <ContinueRail items={continueItems} locale={locale} />,
+        because: because ? (
+          <CatalogRail
+            title={t("Social.becauseYouWatched", { title: because.title })}
+            cards={because.cards}
+            locale={locale}
+          />
+        ) : null,
+        new_episodes: (
+          <CatalogRail title={t("Social.newEpisodes")} cards={freshEpisodes} locale={locale} />
+        ),
+        local:
+          local.length >= 3 && countryName ? (
+            <CatalogRail
+              title={t("Wall.popularIn", { country: countryName })}
+              cards={local.slice(0, 12)}
+              locale={locale}
+            />
+          ) : null,
+        top10: (
+          <CatalogRail
+            title={t("Rails.top10")}
+            cards={popular.slice(0, 10)}
+            locale={locale}
+            ranked
+          />
+        ),
+        featured: rail("featured", rails.data.featured),
+        films: rail("films", rails.data.films, "/explore?type=films"),
+        series: rail("series", rails.data.series, "/explore?type=series"),
+        kids: rail("kids", rails.data.kids, "/explore?type=kids"),
+        music: rail("music", rails.data.music, "/explore?type=music"),
+        africa: rail("africa", rails.data.africa, "/explore?region=africa"),
+        world: rail("world", rails.data.world, "/explore?region=world"),
+        newest: rail("newest", rails.data.newest),
+      }
+    : {};
 
   return (
     <div className="grid gap-8 md:gap-12">
@@ -180,70 +234,19 @@ export default async function HomePage({ params }: Props) {
         </section>
       ) : (
         <div className="grid gap-6 md:gap-10">
-          <ContinueRail items={continueItems} locale={locale} />
-          {because ? (
-            <CatalogRail
-              title={t("Social.becauseYouWatched", { title: because.title })}
-              cards={because.cards}
-              locale={locale}
-            />
-          ) : null}
-          {freshEpisodes.length > 0 ? (
-            <CatalogRail title={t("Social.newEpisodes")} cards={freshEpisodes} locale={locale} />
-          ) : null}
-          {local.length >= 3 && countryName ? (
-            <CatalogRail
-              title={t("Wall.popularIn", { country: countryName })}
-              cards={local.slice(0, 12)}
-              locale={locale}
-            />
-          ) : null}
-          {popular.length > 0 ? (
-            <CatalogRail
-              title={t("Rails.top10")}
-              cards={popular.slice(0, 10)}
-              locale={locale}
-              ranked
-            />
-          ) : null}
-          <CatalogRail title={t("Rails.featured")} cards={rails.data.featured} locale={locale} />
-          <CatalogRail
-            title={t("Rails.films")}
-            cards={rails.data.films}
-            locale={locale}
-            seeAllHref="/explore?type=films"
-          />
-          <CatalogRail
-            title={t("Rails.series")}
-            cards={rails.data.series}
-            locale={locale}
-            seeAllHref="/explore?type=series"
-          />
-          <CatalogRail
-            title={t("Rails.kids")}
-            cards={rails.data.kids}
-            locale={locale}
-            seeAllHref="/explore?type=kids"
-          />
-          <CatalogRail
-            title={t("Rails.music")}
-            cards={rails.data.music}
-            locale={locale}
-            seeAllHref="/explore?type=music"
-          />
-          <CatalogRail
-            title={t("Rails.africa")}
-            cards={rails.data.africa}
-            locale={locale}
-            seeAllHref="/explore?region=africa"
-          />
-          <CatalogRail
-            title={t("Rails.world")}
-            cards={rails.data.world}
-            locale={locale}
-            seeAllHref="/explore?region=world"
-          />
-          <CatalogRail title={t("Rails.newest")} cards={rails.data.newest} locale={locale} />
+          {plan.order.map((item) =>
+            item.kind === "rail" ? (
+              <Fragment key={item.key}>{rows[item.key]}</Fragment>
+            ) : (
+              <CatalogRail
+                key={`c-${item.slug}`}
+                title={plan.collections.get(item.slug)?.name ?? item.slug}
+                cards={keep(plan.collections.get(item.slug)?.cards ?? [])}
+                locale={locale}
+                seeAllHref={`/collection/${item.slug}`}
+              />
+            ),
+          )}
         </div>
       )}
 
@@ -299,7 +302,7 @@ export default async function HomePage({ params }: Props) {
         <div className="grid gap-2">
           {faqs.map((n) => (
             <details key={n} className="rounded-lg border border-border bg-surface p-4">
-              <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+              <summary className="fold flex min-h-11 cursor-pointer items-center font-medium">
                 {t(`Home.faq${n}Q`)}
               </summary>
               <p className="mt-2 text-text-2">{t(`Home.faq${n}A`)}</p>

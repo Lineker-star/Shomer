@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { z } from "zod";
 import { apiError, apiOk, readJson, sameOrigin } from "@/lib/api";
 import { startPlayback } from "@/lib/playback";
+import { visitorCountry } from "@/lib/country";
 import { rateLimit } from "@/lib/ratelimit";
 import { DEVICE_COOKIE, getActiveProfile, getSession } from "@/lib/session";
 
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     episodeId: parsed.data.episodeId ?? null,
     audioOnly: parsed.data.audioOnly ?? false,
     // Country comes from the edge, never from the client body.
-    country: (req.headers.get("cf-ipcountry") ?? "ZZ").toUpperCase(),
+    country: visitorCountry(req.headers) ?? "ZZ",
   });
   if (!res.ok) return apiError(res.status, res.code);
   return apiOk(res);

@@ -280,7 +280,19 @@
     "loadMore": "Mostrar mais",
     "clearFilters": "Limpar filtros",
     "emptyFiltered": "Nenhum título corresponde a estes filtros.",
-    "apply": "Aplicar filtros"
+    "apply": "Aplicar filtros",
+    "moreFilters": "Mais filtros",
+    "any": "Qualquer",
+    "language": "Idioma falado",
+    "subtitles": "Legendas",
+    "theme": "Tema",
+    "country": "País",
+    "year": "Ano",
+    "duration": "Duração",
+    "durationShort": "Menos de 30 minutos",
+    "durationMedium": "De 30 a 90 minutos",
+    "durationLong": "Mais de 90 minutos",
+    "downloadable": "Pode ser transferido"
   },
   "Search": {
     "title": "Pesquisar",
@@ -353,6 +365,25 @@
       "AGE_RESTRICTED": "Este título não está disponível para este perfil.",
       "KIDS_PROFILE_BLOCKED": "Este título não está disponível num perfil infantil.",
       "generic": "Não foi possível iniciar a transferência. Tente novamente."
+    },
+    "watchTrailer": "Ver o trailer",
+    "trailerOf": "{title}: trailer",
+    "trailerFailed": "Não foi possível reproduzir o trailer. Tente novamente.",
+    "roles": {
+      "actor": "Interpretação",
+      "performer": "Intérprete musical",
+      "choir": "Coro",
+      "host": "Apresentação",
+      "speaker": "Orador",
+      "narrator": "Narração",
+      "director": "Realização",
+      "writer": "Argumento",
+      "producer": "Produção",
+      "composer": "Música",
+      "editor": "Montagem",
+      "camera": "Imagem",
+      "sound": "Som",
+      "crew": "Equipa técnica"
     }
   },
   "Install": {
@@ -1203,7 +1234,8 @@
     "title": "Novidades e populares",
     "body": "O que acabou de chegar e o que todos estão a ver esta semana.",
     "justAdded": "Acabado de adicionar",
-    "empty": "Ainda não há novidades — volte em breve."
+    "empty": "Ainda não há novidades — volte em breve.",
+    "comingSoon": "Brevemente"
   },
   "Billboard": {
     "label": "Título em destaque",

@@ -6,7 +6,12 @@ import { r2 } from "@/lib/r2";
 import { canUpload, STAFF_BUCKET, STAFF_PROVIDER } from "@/lib/staff-upload";
 import { adminClient } from "@/lib/supabase-server";
 
-const body = z.object({ assetId: z.uuid(), failed: z.boolean().optional() });
+const body = z.object({
+  assetId: z.uuid(),
+  failed: z.boolean().optional(),
+  /** Length read by the browser; only used to fill in what nobody has entered. */
+  durationS: z.number().int().min(1).max(86_400).optional(),
+});
 
 /** Staff upload step 2: confirm the object exists, then queue the asset for processing. */
 export async function POST(req: NextRequest) {
@@ -18,7 +23,7 @@ export async function POST(req: NextRequest) {
   if (!svc) return apiError(503, "UNAVAILABLE");
   const { data: asset } = await svc
     .from("video_assets")
-    .select("id,provider,r2_prefix,status,size_bytes")
+    .select("id,kind,title_id,episode_id,provider,r2_prefix,status,size_bytes")
     .eq("id", parsed.data.assetId)
     .maybeSingle();
   // A repeated confirmation (the first answer was lost on the way) is a success, not an error.
@@ -62,9 +67,30 @@ export async function POST(req: NextRequest) {
     // No conversion: the original plays as uploaded, so it is ready (and publishable) straight away.
     const { error: e1 } = await svc
       .from("video_assets")
-      .update({ status: "ready", delivery: "direct", size_bytes: size, error: null })
+      .update({
+        status: "ready",
+        delivery: "direct",
+        size_bytes: size,
+        error: null,
+        ...(parsed.data.durationS ? { duration_s: parsed.data.durationS } : {}),
+      })
       .eq("id", asset.id);
     if (e1) return apiError(500, "ERROR");
+    if (parsed.data.durationS && asset.kind === "main") {
+      const duration_s = parsed.data.durationS;
+      if (asset.title_id)
+        await svc
+          .from("titles")
+          .update({ duration_s })
+          .eq("id", asset.title_id)
+          .is("duration_s", null);
+      if (asset.episode_id)
+        await svc
+          .from("episodes")
+          .update({ duration_s })
+          .eq("id", asset.episode_id)
+          .is("duration_s", null);
+    }
     return apiOk({ ok: true, size });
   }
   const slash = asset.r2_prefix.lastIndexOf("/");

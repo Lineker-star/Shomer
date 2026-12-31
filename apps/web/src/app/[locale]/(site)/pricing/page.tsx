@@ -7,6 +7,7 @@ import { TestModeBanner } from "@/components/TestModeBanner";
 import { Link } from "@/i18n/navigation";
 import { first } from "@/lib/auth-errors";
 import { pageMetadata } from "@/lib/seo";
+import { visitorCountry } from "@/lib/country";
 import { getSession } from "@/lib/session";
 import { publicClient } from "@/lib/supabase";
 import { userClient } from "@/lib/supabase-server";
@@ -39,7 +40,7 @@ export default async function PricingPage({ params, searchParams }: Props) {
         .order("sort")
     : { data: null };
 
-  const country = (await headers()).get("cf-ipcountry");
+  const country = visitorCountry(await headers());
   const currencies = [
     ...new Set((plans ?? []).flatMap((p) => p.plan_prices.map((x) => x.currency))),
   ];

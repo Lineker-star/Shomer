@@ -280,7 +280,19 @@
     "loadMore": "显示更多",
     "clearFilters": "清除筛选",
     "emptyFiltered": "没有符合这些筛选条件的内容。",
-    "apply": "应用筛选"
+    "apply": "应用筛选",
+    "moreFilters": "更多筛选",
+    "any": "不限",
+    "language": "对白语言",
+    "subtitles": "字幕",
+    "theme": "主题",
+    "country": "国家/地区",
+    "year": "年份",
+    "duration": "时长",
+    "durationShort": "30 分钟以内",
+    "durationMedium": "30 至 90 分钟",
+    "durationLong": "90 分钟以上",
+    "downloadable": "可下载"
   },
   "Search": {
     "title": "搜索",
@@ -353,6 +365,25 @@
       "AGE_RESTRICTED": "此内容对该个人资料不可用。",
       "KIDS_PROFILE_BLOCKED": "此内容在儿童资料中不可用。",
       "generic": "无法开始下载，请重试。"
+    },
+    "watchTrailer": "观看预告片",
+    "trailerOf": "{title}：预告片",
+    "trailerFailed": "预告片无法播放，请重试。",
+    "roles": {
+      "actor": "演员",
+      "performer": "表演者",
+      "choir": "合唱团",
+      "host": "主持人",
+      "speaker": "讲员",
+      "narrator": "旁白",
+      "director": "导演",
+      "writer": "编剧",
+      "producer": "制片人",
+      "composer": "作曲",
+      "editor": "剪辑",
+      "camera": "摄影",
+      "sound": "音效",
+      "crew": "工作人员"
     }
   },
   "Install": {
@@ -1203,7 +1234,8 @@
     "title": "最新与热门",
     "body": "刚刚上线的内容，以及本周大家都在看什么。",
     "justAdded": "最近添加",
-    "empty": "暂无新内容，请稍后再来查看。"
+    "empty": "暂无新内容，请稍后再来查看。",
+    "comingSoon": "即将上线"
   },
   "Billboard": {
     "label": "精选内容",

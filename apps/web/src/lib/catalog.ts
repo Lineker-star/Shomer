@@ -1,10 +1,15 @@
 import "server-only";
 import {
+  type DurationFilter,
   fallbackChain,
+  type HomeItem,
+  homeOrder,
+  matchesDuration,
   pickTranslation,
   rankSimilar,
   type RecFacts,
   type RecReason,
+  targets,
 } from "@shomer/core";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
 import { getEnv } from "@/env";
@@ -91,7 +96,7 @@ function cardImage(row: TitleRow): string | undefined {
   return key ? (publicArtworkUrl(getEnv().NEXT_PUBLIC_SUPABASE_URL, key) ?? undefined) : undefined;
 }
 
-function artUrl(row: TitleRow, kind: string, width: string): string | undefined {
+function artUrl(row: Pick<TitleRow, "artwork">, kind: string, width: string): string | undefined {
   const variants = (row.artwork?.find((a) => a.kind === kind)?.variants ?? {}) as Record<
     string,
     string
@@ -135,12 +140,29 @@ export interface ExploreQuery {
   maxAge?: AgeRating;
   access?: "free" | "paid";
   year?: number;
+  theme?: string;
+  /** ISO country code of a country the title was made in. */
+  country?: string;
+  /** Spoken language: the original language or one of the audio tracks. */
+  language?: string;
+  /** Language of approved captions (on the title or on any published episode). */
+  subtitles?: string;
+  duration?: DurationFilter;
+  /** Only titles with a file that can be saved to a device. */
+  downloadable?: boolean;
   sort?: SortKey;
   offset?: number;
   limit?: number;
 }
 
 const MAX_ROWS = 500;
+
+type FilterRow = TitleRow & {
+  duration_s: number | null;
+  title_audio_tracks?: { locale: string }[];
+  subtitle_tracks?: { locale: string }[];
+  series_seasons?: { episodes: { subtitle_tracks: { locale: string }[] }[] }[];
+};
 
 export async function exploreTitles(
   rawLocale: string,
@@ -157,6 +179,12 @@ export async function exploreTitles(
     CARD_SELECT,
     needsGenre ? "title_genres!inner(genres!inner(slug))" : "",
     needsRegion ? "title_countries!inner(countries!inner(region))" : "",
+    q.theme ? "title_themes!inner(themes!inner(slug))" : "",
+    q.country ? "made_in:title_countries!inner(country_code)" : "",
+    q.language ? "title_audio_tracks(locale)" : "",
+    // Visitors only ever receive approved captions and published episodes (RLS).
+    q.subtitles ? "subtitle_tracks(locale),series_seasons(episodes(subtitle_tracks(locale)))" : "",
+    q.duration ? "duration_s" : "",
   ]
     .filter(Boolean)
     .join(",");
@@ -165,6 +193,8 @@ export async function exploreTitles(
   if (!showDemoContent()) query = query.eq("is_demo", false);
   if (q.types?.length) query = query.in("type", q.types);
   if (q.genre) query = query.eq("title_genres.genres.slug", q.genre);
+  if (q.theme) query = query.eq("title_themes.themes.slug", q.theme);
+  if (q.country) query = query.eq("made_in.country_code", q.country);
   if (q.region === "africa") query = query.like("title_countries.countries.region", "%Africa");
   if (q.region === "world")
     query = query.not("title_countries.countries.region", "like", "%Africa");
@@ -177,12 +207,31 @@ export async function exploreTitles(
   if (q.access) query = query.eq("is_free", q.access === "free");
   if (q.year) query = query.eq("year", q.year);
 
-  const { data, error } = await query.order("published_at", { ascending: false }).limit(MAX_ROWS);
-  if (error || !data) return { ok: false, reason: "error" };
+  const [{ data, error }, savable] = await Promise.all([
+    query.order("published_at", { ascending: false }).limit(MAX_ROWS),
+    q.downloadable ? db.rpc("downloadable_titles") : null,
+  ]);
+  if (error || !data || savable?.error) return { ok: false, reason: "error" };
+  const canSave = savable ? new Set(savable.data) : null;
+  const matches = (r: FilterRow) =>
+    (!q.language ||
+      r.original_locale === q.language ||
+      Boolean(r.title_audio_tracks?.some((a) => a.locale === q.language))) &&
+    (!q.subtitles ||
+      Boolean(r.subtitle_tracks?.some((s) => s.locale === q.subtitles)) ||
+      Boolean(
+        r.series_seasons?.some((s) =>
+          s.episodes.some((e) => e.subtitle_tracks.some((x) => x.locale === q.subtitles)),
+        ),
+      )) &&
+    (!q.duration || matchesDuration(r.duration_s, q.duration)) &&
+    (!canSave || canSave.has(r.slug));
 
   // Region/genre inner joins can repeat a title; de-duplicate by slug.
   const seen = new Set<string>();
-  const rows = (data as unknown as TitleRow[]).filter((r) => !seen.has(r.slug) && seen.add(r.slug));
+  const rows = (data as unknown as FilterRow[]).filter(
+    (r) => !seen.has(r.slug) && seen.add(r.slug) && matches(r),
+  );
   const cards = rows.map((r) => ({ card: toCard(r, locale), row: r }));
 
   const collator = new Intl.Collator(locale);
@@ -202,6 +251,37 @@ export async function exploreTitles(
   const page = cards.slice(offset, offset + limit).map((c) => c.card);
   const next = offset + limit < cards.length ? offset + limit : null;
   return { ok: true, data: { items: page, total: cards.length, nextOffset: next } };
+}
+
+export interface ExploreFacets {
+  languages: string[];
+  subtitles: string[];
+  countries: string[];
+  years: number[];
+  themes: { slug: string; name: string }[];
+}
+
+/** The filter choices that lead somewhere: only values found on visible titles. */
+export async function getExploreFacets(rawLocale: string): Promise<ExploreFacets> {
+  const none = { languages: [], subtitles: [], countries: [], years: [], themes: [] };
+  const locale = safe(rawLocale);
+  const db = publicClient();
+  if (!db) return none;
+  const [f, th] = await Promise.all([
+    db.rpc("explore_facets", { p_demo: showDemoContent() }),
+    db.from("themes").select("slug,theme_translations(locale,name)").order("sort"),
+  ]);
+  if (!f.data) return none;
+  const facets = f.data as unknown as Omit<ExploreFacets, "themes"> & { themes: string[] };
+  return {
+    ...facets,
+    themes: (th.data ?? [])
+      .filter((x) => facets.themes.includes(x.slug))
+      .map((x) => ({
+        slug: x.slug,
+        name: pickTranslation(x.theme_translations, fallbackChain(locale, "en"))?.name ?? x.slug,
+      })),
+  };
 }
 
 export interface HomeRails {
@@ -551,6 +631,116 @@ export async function listPublishedSlugs(): Promise<{ slug: string; updatedAt: s
   return (data ?? []).map((t) => ({ slug: t.slug, updatedAt: t.updated_at }));
 }
 
+export interface HomePlan {
+  order: HomeItem[];
+  /** Rows made from collections, by slug. */
+  collections: Map<string, { name: string; cards: CardModel[] }>;
+  /** Titles of the hero campaign meant for this visitor; empty = the usual featured titles. */
+  hero: CardModel[];
+}
+
+/** The home page as arranged by the editors for this visitor's language and country. */
+export async function getHomePlan(rawLocale: string, country: string | null): Promise<HomePlan> {
+  const locale = safe(rawLocale);
+  const visitor = { locale, country };
+  const db = publicClient();
+  if (!db) return { order: homeOrder([], [], visitor), collections: new Map(), hero: [] };
+  let q = db
+    .from("collections")
+    .select(
+      `slug,kind,sort,home_sort,locales,countries,collection_translations(locale,name),collection_items(sort,titles(${CARD_SELECT}))`,
+    )
+    .eq("is_published", true)
+    .or("home_sort.not.is.null,kind.eq.hero")
+    .order("sort");
+  if (!showDemoContent()) q = q.eq("is_demo", false);
+  const [rails, cols, profile] = await Promise.all([
+    db.from("home_rails").select("key,sort,is_visible"),
+    q,
+    getActiveProfile(),
+  ]);
+  const list = (cols.data ?? []).map((c) => ({
+    ...c,
+    cards: (c.collection_items as unknown as { sort: number; titles: TitleEmbed }[])
+      .sort((a, b) => a.sort - b.sort)
+      .flatMap((i) => (i.titles && (showDemoContent() || !i.titles.is_demo) ? [i.titles] : []))
+      .map((t) => toCard(t, locale))
+      .filter((c) => allowedForProfile(c, profile)),
+  }));
+  return {
+    order: homeOrder(
+      (rails.data ?? []).map((r) => ({ key: r.key, sort: r.sort, visible: r.is_visible })),
+      list
+        .filter((c) => c.kind !== "hero")
+        .map((c) => ({
+          slug: c.slug,
+          homeSort: c.home_sort,
+          locales: c.locales,
+          countries: c.countries,
+        })),
+      visitor,
+    ),
+    collections: new Map(
+      list.map((c) => [
+        c.slug,
+        {
+          name:
+            pickTranslation(c.collection_translations, fallbackChain(locale, "en"))?.name ?? c.slug,
+          cards: c.cards,
+        },
+      ]),
+    ),
+    hero:
+      list.find((c) => c.kind === "hero" && c.cards.length > 0 && targets(c, visitor))?.cards ?? [],
+  };
+}
+
+export interface ComingSoonItem {
+  slug: string;
+  title: string;
+  tagline: string | null;
+  type: ContentType;
+  publishAt: string;
+  imageSrc?: string;
+}
+
+/** Scheduled titles the staff chose to announce, soonest first, within the limits of the active profile. */
+export async function getComingSoon(rawLocale: string): Promise<ComingSoonItem[]> {
+  const locale = safe(rawLocale);
+  const db = publicClient();
+  if (!db) return [];
+  const [{ data }, profile] = await Promise.all([
+    db.rpc("coming_soon", { p_limit: 24 }),
+    getActiveProfile(),
+  ]);
+  return (data ?? [])
+    .filter((r) => showDemoContent() || !r.is_demo)
+    .filter(
+      (r) =>
+        !profile ||
+        ((!profile.isKids || r.kids_approved) &&
+          AGE_ORDER.indexOf(r.age_rating as AgeRating) <= AGE_ORDER.indexOf(profile.maxAgeRating)),
+    )
+    .map((r) => {
+      const tr = pickTranslation(
+        r.translations as unknown as { locale: string; title: string; tagline: string | null }[],
+        fallbackChain(locale, r.original_locale),
+      );
+      const poster = (r.poster ?? {}) as Record<string, string>;
+      const key = poster["320"] ?? Object.values(poster)[0];
+      return {
+        slug: r.slug,
+        title: tr?.title ?? r.original_title,
+        tagline: tr?.tagline ?? null,
+        type: r.type as ContentType,
+        publishAt: r.publish_at,
+        imageSrc: key
+          ? (publicArtworkUrl(getEnv().NEXT_PUBLIC_SUPABASE_URL, key) ?? undefined)
+          : undefined,
+      };
+    });
+}
+
 export interface CollectionDetail {
   slug: string;
   name: string;
@@ -622,6 +812,7 @@ export interface ArtistDetail {
   kind: string;
   bio: string | null;
   isDemo: boolean;
+  photoSrc?: string;
   cards: CardModel[];
 }
 
@@ -635,7 +826,7 @@ export async function getArtist(
   const { data, error } = await db
     .from("artists")
     .select(
-      `slug,kind,name,is_demo,artist_translations(locale,name,bio),title_credits(titles(${CARD_SELECT}))`,
+      `slug,kind,name,is_demo,artwork(kind,variants),artist_translations(locale,name,bio),title_credits(titles(${CARD_SELECT}))`,
     )
     .eq("slug", slug)
     .maybeSingle();
@@ -658,6 +849,7 @@ export async function getArtist(
       isDemo: data.is_demo,
       name: tr?.name ?? data.name,
       bio: tr?.bio ?? null,
+      photoSrc: artUrl(data as unknown as Pick<TitleRow, "artwork">, "thumb", "320"),
       cards,
     },
   };

@@ -9,6 +9,7 @@ import { checkoutAction } from "@/lib/actions/billing";
 import { cardCheckoutAvailable } from "@/lib/billing";
 import { first } from "@/lib/auth-errors";
 import { pageMetadata } from "@/lib/seo";
+import { visitorCountry } from "@/lib/country";
 import { requireSession } from "@/lib/session";
 import { publicClient } from "@/lib/supabase";
 import { adminClient } from "@/lib/supabase-server";
@@ -46,7 +47,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const gift = first(sp.gift) === "1";
   if (gift && plan.seats > 0) notFound();
 
-  const country = (await headers()).get("cf-ipcountry");
+  const country = visitorCountry(await headers());
   const prices = plan.plan_prices.map((x) => ({
     currency: x.currency,
     country: x.country,

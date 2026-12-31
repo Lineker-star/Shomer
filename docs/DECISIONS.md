@@ -311,3 +311,23 @@ Files above 8 MB use S3 multipart on R2. The browser stores only the asset id; `
 ## ADR-0072 — Legal drafts live in `apps/web/src/content/legal`, not in the message catalogues
 
 They are long, server-only and reviewed as documents. English, French and Arabic exist with identical structure (tested); other languages show the English draft with a notice in their own language.
+
+## ADR-0073 — Scheduled publishing runs inside the database
+
+`publish_due()` runs every minute with pg_cron and goes through the same publish guards as the button. A refused row stays scheduled with its reason in `publish_error` and is tried again. No web request is involved, so it does not depend on the site being up. Dates are typed in the editor's own time zone and stored in UTC.
+
+## ADR-0074 — The home page has one global order; campaigns are collections
+
+`home_rails` holds the order and visibility of the built-in rails for everyone. Anything aimed at a language, a country or a period is a collection with `home_sort`, `locales`, `countries`, `starts_at` and `ends_at`. Dates are enforced by RLS; language and country are presentation only, not access rules.
+
+## ADR-0075 — Trailers are open to guests and use the original file
+
+`/api/playback/trailer` signs a short link for a published title when the rights record, if any, allows it. There is no session, no progress and no converter: a trailer must be a format browsers play (MP4).
+
+## ADR-0076 — The visitor's country comes only from the host's own header
+
+On Vercel only `x-vercel-ip-country` is trusted. `cf-ipcountry` is not set there and a visitor could forge it.
+
+## ADR-0077 — Some Explore filters are applied after the query
+
+Captions, length and downloadable are matched in memory on at most 500 rows. That fits the present catalogue; move them into an SQL function before it grows past that.

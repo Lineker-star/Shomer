@@ -56,7 +56,7 @@ export default async function KidsQueue({ params, searchParams }: Props) {
               </Link>
               <form action={kidsReviewAction} className="grid gap-2">
                 <input type="hidden" name="locale" value={locale} />
-                <input type="hidden" name="id" value={r.id} />
+                <input type="hidden" name="titleId" value={r.id} />
                 <div>
                   <Label htmlFor={`n-${r.id}`}>{t("kids.notes")}</Label>
                   <input id={`n-${r.id}`} name="notes" className={input} />

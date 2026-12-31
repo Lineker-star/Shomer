@@ -8,6 +8,7 @@ import { TestModeBanner } from "@/components/TestModeBanner";
 import { checkoutAction } from "@/lib/actions/billing";
 import { cardCheckoutAvailable } from "@/lib/billing";
 import { first } from "@/lib/auth-errors";
+import { visitorCountry } from "@/lib/country";
 import { pageMetadata } from "@/lib/seo";
 import { requireSession } from "@/lib/session";
 import { publicClient } from "@/lib/supabase";
@@ -45,11 +46,7 @@ export default async function TitleCheckoutPage({ params, searchParams }: Props)
   if (!title || (kind !== "rental" && kind !== "purchase")) notFound();
   const refs = (title.access_rules?.price_refs ?? {}) as Record<string, { minor?: number }>;
   const currencies = Object.keys(refs).filter((c) => (refs[c]?.minor ?? 0) > 0);
-  const currency = chooseCurrency(
-    currencies,
-    first(sp.currency),
-    (await headers()).get("cf-ipcountry"),
-  );
+  const currency = chooseCurrency(currencies, first(sp.currency), visitorCountry(await headers()));
   if (!currency) notFound();
   const amount = formatMoney(refs[currency]!.minor!, currency, locale);
   const err = first(sp.err);

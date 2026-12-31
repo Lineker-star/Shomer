@@ -30,6 +30,7 @@ const TYPES = [
 const body = z.object({
   titleId: z.uuid().optional(),
   episodeId: z.uuid().optional(),
+  kind: z.enum(["main", "trailer"]).default("main"),
   title: z.string().trim().min(1).max(200).optional(),
   type: z.enum(TYPES).optional(),
   filename: z.string().max(255),
@@ -43,6 +44,8 @@ export async function POST(req: NextRequest) {
   const parsed = body.safeParse(await readJson(req));
   if (!parsed.success) return apiError(400, "INVALID");
   const b = parsed.data;
+  // A trailer belongs to an existing title or series, never to one episode.
+  if (b.kind === "trailer" && (!b.titleId || b.episodeId)) return apiError(400, "INVALID");
   const session = await getSession();
   if (!session || !(await canUpload())) return apiError(403, "FORBIDDEN");
   if (!STAFF_TYPES[b.contentType]) return apiError(415, "BAD_TYPE");
@@ -110,7 +113,7 @@ export async function POST(req: NextRequest) {
     .from("video_assets")
     .insert({
       ...(b.episodeId ? { episode_id: b.episodeId } : { title_id: titleId }),
-      kind: "main",
+      kind: b.kind,
       status: "awaiting_upload",
       provider: store ? "r2hls" : STAFF_PROVIDER,
       r2_prefix: path,

@@ -2,13 +2,14 @@ import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { Notice } from "../forms";
 
-export const input =
-  "min-h-11 w-full rounded-md border border-border bg-bg px-3 text-sm text-text placeholder:text-muted";
+export { input } from "./input-class";
 export const th = "px-3 py-2 text-start text-sm font-medium text-text-2";
 export const td = "px-3 py-2 align-top text-sm";
 
 const OK_MESSAGE: Record<string, string> = {
   published: "titles.published",
+  scheduled: "titles.scheduled",
+  deleted: "common.deleted",
   unpublished: "titles.unpublished",
   override: "titles.overrideDone",
   approved: "rights.approved",
@@ -47,7 +48,7 @@ export function Panel({ id, title, children }: { id: string; title: string; chil
   return (
     <section
       aria-labelledby={id}
-      className="grid gap-3 rounded-lg border border-border bg-surface p-4"
+      className="grid grid-cols-1 gap-3 rounded-lg border border-border bg-surface p-4"
     >
       <h2 id={id} className="text-fluid-base font-semibold">
         {title}

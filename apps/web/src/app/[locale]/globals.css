@@ -462,3 +462,15 @@ html[data-theme="dark"] .card-lift:focus-within {
 .mobile-tabs[data-away] {
   transform: translateY(100%);
 }
+
+/* A flex <summary> loses the browser's fold arrow; this puts one back. */
+.fold::before {
+  content: "▸" / "";
+  margin-inline-end: 0.5rem;
+}
+[dir="rtl"] .fold::before {
+  content: "◂" / "";
+}
+details[open] > .fold::before {
+  content: "▾" / "";
+}

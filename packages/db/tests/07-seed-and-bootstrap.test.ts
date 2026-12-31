@@ -33,7 +33,8 @@ describe.skipIf(!seeded)("demo seed (SPEC 22.1)", () => {
   it("series have 2 seasons x 3 episodes and the kids series 1 x 4, all published", async () => {
     const { data } = await anon()
       .from("series_seasons")
-      .select("number, episodes(number, status)")
+      .select("number, episodes(number, status), titles!inner(slug)")
+      .like("titles.slug", "demo-%")
       .order("number");
     const counts = (data ?? []).map((s) => (s.episodes as unknown[]).length).sort();
     expect(counts).toEqual([3, 3, 4]);
@@ -44,7 +45,7 @@ describe.skipIf(!seeded)("demo seed (SPEC 22.1)", () => {
       .from("titles")
       .select("id, rights_records(status, allow_stream)")
       .eq("status", "published")
-      .eq("is_demo", true);
+      .like("slug", "demo-%");
     for (const t of data ?? []) {
       const rights = t.rights_records as { status: string; allow_stream: boolean }[];
       expect(rights.some((r) => r.status === "approved" && r.allow_stream)).toBe(true);

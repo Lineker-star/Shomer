@@ -280,7 +280,19 @@
     "loadMore": "Onyesha zaidi",
     "clearFilters": "Futa vichujio",
     "emptyFiltered": "Hakuna maudhui yanayolingana na vichujio hivi.",
-    "apply": "Tumia vichujio"
+    "apply": "Tumia vichujio",
+    "moreFilters": "Vichujio zaidi",
+    "any": "Yoyote",
+    "language": "Lugha inayozungumzwa",
+    "subtitles": "Manukuu",
+    "theme": "Mada",
+    "country": "Nchi",
+    "year": "Mwaka",
+    "duration": "Urefu",
+    "durationShort": "Chini ya dakika 30",
+    "durationMedium": "Dakika 30 hadi 90",
+    "durationLong": "Zaidi ya dakika 90",
+    "downloadable": "Inaweza kupakuliwa"
   },
   "Search": {
     "title": "Tafuta",
@@ -353,6 +365,25 @@
       "AGE_RESTRICTED": "Maudhui haya hayapatikani kwa wasifu huu.",
       "KIDS_PROFILE_BLOCKED": "Maudhui haya hayapatikani kwenye wasifu wa watoto.",
       "generic": "Upakuaji haukuweza kuanza. Tafadhali jaribu tena."
+    },
+    "watchTrailer": "Tazama trela",
+    "trailerOf": "{title}: trela",
+    "trailerFailed": "Trela haikuweza kuchezwa. Tafadhali jaribu tena.",
+    "roles": {
+      "actor": "Mwigizaji",
+      "performer": "Msanii",
+      "choir": "Kwaya",
+      "host": "Mtangazaji",
+      "speaker": "Mzungumzaji",
+      "narrator": "Msimulizi",
+      "director": "Mwongozaji",
+      "writer": "Mwandishi",
+      "producer": "Mtayarishaji",
+      "composer": "Mtunzi wa muziki",
+      "editor": "Mhariri",
+      "camera": "Mpiga picha",
+      "sound": "Sauti",
+      "crew": "Wafanyakazi"
     }
   },
   "Install": {
@@ -1203,7 +1234,8 @@
     "title": "Mpya na Maarufu",
     "body": "Yaliyofika hivi punde na ambayo kila mtu anatazama wiki hii.",
     "justAdded": "Vilivyoongezwa hivi punde",
-    "empty": "Bado hakuna kipya — rudi baadaye."
+    "empty": "Bado hakuna kipya — rudi baadaye.",
+    "comingSoon": "Inakuja hivi karibuni"
   },
   "Billboard": {
     "label": "Maudhui yaliyoangaziwa",

@@ -3,7 +3,15 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CatalogCard } from "@/components/CatalogCard";
 import { ButtonLink } from "@/components/ButtonLink";
 import { isTypeFilter, TYPE_FILTERS, TYPE_FILTER_KEYS } from "@/lib/browse";
-import { AGE_ORDER, exploreTitles, listGenres, type AgeRating, type SortKey } from "@/lib/catalog";
+import {
+  AGE_ORDER,
+  exploreTitles,
+  getExploreFacets,
+  listGenres,
+  type AgeRating,
+  type SortKey,
+} from "@/lib/catalog";
+import { DURATION_FILTERS, type DurationFilter } from "@shomer/core";
 import { pageMetadata } from "@/lib/seo";
 
 type Props = {
@@ -46,21 +54,98 @@ export default async function ExplorePage({ params, searchParams }: Props) {
       ? (first(sp.access) as "free" | "paid")
       : undefined;
   const sort = SORTS.includes(first(sp.sort) as SortKey) ? (first(sp.sort) as SortKey) : "newest";
+  const code = (k: string) => {
+    const v = first(sp[k]);
+    return v && /^[A-Za-z]{2,3}(-[A-Za-z]{2,4})?$/.test(v) ? v : undefined;
+  };
+  const language = code("language");
+  const subtitles = code("subtitles");
+  const country = code("country")?.toUpperCase();
+  const theme = first(sp.theme)?.match(/^[a-z0-9-]{1,40}$/) ? first(sp.theme) : undefined;
+  const yearParam = Number(first(sp.year));
+  const year =
+    Number.isInteger(yearParam) && yearParam >= 1900 && yearParam <= 2100 ? yearParam : undefined;
+  const duration = DURATION_FILTERS.includes(first(sp.duration) as DurationFilter)
+    ? (first(sp.duration) as DurationFilter)
+    : undefined;
+  const downloadable = first(sp.downloadable) === "1";
   const offset = Math.max(Number.parseInt(first(sp.offset) ?? "0", 10) || 0, 0);
 
-  const [result, genres] = await Promise.all([
+  const [result, genres, facets] = await Promise.all([
     exploreTitles(locale, {
       types: type ? [...TYPE_FILTERS[type]] : undefined,
       region,
       genre,
       maxAge: age,
       access,
+      language,
+      subtitles,
+      country,
+      theme,
+      year,
+      duration,
+      downloadable,
       sort,
       offset,
       limit: 24,
     }),
     listGenres(locale),
+    getExploreFacets(locale),
   ]);
+  const languages = new Intl.DisplayNames([locale], { type: "language" });
+  const regions = new Intl.DisplayNames([locale], { type: "region" });
+  const byLabel = (a: { label: string }, b: { label: string }) =>
+    a.label.localeCompare(b.label, locale);
+  const named = (codes: string[], names: Intl.DisplayNames) =>
+    codes.map((v) => ({ value: v, label: names.of(v) ?? v })).sort(byLabel);
+  // Only choices that lead somewhere are offered; a value from a shared link stays visible even when it no longer matches.
+  const more: {
+    name: string;
+    label: string;
+    value: string | undefined;
+    options: { value: string; label: string }[];
+  }[] = [
+    {
+      name: "language",
+      label: t("language"),
+      value: language,
+      options: named(facets.languages, languages),
+    },
+    {
+      name: "subtitles",
+      label: t("subtitles"),
+      value: subtitles,
+      options: named(facets.subtitles, languages),
+    },
+    {
+      name: "theme",
+      label: t("theme"),
+      value: theme,
+      options: facets.themes.map((x) => ({ value: x.slug, label: x.name })),
+    },
+    {
+      name: "country",
+      label: t("country"),
+      value: country,
+      options: named(facets.countries, regions),
+    },
+    {
+      name: "year",
+      label: t("year"),
+      value: year ? String(year) : undefined,
+      options: facets.years.map((y) => ({ value: String(y), label: String(y) })),
+    },
+    {
+      name: "duration",
+      label: t("duration"),
+      value: duration,
+      options: [
+        { value: "short", label: t("durationShort") },
+        { value: "medium", label: t("durationMedium") },
+        { value: "long", label: t("durationLong") },
+      ],
+    },
+  ];
 
   const typeLabel: Record<(typeof TYPE_FILTER_KEYS)[number], string> = {
     films: t("typeFilms"),
@@ -77,6 +162,9 @@ export default async function ExplorePage({ params, searchParams }: Props) {
   if (genre) params2.set("genre", genre);
   if (age) params2.set("age", age);
   if (access) params2.set("access", access);
+  for (const f of more) if (f.value) params2.set(f.name, f.value);
+  if (downloadable) params2.set("downloadable", "1");
+  const moreActive = more.filter((f) => f.value).length + (downloadable ? 1 : 0);
   if (sort !== "newest") params2.set("sort", sort);
   const hasFilters = params2.size > 0;
 
@@ -162,7 +250,48 @@ export default async function ExplorePage({ params, searchParams }: Props) {
             <option value="featured">{t("sortFeatured")}</option>
           </select>
         </div>
-        <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3">
+        <details open={moreActive > 0} className="col-span-2 lg:col-span-3">
+          <summary className="fold inline-flex min-h-11 cursor-pointer items-center text-sm font-medium">
+            {t("moreFilters")}
+            {moreActive > 0 ? ` (${moreActive})` : ""}
+          </summary>
+          <div className="mt-2 grid grid-cols-2 gap-3 lg:grid-cols-3">
+            {more.map((f) => (
+              <div key={f.name}>
+                <label htmlFor={`f-${f.name}`} className="mb-1 block text-sm text-text-2">
+                  {f.label}
+                </label>
+                <select
+                  id={`f-${f.name}`}
+                  name={f.name}
+                  defaultValue={f.value ?? ""}
+                  className={selectClass}
+                >
+                  <option value="">{t("any")}</option>
+                  {f.value && !f.options.some((o) => o.value === f.value) ? (
+                    <option value={f.value}>{f.value}</option>
+                  ) : null}
+                  {f.options.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ))}
+            <label className="col-span-2 flex min-h-11 items-center gap-2 text-sm lg:col-span-3">
+              <input
+                type="checkbox"
+                name="downloadable"
+                value="1"
+                defaultChecked={downloadable}
+                className="size-5"
+              />
+              {t("downloadable")}
+            </label>
+          </div>
+        </details>
+        <div className="col-span-2 flex flex-wrap items-center gap-3 lg:col-span-3">
           <button
             type="submit"
             className="min-h-11 rounded-md btn-vivid px-5 text-sm font-semibold "

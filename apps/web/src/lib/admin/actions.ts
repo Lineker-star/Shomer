@@ -1,10 +1,9 @@
 "use server";
 import { randomUUID } from "node:crypto";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Json } from "@shomer/db";
 import { AGE_RATINGS, toVtt } from "@shomer/core";
-import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
+import { isLocale } from "@shomer/i18n";
 import { getEnv } from "@/env";
 import { CAPTION_LOCALES } from "../caption-locales";
 import { CAPTION_PREFIX } from "../playback";
@@ -12,14 +11,25 @@ import { promoteOriginals } from "../staff-upload";
 import { r2 } from "../r2";
 import { adminClient } from "../supabase-server";
 import { processArtwork } from "./artwork";
-import { requireAdmin, type AdminCtx, type Role } from "./ctx";
+import {
+  done,
+  fail,
+  gate,
+  KIDS,
+  localeOf,
+  ok,
+  optDate,
+  optInt,
+  optStr,
+  ownEpisode,
+  RIGHTS,
+  SLUG,
+  str,
+  TRANSLATORS,
+  WRITERS,
+} from "./action-helpers";
+import { requireAdmin, type Role } from "./ctx";
 import { errorCode } from "./errors";
-
-const WRITERS: Role[] = ["super_admin", "content_admin"];
-const TRANSLATORS: Role[] = ["super_admin", "content_admin", "translator"];
-const RIGHTS: Role[] = ["super_admin", "rights_manager"];
-const KIDS: Role[] = ["super_admin", "kids_reviewer"];
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 const TYPES = [
   "film",
@@ -32,37 +42,6 @@ const TYPES = [
   "short",
   "trailer",
 ] as const;
-
-const localeOf = (fd: FormData) => {
-  const l = String(fd.get("locale") ?? "");
-  return isLocale(l) ? l : DEFAULT_LOCALE;
-};
-
-function done(locale: string, path: string, q: Record<string, string> = {}): never {
-  const qs = new URLSearchParams(q).toString();
-  return redirect(`/${locale}/admin${path}${qs ? `?${qs}` : ""}`);
-}
-const ok = (locale: string, path: string, what = "ok"): never => done(locale, path, { ok: what });
-const fail = (locale: string, path: string, code: string): never =>
-  done(locale, path, { err: code });
-
-const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
-const optStr = (fd: FormData, k: string) => str(fd, k) || null;
-const optInt = (fd: FormData, k: string) => {
-  const v = str(fd, k);
-  return v === "" ? null : Number.parseInt(v, 10);
-};
-const optDate = (fd: FormData, k: string) => {
-  const v = str(fd, k);
-  if (!v) return null;
-  const d = new Date(v);
-  return Number.isNaN(d.getTime()) ? null : d.toISOString();
-};
-
-async function gate(fd: FormData, roles: Role[]): Promise<{ locale: string; ctx: AdminCtx }> {
-  const locale = localeOf(fd);
-  return { locale, ctx: await requireAdmin(locale, roles) };
-}
 
 // ------------------------------------------------------------------ titles
 
@@ -127,7 +106,9 @@ export async function updateTitleAction(fd: FormData) {
   const back = `/titles/${id.data}`;
   const age = z.enum(AGE_RATINGS).safeParse(fd.get("ageRating"));
   const original = str(fd, "originalTitle");
-  if (!age.success || !original) return fail(locale, back, "invalid");
+  const language = str(fd, "originalLocale");
+  if (!age.success || !original || !/^[a-zA-Z]{2,3}(-[a-zA-Z]{2,4})?$/.test(language))
+    return fail(locale, back, "invalid");
 
   const { data: current } = await ctx.db
     .from("titles")
@@ -142,6 +123,7 @@ export async function updateTitleAction(fd: FormData) {
   const minutes = optInt(fd, "duration");
   const row = {
     original_title: original,
+    original_locale: language,
     year: optInt(fd, "year"),
     duration_s: minutes ? minutes * 60 : null,
     age_rating: kidsSafe && !["all", "7", "10"].includes(age.data) ? ("10" as const) : age.data,
@@ -356,16 +338,6 @@ export async function addEpisodeAction(fd: FormData) {
   return ok(locale, back, "saved");
 }
 
-/** An episode that belongs to the given series, or null. */
-async function ownEpisode(ctx: AdminCtx, titleId: string, episodeId: string) {
-  const { data } = await ctx.db
-    .from("episodes")
-    .select("id,series_seasons!inner(series_title_id)")
-    .eq("id", episodeId)
-    .maybeSingle();
-  return data && data.series_seasons.series_title_id === titleId ? data : null;
-}
-
 /** Publishes or hides one episode. The database refuses to publish an episode without a ready video. */
 export async function setEpisodeStatusAction(fd: FormData) {
   const { locale, ctx } = await gate(fd, WRITERS);
@@ -492,7 +464,7 @@ export async function reviewRightsAction(fd: FormData) {
 
 export async function kidsReviewAction(fd: FormData) {
   const { locale, ctx } = await gate(fd, KIDS);
-  const id = z.uuid().safeParse(fd.get("id"));
+  const id = z.uuid().safeParse(fd.get("titleId"));
   const decision = z.enum(["approved", "rejected"]).safeParse(fd.get("decision"));
   if (!id.success || !decision.success) return fail(locale, "/kids-review", "invalid");
   const { error } = await ctx.db.rpc("review_kids_title", {
@@ -543,14 +515,17 @@ export async function addCollectionItemAction(fd: FormData) {
   const back = `/editorial/${id.data}`;
   const { data: title } = await ctx.db.from("titles").select("id").eq("slug", slug).maybeSingle();
   if (!title) return fail(locale, back, "notFound");
-  const { count } = await ctx.db
+  const { data: last } = await ctx.db
     .from("collection_items")
-    .select("title_id", { count: "exact", head: true })
-    .eq("collection_id", id.data);
+    .select("sort")
+    .eq("collection_id", id.data)
+    .order("sort", { ascending: false })
+    .limit(1)
+    .maybeSingle();
   const { error } = await ctx.db
     .from("collection_items")
     .upsert(
-      { collection_id: id.data, title_id: title.id, sort: (count ?? 0) + 1 },
+      { collection_id: id.data, title_id: title.id, sort: (last?.sort ?? 0) + 10 },
       { onConflict: "collection_id,title_id", ignoreDuplicates: true },
     );
   if (error) return fail(locale, back, errorCode(error.message, error.code));
@@ -688,12 +663,12 @@ export async function deleteAssetAction(fd: FormData) {
   if (!svc) return fail(locale, back, "NOT_AUTHORISED");
   const { data: a } = await svc
     .from("video_assets")
-    .select("id,provider,r2_prefix,title_id,episode_id,status,episodes(status)")
+    .select("id,kind,provider,r2_prefix,title_id,episode_id,status,episodes(status)")
     .eq("id", assetId.data)
     .maybeSingle();
   if (!a) return fail(locale, back, "notFound");
-  // A published title must keep its video: unpublish it first.
-  if (a.title_id && a.status === "ready") {
+  // A published title must keep its video: unpublish it first. (Its trailer can go at any time.)
+  if (a.title_id && a.kind === "main" && a.status === "ready") {
     const { data: t } = await svc
       .from("titles")
       .select("status")
@@ -834,7 +809,7 @@ export async function deleteSubtitleAction(fd: FormData) {
 
 export async function reviewSubtitleAction(fd: FormData) {
   const { locale, ctx } = await gate(fd, TRANSLATORS);
-  const id = z.uuid().safeParse(fd.get("id"));
+  const id = z.uuid().safeParse(fd.get("titleId"));
   const sub = z.uuid().safeParse(fd.get("subId"));
   const decision = z.enum(["approved", "rejected"]).safeParse(fd.get("decision"));
   if (!id.success || !sub.success || !decision.success) return fail(locale, "/titles", "invalid");

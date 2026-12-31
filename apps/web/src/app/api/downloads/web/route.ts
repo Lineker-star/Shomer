@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LOCALE, isLocale } from "@shomer/i18n";
 import { authorizeSave } from "@/lib/playback";
 import { r2 } from "@/lib/r2";
+import { visitorCountry } from "@/lib/country";
 import { rateLimit } from "@/lib/ratelimit";
 import { DEVICE_COOKIE, getActiveProfile, getSession } from "@/lib/session";
 import { adminClient } from "@/lib/supabase-server";
@@ -44,11 +45,7 @@ export async function GET(req: NextRequest) {
     deviceId: device && UUID.test(device) ? device : null,
     slug,
     episodeId: episode,
-    country: (
-      req.headers.get("cf-ipcountry") ??
-      req.headers.get("x-vercel-ip-country") ??
-      "ZZ"
-    ).toUpperCase(),
+    country: visitorCountry(req.headers) ?? "ZZ",
   });
   if (!grant.ok || !grant.saveKey)
     return to(`${page}?dl=${grant.ok ? "NO_OFFLINE_FILE" : grant.code}`);

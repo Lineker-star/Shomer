@@ -280,7 +280,19 @@
     "loadMore": "Mostra altro",
     "clearFilters": "Cancella filtri",
     "emptyFiltered": "Nessun titolo corrisponde a questi filtri.",
-    "apply": "Applica filtri"
+    "apply": "Applica filtri",
+    "moreFilters": "Altri filtri",
+    "any": "Qualsiasi",
+    "language": "Lingua parlata",
+    "subtitles": "Sottotitoli",
+    "theme": "Tema",
+    "country": "Paese",
+    "year": "Anno",
+    "duration": "Durata",
+    "durationShort": "Meno di 30 minuti",
+    "durationMedium": "Da 30 a 90 minuti",
+    "durationLong": "Più di 90 minuti",
+    "downloadable": "Si può scaricare"
   },
   "Search": {
     "title": "Cerca",
@@ -353,6 +365,25 @@
       "AGE_RESTRICTED": "Questo titolo non è disponibile per questo profilo.",
       "KIDS_PROFILE_BLOCKED": "Questo titolo non è disponibile su un profilo bambini.",
       "generic": "Impossibile avviare il download. Riprova."
+    },
+    "watchTrailer": "Guarda il trailer",
+    "trailerOf": "{title}: trailer",
+    "trailerFailed": "Impossibile riprodurre il trailer. Riprova.",
+    "roles": {
+      "actor": "Interpretazione",
+      "performer": "Interprete musicale",
+      "choir": "Coro",
+      "host": "Conduzione",
+      "speaker": "Relatore",
+      "narrator": "Voce narrante",
+      "director": "Regia",
+      "writer": "Sceneggiatura",
+      "producer": "Produzione",
+      "composer": "Musiche",
+      "editor": "Montaggio",
+      "camera": "Fotografia",
+      "sound": "Suono",
+      "crew": "Troupe"
     }
   },
   "Install": {
@@ -1203,7 +1234,8 @@
     "title": "Novità e popolari",
     "body": "Gli ultimi arrivi e ciò che tutti guardano questa settimana.",
     "justAdded": "Appena aggiunti",
-    "empty": "Ancora nessuna novità — torna presto."
+    "empty": "Ancora nessuna novità — torna presto.",
+    "comingSoon": "Prossimamente"
   },
   "Billboard": {
     "label": "Titolo in evidenza",

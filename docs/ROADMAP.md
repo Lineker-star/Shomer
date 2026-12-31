@@ -46,12 +46,19 @@ Batch 2 also found and fixed: visit statistics were recorded on Kids profiles, a
 
 ### Batch 3: catalogue management
 
-- [ ] Cast, crew and artist editor: the tables and public pages exist, the admin screens do not (M)
-- [ ] Trailers: upload and play on the title page; the type exists, nothing plays it (M)
-- [ ] Publish at a chosen date: titles can have an availability window, but nothing publishes them automatically (S)
-- [ ] Edit or delete seasons and episodes, and episode descriptions (S)
-- [ ] Explore filters from the spec that are missing: language, subtitles, theme, country, year, duration, downloadable (M)
-- [ ] Rail order, campaigns and release calendar (M)
+- [x] Cast, crew and artist editor (Admin > Cast and artists, plus "Cast and credits" on each title), with artist photos
+- [x] Trailers: uploaded on the title's admin page, played on the public title page without an account
+- [x] Publish at a chosen date, for titles and episodes, with an optional "Coming soon" listing. The database publishes every minute; if something is missing the reason is shown and it tries again
+- [x] Edit, describe, renumber, schedule and delete episodes; renumber and delete seasons
+- [x] Explore filters: spoken language, captions, theme, country, year, length, downloadable
+- [x] Home page order, campaigns (dates, languages, countries) and a release calendar
+
+Batch 3 also found and fixed four older faults:
+
+- Approve and reject did nothing in Kids review and for caption drafts (the browser dropped the pressed button's value)
+- Staff could not upload their own cover image: storage refused it, and removed images stayed behind
+- The visitor's country was never known on the live site, so country rules and "popular in your country" did not work
+- The admin title page scrolled sideways on phones
 
 ### Batch 4: playback quality
 

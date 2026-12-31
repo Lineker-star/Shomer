@@ -1,5 +1,6 @@
 import "server-only";
 import type { NextRequest } from "next/server";
+import { visitorCountry } from "./country";
 import { getActiveProfile, getSession, type Session, type ViewerProfile } from "./session";
 
 /** Session + active profile + device header for the native-app endpoints. */
@@ -15,6 +16,6 @@ export async function nativeContext(req: NextRequest): Promise<{
     session,
     profile,
     deviceId: req.headers.get("x-shomer-device"),
-    country: (req.headers.get("cf-ipcountry") ?? "ZZ").toUpperCase(),
+    country: visitorCountry(req.headers) ?? "ZZ",
   };
 }

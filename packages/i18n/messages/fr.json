@@ -311,7 +311,19 @@
     "loadMore": "Afficher plus",
     "clearFilters": "Effacer les filtres",
     "emptyFiltered": "Aucun titre ne correspond à ces filtres.",
-    "apply": "Appliquer les filtres"
+    "apply": "Appliquer les filtres",
+    "moreFilters": "Plus de filtres",
+    "any": "Tous",
+    "language": "Langue parlée",
+    "subtitles": "Sous-titres",
+    "theme": "Thème",
+    "country": "Pays",
+    "year": "Année",
+    "duration": "Durée",
+    "durationShort": "Moins de 30 minutes",
+    "durationMedium": "De 30 à 90 minutes",
+    "durationLong": "Plus de 90 minutes",
+    "downloadable": "Téléchargeable"
   },
   "Search": {
     "title": "Recherche",
@@ -384,6 +396,25 @@
       "AGE_RESTRICTED": "Ce titre n’est pas disponible pour ce profil.",
       "KIDS_PROFILE_BLOCKED": "Ce titre n’est pas disponible sur un profil enfant.",
       "generic": "Le téléchargement n’a pas pu démarrer. Réessayez."
+    },
+    "watchTrailer": "Voir la bande-annonce",
+    "trailerOf": "{title} : bande-annonce",
+    "trailerFailed": "La bande-annonce n’a pas pu être lue. Réessayez.",
+    "roles": {
+      "actor": "Acteur ou actrice",
+      "performer": "Interprète",
+      "choir": "Chorale",
+      "host": "Présentation",
+      "speaker": "Intervention",
+      "narrator": "Narration",
+      "director": "Réalisation",
+      "writer": "Scénario",
+      "producer": "Production",
+      "composer": "Musique",
+      "editor": "Montage",
+      "camera": "Image",
+      "sound": "Son",
+      "crew": "Équipe technique"
     }
   },
   "Legal": {
@@ -663,7 +694,9 @@
       "upload": "Centre d’envoi",
       "reports": "Rapports",
       "traffic": "Trafic",
-      "moderation": "Modération"
+      "moderation": "Modération",
+      "people": "Équipe et artistes",
+      "calendar": "Calendrier des sorties"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -699,7 +732,12 @@
       "locale": "Langue",
       "name": "Nom",
       "open": "Ouvrir",
-      "filter": "Filtrer"
+      "filter": "Filtrer",
+      "deleted": "Supprimé.",
+      "confirmDelete": "Je comprends que cette action est définitive.",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "timeZone": "Votre fuseau horaire"
     },
     "errors": {
       "RIGHTS_NOT_APPROVED": "Ce titre ne peut pas encore être publié : aucun enregistrement de droits approuvé n’autorise la diffusion.",
@@ -722,7 +760,17 @@
       "EPISODE_NOT_READY": "Cet épisode n’a pas de vidéo prête à être lue. Téléversez d’abord sa vidéo.",
       "MARKERS_INVALID": "Vérifiez les temps : remplissez les deux champs du générique de début, et la fin doit suivre le début.",
       "CAPTIONS_INVALID": "Ce fichier ne contient pas de sous-titres lisibles. Utilisez un fichier .vtt ou .srt de 1 Mo maximum.",
-      "STORAGE_UNAVAILABLE": "Le stockage des fichiers est injoignable pour le moment. Réessayez bientôt."
+      "STORAGE_UNAVAILABLE": "Le stockage des fichiers est injoignable pour le moment. Réessayez bientôt.",
+      "PUBLISH_DATE_REQUIRED": "Choisissez d’abord une date et une heure.",
+      "PUBLISH_DATE_INVALID": "Choisissez une date et une heure à venir, dans les deux ans.",
+      "ALREADY_PUBLISHED": "C’est déjà publié. Dépubliez d’abord pour choisir une date ultérieure.",
+      "EPISODE_PUBLISHED": "Cet épisode est publié. Dépubliez-le avant de le supprimer.",
+      "CONFIRM_REQUIRED": "Cochez la case pour confirmer.",
+      "NUMBER_TAKEN": "Ce numéro est déjà utilisé.",
+      "SEASON_NOT_EMPTY": "Supprimez d’abord les épisodes de cette saison.",
+      "PERSON_CREDITED": "Cette personne est créditée sur un titre. Retirez d’abord ces crédits.",
+      "CREDIT_WHO": "Choisissez un nom dans la liste ou saisissez-en un nouveau, pas les deux.",
+      "WINDOW_INVALID": "La fin doit suivre le début."
     },
     "dashboard": {
       "title": "Tableau de bord",
@@ -869,7 +917,25 @@
       "markers": "Temps du générique",
       "introStart": "Début de l’intro (secondes)",
       "introEnd": "Fin de l’intro (secondes)",
-      "creditsStart": "Début du générique de fin (secondes)"
+      "creditsStart": "Début du générique de fin (secondes)",
+      "scheduled": "Planifié. La publication se fera toute seule à cette date.",
+      "scheduleTitle": "Publier à une date choisie",
+      "schedule": "Planifier",
+      "scheduleHelp": "Le titre est publié tout seul à ce moment et les membres sont prévenus. D’ici là, il lui faut une vidéo prête et, pour les titres jeunesse, la validation jeunesse.",
+      "scheduleEpisodeHelp": "L’épisode est publié tout seul à ce moment. Il lui faut une vidéo prête d’ici là.",
+      "publishAt": "Publier le",
+      "announce": "L’afficher dans « Bientôt disponible » d’ici là",
+      "unschedule": "Annuler la planification",
+      "scheduledFor": "Publication prévue le",
+      "scheduleProblem": "La publication n’a pas pu se faire à l’heure choisie. Un nouvel essai a lieu chaque minute jusqu’à la correction :",
+      "originalLanguage": "Langue originale",
+      "editEpisode": "Modifier",
+      "episodeDetails": "Numéro et durée",
+      "episodeText": "Titre et description",
+      "deleteEpisode": "Supprimer l’épisode",
+      "deleteEpisodeHelp": "Supprime l’épisode avec sa vidéo, ses sous-titres et la progression des membres.",
+      "deleteSeason": "Supprimer la saison",
+      "seasonNumber": "Numéro de saison"
     },
     "rights": {
       "title": "Droits",
@@ -935,7 +1001,47 @@
       "titleSlug": "Identifiant du titre",
       "empty": "Aucune collection.",
       "openCollection": "Gérer",
-      "togglePublish": "Publier / dépublier"
+      "togglePublish": "Publier / dépublier",
+      "intro": "Une collection est une sélection de titres. Donnez-lui des dates et un public pour en faire une campagne.",
+      "states": {
+        "off": "Masquée",
+        "upcoming": "À venir",
+        "live": "Affichée",
+        "ended": "Terminée"
+      },
+      "campaign": "Dates et public",
+      "campaignHelp": "Sans dates, elle reste affichée tant qu’elle est publiée.",
+      "heroHelp": "Tant qu’elle est affichée, son premier titre avec une image occupe la grande bannière de l’accueil.",
+      "startsAt": "Début (facultatif)",
+      "endsAt": "Fin (facultatif)",
+      "onHome": "L’afficher comme une rangée de l’accueil",
+      "languages": "Langues du site",
+      "languagesHelp": "Laissez tout vide pour l’afficher dans toutes les langues.",
+      "countries": "Pays",
+      "countriesHelp": "Codes à deux lettres séparés par des virgules. Vide = partout.",
+      "description": "Description",
+      "deleteCollection": "Supprimer la collection",
+      "deleteHelp": "Supprime seulement la liste. Les titres restent.",
+      "homeOrder": "Ordre de l’accueil",
+      "homeHelp": "Les rangées sans contenu sont ignorées pour chaque visiteur. Les collections apparaissent ici une fois « L’afficher comme une rangée » coché.",
+      "hide": "Masquer",
+      "show": "Afficher",
+      "hiddenRow": "masquée",
+      "rails": {
+        "continue": "Reprendre la lecture",
+        "because": "Parce que vous avez regardé…",
+        "new_episodes": "Nouveaux épisodes des séries suivies",
+        "local": "Populaire dans le pays du visiteur",
+        "top10": "Top 10 de la semaine",
+        "featured": "À la une",
+        "films": "Films",
+        "series": "Séries",
+        "kids": "Enfants",
+        "music": "Musique",
+        "africa": "D’Afrique",
+        "world": "Du monde entier",
+        "newest": "Nouveautés"
+      }
     },
     "audit": {
       "title": "Journal d’audit",
@@ -1032,7 +1138,12 @@
       "subsUploaded": "Sous-titres téléversés. Les spectateurs peuvent les utiliser dès maintenant.",
       "deleteSubs": "Supprimer les sous-titres",
       "waitingForConnection": "Connexion perdue. En attente de reprise :",
-      "continuing": "Reprise de l’envoi précédent :"
+      "continuing": "Reprise de l’envoi précédent :",
+      "trailer": "Bande-annonce",
+      "trailerHelp": "Tout le monde peut la voir depuis la page du titre, sans compte. Utilisez un MP4 pour qu’elle soit lue dans tous les navigateurs. Si le titre a un enregistrement de droits, celui-ci doit autoriser la bande-annonce.",
+      "trailerNone": "Aucune bande-annonce pour l’instant.",
+      "trailerReady": "Envoyée. La bande-annonce est sur la page du titre.",
+      "deleteTrailer": "Supprimer la bande-annonce"
     },
     "finance": {
       "plans": "Offres et prix",
@@ -1382,6 +1493,54 @@
       "reasons": "Motifs",
       "kept": "Conserver",
       "removed": "Retirer"
+    },
+    "credits": {
+      "title": "Distribution et équipe",
+      "help": "Affichés sur la page du titre dans cet ordre. Une personne n’apparaît qu’une fois son nom vérifié.",
+      "none": "Aucun crédit pour l’instant.",
+      "notShown": "Non affiché : le nom n’a pas été vérifié",
+      "who": "Artiste ou personne",
+      "choose": "Choisir dans la liste",
+      "newPerson": "Ou saisir le nom d’une nouvelle personne",
+      "role": "Rôle",
+      "character": "Personnage (facultatif)",
+      "verifiedNew": "J’ai vérifié le nom de la nouvelle personne",
+      "add": "Ajouter un crédit"
+    },
+    "people": {
+      "title": "Équipe et artistes",
+      "intro": "Créez les noms ici, puis créditez-les depuis la page de chaque titre.",
+      "search": "Rechercher par nom",
+      "artists": "Artistes",
+      "artistsHelp": "Chanteurs, chorales, groupes et ministères. Chacun a une page publique que les membres peuvent suivre.",
+      "people": "Personnes",
+      "peopleHelp": "Acteurs, réalisateurs et techniciens. Ils n’ont pas de page.",
+      "newArtist": "Nouvel artiste",
+      "newPerson": "Nom de la nouvelle personne",
+      "country": "Pays",
+      "verified": "Nom vérifié",
+      "credits": "{count, plural, one {# crédit} other {# crédits}}",
+      "publicPage": "Ouvrir la page publique",
+      "photo": "Photo",
+      "bio": "Biographie",
+      "bioHelp": "Laissez le nom vide pour utiliser le nom principal dans cette langue.",
+      "creditedOn": "Crédité sur",
+      "deleteArtist": "Supprimer l’artiste",
+      "deleteArtistHelp": "Supprime la page publique, la photo, les abonnés et les crédits sur {count, plural, one {# titre} other {# titres}}."
+    },
+    "calendar": {
+      "title": "Calendrier des sorties",
+      "intro": "Tout ce qui a une date à venir, dans votre fuseau horaire.",
+      "empty": "Rien n’est planifié. Choisissez une date sur un titre ou un épisode pour le voir ici.",
+      "problem": "Pas encore publié : ouvrez-le pour voir pourquoi.",
+      "kinds": {
+        "title": "Sortie du titre",
+        "episode": "Sortie de l’épisode",
+        "ends": "Fin de disponibilité",
+        "campaignStart": "Début de campagne",
+        "campaignEnd": "Fin de campagne",
+        "live": "Direct"
+      }
     }
   },
   "Billing": {
@@ -2071,7 +2230,8 @@
     "title": "Nouveautés et tendances",
     "body": "Les derniers arrivages et ce que tout le monde regarde cette semaine.",
     "justAdded": "Tout juste ajoutés",
-    "empty": "Rien de nouveau pour l’instant — revenez bientôt."
+    "empty": "Rien de nouveau pour l’instant — revenez bientôt.",
+    "comingSoon": "Bientôt disponible"
   },
   "Billboard": {
     "label": "Titre à la une",

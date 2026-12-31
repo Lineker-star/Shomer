@@ -311,7 +311,19 @@
     "loadMore": "Show more",
     "clearFilters": "Clear filters",
     "emptyFiltered": "No titles match these filters.",
-    "apply": "Apply filters"
+    "apply": "Apply filters",
+    "moreFilters": "More filters",
+    "any": "Any",
+    "language": "Spoken language",
+    "subtitles": "Captions",
+    "theme": "Theme",
+    "country": "Country",
+    "year": "Year",
+    "duration": "Length",
+    "durationShort": "Under 30 minutes",
+    "durationMedium": "30 to 90 minutes",
+    "durationLong": "Over 90 minutes",
+    "downloadable": "Can be downloaded"
   },
   "Search": {
     "title": "Search",
@@ -384,6 +396,25 @@
       "AGE_RESTRICTED": "This title is not available for this profile.",
       "KIDS_PROFILE_BLOCKED": "This title is not available on a kids profile.",
       "generic": "The download could not start. Please try again."
+    },
+    "watchTrailer": "Watch the trailer",
+    "trailerOf": "{title}: trailer",
+    "trailerFailed": "The trailer could not be played. Please try again.",
+    "roles": {
+      "actor": "Actor",
+      "performer": "Performer",
+      "choir": "Choir",
+      "host": "Host",
+      "speaker": "Speaker",
+      "narrator": "Narrator",
+      "director": "Director",
+      "writer": "Writer",
+      "producer": "Producer",
+      "composer": "Composer",
+      "editor": "Editor",
+      "camera": "Camera",
+      "sound": "Sound",
+      "crew": "Crew"
     }
   },
   "Legal": {
@@ -663,7 +694,9 @@
       "upload": "Upload center",
       "reports": "Reports",
       "traffic": "Traffic",
-      "moderation": "Moderation"
+      "moderation": "Moderation",
+      "people": "Cast and artists",
+      "calendar": "Release calendar"
     },
     "roleNames": {
       "super_admin": "Super admin",
@@ -699,7 +732,12 @@
       "locale": "Language",
       "name": "Name",
       "open": "Open",
-      "filter": "Filter"
+      "filter": "Filter",
+      "deleted": "Deleted.",
+      "confirmDelete": "I understand that this cannot be undone.",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "timeZone": "Your time zone"
     },
     "errors": {
       "RIGHTS_NOT_APPROVED": "This title cannot be published yet: it has no approved rights record that allows streaming.",
@@ -722,7 +760,17 @@
       "EPISODE_NOT_READY": "This episode has no video that is ready to play. Upload its video first.",
       "MARKERS_INVALID": "Check the times: fill both intro fields, and the end must come after the start.",
       "CAPTIONS_INVALID": "That file has no readable captions. Use a .vtt or .srt file up to 1 MB.",
-      "STORAGE_UNAVAILABLE": "File storage is not reachable right now. Try again shortly."
+      "STORAGE_UNAVAILABLE": "File storage is not reachable right now. Try again shortly.",
+      "PUBLISH_DATE_REQUIRED": "Choose a date and time first.",
+      "PUBLISH_DATE_INVALID": "Choose a date and time in the future, at most two years ahead.",
+      "ALREADY_PUBLISHED": "It is already published. Unpublish it first to give it a later date.",
+      "EPISODE_PUBLISHED": "This episode is published. Unpublish it before deleting it.",
+      "CONFIRM_REQUIRED": "Tick the box to confirm.",
+      "NUMBER_TAKEN": "That number is already used.",
+      "SEASON_NOT_EMPTY": "Delete the episodes of this season first.",
+      "PERSON_CREDITED": "This person is credited on a title. Remove those credits first.",
+      "CREDIT_WHO": "Choose a name from the list or type a new one, not both.",
+      "WINDOW_INVALID": "The last day must come after the first day."
     },
     "dashboard": {
       "title": "Dashboard",
@@ -869,7 +917,25 @@
       "markers": "Intro and credits times",
       "introStart": "Intro starts (seconds)",
       "introEnd": "Intro ends (seconds)",
-      "creditsStart": "Credits start (seconds)"
+      "creditsStart": "Credits start (seconds)",
+      "scheduled": "Scheduled. It will be published by itself at that time.",
+      "scheduleTitle": "Publish at a chosen date",
+      "schedule": "Schedule",
+      "scheduleHelp": "The title goes live by itself at this time and members are told. It still needs a ready video and, for kids titles, the approved kids review by then.",
+      "scheduleEpisodeHelp": "The episode goes live by itself at this time. It needs a ready video by then.",
+      "publishAt": "Publish on",
+      "announce": "Show it under “Coming soon” until then",
+      "unschedule": "Cancel the schedule",
+      "scheduledFor": "Will be published on",
+      "scheduleProblem": "It could not be published at the chosen time. It is tried again every minute until this is fixed:",
+      "originalLanguage": "Original language",
+      "editEpisode": "Edit",
+      "episodeDetails": "Number and length",
+      "episodeText": "Title and description",
+      "deleteEpisode": "Delete episode",
+      "deleteEpisodeHelp": "Deletes the episode with its video, its captions and the viewing progress of members.",
+      "deleteSeason": "Delete season",
+      "seasonNumber": "Season number"
     },
     "rights": {
       "title": "Rights",
@@ -935,7 +1001,47 @@
       "titleSlug": "Title slug",
       "empty": "No collections yet.",
       "openCollection": "Manage",
-      "togglePublish": "Publish / unpublish"
+      "togglePublish": "Publish / unpublish",
+      "intro": "A collection is a hand-picked list of titles. Give it dates and an audience to run a campaign.",
+      "states": {
+        "off": "Hidden",
+        "upcoming": "Starts later",
+        "live": "Showing",
+        "ended": "Over"
+      },
+      "campaign": "Dates and audience",
+      "campaignHelp": "Without dates it shows for as long as it is published.",
+      "heroHelp": "While it is showing, its first title with a cover fills the large banner of the home page.",
+      "startsAt": "Starts (optional)",
+      "endsAt": "Ends (optional)",
+      "onHome": "Show it as a row on the home page",
+      "languages": "Site languages",
+      "languagesHelp": "Leave all empty to show it in every language.",
+      "countries": "Countries",
+      "countriesHelp": "Two-letter codes separated by commas. Empty means everywhere.",
+      "description": "Description",
+      "deleteCollection": "Delete collection",
+      "deleteHelp": "Deletes the list only. The titles in it stay.",
+      "homeOrder": "Home page order",
+      "homeHelp": "Rows without content are skipped for each visitor. Collections appear here once “Show it as a row” is ticked.",
+      "hide": "Hide",
+      "show": "Show",
+      "hiddenRow": "hidden",
+      "rails": {
+        "continue": "Continue watching",
+        "because": "Because you watched…",
+        "new_episodes": "New episodes of followed series",
+        "local": "Popular in the visitor’s country",
+        "top10": "Top 10 this week",
+        "featured": "Featured",
+        "films": "Films",
+        "series": "Series",
+        "kids": "Kids",
+        "music": "Music",
+        "africa": "From Africa",
+        "world": "From around the world",
+        "newest": "New"
+      }
     },
     "audit": {
       "title": "Audit log",
@@ -1032,7 +1138,12 @@
       "subsUploaded": "Captions uploaded. Viewers can use them now.",
       "deleteSubs": "Delete captions",
       "waitingForConnection": "Connection lost. Waiting to continue:",
-      "continuing": "Continuing the earlier upload:"
+      "continuing": "Continuing the earlier upload:",
+      "trailer": "Trailer",
+      "trailerHelp": "Everyone can watch it from the title page, without an account. Use MP4 so that it plays in every browser. If the title has a rights record, that record must allow the trailer.",
+      "trailerNone": "No trailer yet.",
+      "trailerReady": "Uploaded. The trailer is on the title page.",
+      "deleteTrailer": "Delete trailer"
     },
     "finance": {
       "plans": "Plans and prices",
@@ -1382,6 +1493,54 @@
       "reasons": "Reasons",
       "kept": "Keep it",
       "removed": "Remove it"
+    },
+    "credits": {
+      "title": "Cast and credits",
+      "help": "Shown on the title page in this order. People appear only once their name has been checked.",
+      "none": "No credits yet.",
+      "notShown": "Not shown to viewers: the name has not been checked",
+      "who": "Artist or person",
+      "choose": "Choose from the list",
+      "newPerson": "Or type a new person’s name",
+      "role": "Role",
+      "character": "Character (optional)",
+      "verifiedNew": "I have checked the new person’s name",
+      "add": "Add credit"
+    },
+    "people": {
+      "title": "Cast and artists",
+      "intro": "Create names here, then credit them from each title’s page.",
+      "search": "Search by name",
+      "artists": "Artists",
+      "artistsHelp": "Singers, choirs, bands and ministries. Each has a public page that members can follow.",
+      "people": "People",
+      "peopleHelp": "Actors, directors and crew. They have no page of their own.",
+      "newArtist": "New artist",
+      "newPerson": "New person’s name",
+      "country": "Country",
+      "verified": "Name checked",
+      "credits": "{count, plural, one {# credit} other {# credits}}",
+      "publicPage": "Open the public page",
+      "photo": "Photo",
+      "bio": "Biography",
+      "bioHelp": "Leave the name empty to use the main name in that language.",
+      "creditedOn": "Credited on",
+      "deleteArtist": "Delete artist",
+      "deleteArtistHelp": "Deletes the public page, the photo, the followers and the credits on {count, plural, one {# title} other {# titles}}."
+    },
+    "calendar": {
+      "title": "Release calendar",
+      "intro": "Everything with a date ahead, in your own time zone.",
+      "empty": "Nothing is scheduled. Choose a date on a title or an episode to see it here.",
+      "problem": "Could not be published yet: open it to see why.",
+      "kinds": {
+        "title": "Title goes live",
+        "episode": "Episode goes live",
+        "ends": "Title is no longer available",
+        "campaignStart": "Campaign starts",
+        "campaignEnd": "Campaign ends",
+        "live": "Live event"
+      }
     }
   },
   "Billing": {
@@ -2071,7 +2230,8 @@
     "title": "New & Popular",
     "body": "What just arrived and what everyone is watching this week.",
     "justAdded": "Just added",
-    "empty": "Nothing new yet — check back soon."
+    "empty": "Nothing new yet — check back soon.",
+    "comingSoon": "Coming soon"
   },
   "Billboard": {
     "label": "Featured title",

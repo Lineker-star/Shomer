@@ -1,9 +1,12 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { first, Flash, input, Label, td, th } from "@/components/admin/ui";
 import { SubmitButton } from "@/components/forms";
+import { ButtonLink } from "@/components/ButtonLink";
 import { Link } from "@/i18n/navigation";
 import { createCollectionAction } from "@/lib/admin/actions";
 import { requireAdmin } from "@/lib/admin/ctx";
+
+import { collectionState } from "@/lib/admin/collection-state";
 
 export const dynamic = "force-dynamic";
 type Props = {
@@ -19,11 +22,17 @@ export default async function Editorial({ params, searchParams }: Props) {
   const t = await getTranslations({ locale, namespace: "Admin" });
   const { data } = await db
     .from("collections")
-    .select("id,slug,kind,sort,is_published,collection_translations(locale,name)")
+    .select("id,slug,kind,sort,is_published,starts_at,ends_at,collection_translations(locale,name)")
     .order("sort");
   return (
     <div className="grid max-w-3xl gap-6">
-      <h1 className="text-fluid-xl font-semibold">{t("editorial.collections")}</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-fluid-xl font-semibold">{t("editorial.collections")}</h1>
+        <ButtonLink href="/admin/editorial/home" variant="secondary">
+          {t("editorial.homeOrder")}
+        </ButtonLink>
+      </div>
+      <p className="-mt-4 text-sm text-text-2">{t("editorial.intro")}</p>
       <Flash locale={locale} ok={first(sp.ok)} err={first(sp.err)} />
       {!data || data.length === 0 ? (
         <p className="rounded-lg border border-border bg-surface p-6 text-text-2">
@@ -62,7 +71,7 @@ export default async function Editorial({ params, searchParams }: Props) {
                   <td className={td}>
                     {t(`editorial.kinds.${c.kind as "editorial" | "playlist" | "hero"}`)}
                   </td>
-                  <td className={td}>{c.is_published ? t("common.yes") : t("common.no")}</td>
+                  <td className={td}>{t(`editorial.states.${collectionState(c)}`)}</td>
                 </tr>
               ))}
             </tbody>

@@ -7,7 +7,7 @@ export class UploadError extends Error {
     super(code);
   }
 }
-export type UploadTarget = { titleId?: string; episodeId?: string };
+export type UploadTarget = { titleId?: string; episodeId?: string; kind?: "main" | "trailer" };
 export type StartedUpload = {
   assetId: string;
   titleId: string;
@@ -30,7 +30,13 @@ const PARALLEL = 3;
 
 type Saved = Record<string, { assetId: string; titleId: string; at: number }>;
 const fingerprint = (f: File, t: UploadTarget) =>
-  [f.name, f.size, f.lastModified, t.episodeId ?? ""].join("|");
+  [
+    f.name,
+    f.size,
+    f.lastModified,
+    t.episodeId ?? "",
+    ...(t.kind === "trailer" ? ["trailer"] : []),
+  ].join("|");
 function load(): Saved {
   try {
     const all = JSON.parse(localStorage.getItem(STORE) ?? "{}") as Saved;
@@ -153,6 +159,26 @@ export async function startUpload(
   return s;
 }
 
+/** Length of a video or audio file in seconds, read locally by the browser; undefined when it cannot tell. */
+function mediaLength(file: File): Promise<number | undefined> {
+  return new Promise((resolve) => {
+    const el = document.createElement(file.type.startsWith("audio/") ? "audio" : "video");
+    const url = URL.createObjectURL(file);
+    const timer = setTimeout(() => end(), 15_000);
+    function end(s?: number) {
+      clearTimeout(timer);
+      el.onloadedmetadata = el.onerror = null;
+      el.removeAttribute("src");
+      URL.revokeObjectURL(url);
+      resolve(s && Number.isFinite(s) && s >= 1 && s <= 86_400 ? Math.round(s) : undefined);
+    }
+    el.preload = "metadata";
+    el.onloadedmetadata = () => end(el.duration);
+    el.onerror = () => end();
+    el.src = url;
+  });
+}
+
 async function sendParts(file: File, assetId: string, h: Hooks) {
   let failures = 0;
   for (;;) {
@@ -225,6 +251,7 @@ export async function sendFile(
   h: Hooks,
   single?: { url: string; headers: Record<string, string> },
 ): Promise<void> {
+  const length = mediaLength(file);
   try {
     if (s.multipart) await sendParts(file, s.assetId, h);
     else {
@@ -241,10 +268,11 @@ export async function sendFile(
         await sleep(1000 * 2 ** i, h.signal);
       }
     }
+    const durationS = await length;
     let ok = false;
     for (let i = 0; i < 4 && !ok; i++) {
       await untilOnline(h);
-      const r = await post("complete", { assetId: s.assetId }).catch(() => null);
+      const r = await post("complete", { assetId: s.assetId, durationS }).catch(() => null);
       ok = Boolean(r?.ok);
       if (!ok && r && r.status < 500) break;
       if (!ok) await sleep(1500 * 2 ** i, h.signal);

@@ -280,7 +280,19 @@
     "loadMore": "Mostrar más",
     "clearFilters": "Borrar filtros",
     "emptyFiltered": "Ningún título coincide con estos filtros.",
-    "apply": "Aplicar filtros"
+    "apply": "Aplicar filtros",
+    "moreFilters": "Más filtros",
+    "any": "Cualquiera",
+    "language": "Idioma hablado",
+    "subtitles": "Subtítulos",
+    "theme": "Tema",
+    "country": "País",
+    "year": "Año",
+    "duration": "Duración",
+    "durationShort": "Menos de 30 minutos",
+    "durationMedium": "De 30 a 90 minutos",
+    "durationLong": "Más de 90 minutos",
+    "downloadable": "Se puede descargar"
   },
   "Search": {
     "title": "Buscar",
@@ -353,6 +365,25 @@
       "AGE_RESTRICTED": "Este título no está disponible para este perfil.",
       "KIDS_PROFILE_BLOCKED": "Este título no está disponible en un perfil infantil.",
       "generic": "No se pudo iniciar la descarga. Inténtalo de nuevo."
+    },
+    "watchTrailer": "Ver el tráiler",
+    "trailerOf": "{title}: tráiler",
+    "trailerFailed": "No se pudo reproducir el tráiler. Inténtalo de nuevo.",
+    "roles": {
+      "actor": "Interpretación",
+      "performer": "Intérprete musical",
+      "choir": "Coro",
+      "host": "Presentación",
+      "speaker": "Ponente",
+      "narrator": "Narración",
+      "director": "Dirección",
+      "writer": "Guion",
+      "producer": "Producción",
+      "composer": "Música",
+      "editor": "Montaje",
+      "camera": "Cámara",
+      "sound": "Sonido",
+      "crew": "Equipo técnico"
     }
   },
   "Install": {
@@ -1203,7 +1234,8 @@
     "title": "Novedades populares",
     "body": "Lo que acaba de llegar y lo que todos están viendo esta semana.",
     "justAdded": "Recién añadido",
-    "empty": "Todavía no hay novedades. Vuelve pronto."
+    "empty": "Todavía no hay novedades. Vuelve pronto.",
+    "comingSoon": "Próximamente"
   },
   "Billboard": {
     "label": "Título destacado",

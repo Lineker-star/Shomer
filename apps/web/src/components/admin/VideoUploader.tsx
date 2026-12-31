@@ -4,11 +4,11 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { recallUpload, sendFile, startUpload, UploadError } from "@/lib/resumable-upload";
 
-type Props = { titleId: string; episodeId?: string };
+type Props = { titleId: string; episodeId?: string; kind?: "main" | "trailer" };
 const TYPES = ["video/mp4", "video/quicktime", "video/x-matroska"];
 
 /** Uploads one video for a title or an episode straight to private storage, then queues it for conversion. */
-export function VideoUploader({ titleId, episodeId }: Props) {
+export function VideoUploader({ titleId, episodeId, kind = "main" }: Props) {
   const t = useTranslations("Admin.video");
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
@@ -25,10 +25,10 @@ export function VideoUploader({ titleId, episodeId }: Props) {
     setWaiting(false);
     const ctl = new AbortController();
     abort.current = ctl;
-    const target = { titleId, episodeId };
+    const target = { titleId, episodeId, kind };
     setResumed(Boolean(recallUpload(file, target)));
     try {
-      const s = await startUpload(file, target, { titleId, episodeId });
+      const s = await startUpload(file, target, target);
       await sendFile(file, s, target, {
         signal: ctl.signal,
         onProgress: setPct,
@@ -47,7 +47,7 @@ export function VideoUploader({ titleId, episodeId }: Props) {
 
   return (
     <div className="grid gap-2">
-      <label className="grid gap-1 text-sm">
+      <label className="grid grid-cols-1 gap-1 text-sm">
         <span className="font-medium">{t("chooseFile")}</span>
         <input
           ref={input}
@@ -58,7 +58,7 @@ export function VideoUploader({ titleId, episodeId }: Props) {
             const f = e.target.files?.[0];
             if (f) void run(f);
           }}
-          className="min-h-11 rounded-md border border-border bg-bg p-2 text-sm"
+          className="min-h-11 w-full min-w-0 rounded-md border border-border bg-bg p-2 text-sm"
         />
       </label>
       {state === "uploading" ? (
@@ -77,7 +77,7 @@ export function VideoUploader({ titleId, episodeId }: Props) {
       ) : null}
       {state === "queued" ? (
         <p role="status" className="text-sm text-success">
-          {t("queuedNote")}
+          {t(kind === "trailer" ? "trailerReady" : "queuedNote")}
         </p>
       ) : null}
       {state === "failed" ? (

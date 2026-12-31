@@ -135,6 +135,29 @@ const OPEN_RIGHTS = {
   territories: [] as string[],
 };
 
+type RightsRow = Omit<typeof OPEN_RIGHTS, "status" | "ends_at"> & {
+  status: RightsFacts["status"];
+  ends_at: string | null;
+};
+
+/** The rights rows that count: without an approved or blocked record nothing restricts the title. */
+export function applicableRights<T extends { status: string }>(rows: T[]) {
+  return rows.some((r) => r.status === "approved" || r.status === "blocked") ? rows : [OPEN_RIGHTS];
+}
+
+export const toRightsFacts = (r: RightsRow): RightsFacts => ({
+  status: r.status,
+  startsAt: new Date(r.starts_at),
+  endsAt: r.ends_at ? new Date(r.ends_at) : null,
+  allowStream: r.allow_stream,
+  allowDownload: r.allow_download,
+  allowTrailer: r.allow_trailer,
+  allowAudioOnly: r.allow_audio_only,
+  allowKids: r.allow_kids,
+  territoriesMode: r.territories_mode as RightsFacts["territoriesMode"],
+  territories: r.territories,
+});
+
 async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   const db = adminClient();
   const secret = playbackSecret();
@@ -231,12 +254,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
   const downloadsOnAccount = counted.length;
   const downloadsOnDevice = counted.filter((l) => l.device_id === input.deviceId).length;
 
-  // Rights rows that apply: no approved/blocked record means nothing restricts the title.
-  const rightsRows = title.rights_records.some(
-    (r) => r.status === "approved" || r.status === "blocked",
-  )
-    ? title.rights_records
-    : [OPEN_RIGHTS];
+  const rightsRows = applicableRights(title.rights_records);
   const decision: AccessDecision = decideAccess({
     // Saving a file to the device follows the same access rules as watching (no stream-count limit, no plan download quota).
     action:
@@ -259,18 +277,7 @@ async function run(input: StartInput): Promise<StartResult | DownloadGrant> {
       requirement: title.access_rules?.requirement ?? (title.is_free ? "free" : "plan"),
       planIds: title.access_rules?.plan_ids ?? [],
       // No approved or blocked rights record = nothing restricts the title: stream/download worldwide. Any record added later still applies.
-      rights: rightsRows.map((r): RightsFacts => ({
-        status: r.status,
-        startsAt: new Date(r.starts_at),
-        endsAt: r.ends_at ? new Date(r.ends_at) : null,
-        allowStream: r.allow_stream,
-        allowDownload: r.allow_download,
-        allowTrailer: r.allow_trailer,
-        allowAudioOnly: r.allow_audio_only,
-        allowKids: r.allow_kids,
-        territoriesMode: r.territories_mode as RightsFacts["territoriesMode"],
-        territories: r.territories,
-      })),
+      rights: rightsRows.map(toRightsFacts),
     },
     viewer: {
       accountActive: !input.suspended,

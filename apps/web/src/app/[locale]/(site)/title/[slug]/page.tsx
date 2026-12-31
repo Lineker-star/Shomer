@@ -2,8 +2,9 @@ import { QueueButtons } from "@/components/music/QueueButtons";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { headers } from "next/headers";
 import { Badge, Button, EpisodeList } from "@shomer/ui";
-import { decideAccess } from "@shomer/core";
+import { decideAccess, isCreditRole } from "@shomer/core";
 import { getLocaleMeta } from "@shomer/i18n";
 import { Comments } from "@/components/Comments";
 import { getMyRoles } from "@/lib/admin/ctx";
@@ -15,6 +16,7 @@ import { ButtonLink } from "@/components/ButtonLink";
 import { CatalogRail } from "@/components/CatalogRail";
 import { SectionTabs } from "@/components/SectionTabs";
 import { ShareButton } from "@/components/ShareButton";
+import { TrailerButton } from "@/components/TrailerButton";
 import { Link } from "@/i18n/navigation";
 import {
   getAlsoWatched,
@@ -26,7 +28,9 @@ import {
   listPlaylists,
   type TitleDetail,
 } from "@/lib/catalog";
+import { visitorCountry } from "@/lib/country";
 import { pageMetadata, siteUrl } from "@/lib/seo";
+import { findTrailer } from "@/lib/trailer";
 
 type Props = {
   params: Promise<{ locale: string; slug: string }>;
@@ -151,6 +155,12 @@ export default async function TitlePage({ params, searchParams }: Props) {
     profile && !profile.isKids && (d.type === "series" || d.type === "kids_series")
       ? await isFollowingSeries(profile.id, d.slug)
       : false;
+  const trailer = await findTrailer({
+    slug: d.slug,
+    profile,
+    suspended: session?.suspended ?? false,
+    country: visitorCountry(await headers()),
+  });
   const related = await getRelated(locale, d);
   const alsoWatched = await getAlsoWatched(locale, d.slug);
   const playlists =
@@ -298,6 +308,18 @@ export default async function TitlePage({ params, searchParams }: Props) {
           <p className="text-sm">{access}</p>
           <div className="flex flex-wrap items-center gap-3">
             <span className="hidden lg:contents">{primaryCta}</span>
+            {trailer.ok ? (
+              <TrailerButton
+                slug={d.slug}
+                labels={{
+                  watch: t("watchTrailer"),
+                  title: t("trailerOf", { title: d.title }),
+                  close: tt("Common.close"),
+                  loading: tt("Common.loading"),
+                  failed: t("trailerFailed"),
+                }}
+              />
+            ) : null}
             {session &&
             profile &&
             !profile.isKids &&
@@ -473,7 +495,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
                         c.name
                       )}{" "}
                       <span className="text-text-2">
-                        ({c.role}
+                        ({isCreditRole(c.role) ? t(`roles.${c.role}`) : c.role}
                         {c.character ? `: ${c.character}` : ""})
                       </span>
                     </li>
@@ -504,6 +526,7 @@ export default async function TitlePage({ params, searchParams }: Props) {
                       id: e.id,
                       number: e.number,
                       title: e.title,
+                      ...(e.synopsis ? { synopsis: e.synopsis } : {}),
                       href: session && profile ? `/${locale}/watch/${d.slug}?e=${e.id}` : undefined,
                       actionLabel: t("play"),
                       ...(savable.has(e.id)

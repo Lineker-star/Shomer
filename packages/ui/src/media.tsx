@@ -65,6 +65,7 @@ export function TitleCard({
         )}
         <div
           aria-hidden
+          hidden={!href}
           className="pointer-events-none absolute inset-0 grid place-items-center bg-linear-to-t from-black/75 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
         >
           <span className="grid size-12 place-items-center rounded-full bg-white/90 text-lg text-violet-800 shadow-lg transition-transform duration-300 group-hover:scale-110 rtl:-scale-x-100">
@@ -104,6 +105,7 @@ export interface EpisodeItem {
   id: string;
   number: number;
   title: string;
+  synopsis?: string;
   durationLabel: string;
   progress?: number;
   progressLabel?: string;
@@ -143,6 +145,9 @@ export function EpisodeList({ episodes, label }: { episodes: EpisodeItem[]; labe
                 e.title
               )}
             </p>
+            {e.synopsis ? (
+              <p className="mt-1 line-clamp-3 text-xs text-text-2">{e.synopsis}</p>
+            ) : null}
             {e.progress !== undefined ? (
               <ProgressBar value={e.progress} label={e.progressLabel ?? e.title} className="mt-2" />
             ) : null}

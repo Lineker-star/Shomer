@@ -280,7 +280,19 @@
     "loadMore": "顯示更多",
     "clearFilters": "清除篩選",
     "emptyFiltered": "沒有符合這些篩選條件的內容。",
-    "apply": "套用篩選"
+    "apply": "套用篩選",
+    "moreFilters": "更多篩選",
+    "any": "不限",
+    "language": "對白語言",
+    "subtitles": "字幕",
+    "theme": "主題",
+    "country": "國家/地區",
+    "year": "年份",
+    "duration": "片長",
+    "durationShort": "30 分鐘以內",
+    "durationMedium": "30 至 90 分鐘",
+    "durationLong": "90 分鐘以上",
+    "downloadable": "可下載"
   },
   "Search": {
     "title": "搜尋",
@@ -353,6 +365,25 @@
       "AGE_RESTRICTED": "此內容對該個人檔案不可用。",
       "KIDS_PROFILE_BLOCKED": "此內容在兒童檔案中不可用。",
       "generic": "無法開始下載，請重試。"
+    },
+    "watchTrailer": "觀看預告片",
+    "trailerOf": "{title}：預告片",
+    "trailerFailed": "預告片無法播放，請重試。",
+    "roles": {
+      "actor": "演員",
+      "performer": "表演者",
+      "choir": "合唱團",
+      "host": "主持人",
+      "speaker": "講員",
+      "narrator": "旁白",
+      "director": "導演",
+      "writer": "編劇",
+      "producer": "製片人",
+      "composer": "作曲",
+      "editor": "剪輯",
+      "camera": "攝影",
+      "sound": "音效",
+      "crew": "工作人員"
     }
   },
   "Install": {
@@ -1203,7 +1234,8 @@
     "title": "最新與熱門",
     "body": "剛剛上線的內容，以及本週大家都在看什麼。",
     "justAdded": "最近加入",
-    "empty": "目前沒有新內容，請稍後再來查看。"
+    "empty": "目前沒有新內容，請稍後再來查看。",
+    "comingSoon": "即將上線"
   },
   "Billboard": {
     "label": "精選內容",

@@ -11,6 +11,7 @@ const KNOWN = [
   "RIGHTS_NOT_CONFIRMED",
   "NO_STREAM",
   "PUBLISHED_NEEDS_VIDEO",
+  "PUBLISH_DATE_REQUIRED",
 ] as const;
 
 /** Turns a database error into a code that has a friendly translation under Admin.errors.* */
