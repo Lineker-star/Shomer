@@ -169,7 +169,27 @@
     "casting": "Reproduciendo en otra pantalla",
     "castFailed": "No se pudo iniciar la transmisión. Comprueba que el dispositivo esté en la misma red.",
     "drmTest": "El DRM está simulado en MODO DE PRUEBA",
-    "audioTrack": "Idioma del audio"
+    "audioTrack": "Idioma del audio",
+    "captionStyle": {
+      "button": "Estilo de subtítulos",
+      "size": "Tamaño del texto",
+      "small": "Pequeño",
+      "normal": "Normal",
+      "large": "Grande",
+      "xlarge": "Muy grande",
+      "color": "Color del texto",
+      "white": "Blanco",
+      "yellow": "Amarillo",
+      "cyan": "Cian",
+      "green": "Verde",
+      "background": "Fondo",
+      "translucent": "Semitransparente",
+      "solid": "Negro",
+      "none": "Ninguno",
+      "sample": "Así se verán los subtítulos.",
+      "reset": "Restablecer",
+      "note": "Se guarda en este dispositivo. En iPhone, los subtítulos a pantalla completa siguen los ajustes de accesibilidad del teléfono."
+    }
   },
   "Pin": {
     "title": "Introduce tu PIN parental",

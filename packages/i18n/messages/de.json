@@ -169,7 +169,27 @@
     "casting": "Wird auf einem anderen Bildschirm abgespielt",
     "castFailed": "Übertragung konnte nicht gestartet werden. Prüfen Sie, ob das Gerät im selben Netzwerk ist.",
     "drmTest": "DRM wird im TESTMODUS simuliert",
-    "audioTrack": "Audiosprache"
+    "audioTrack": "Audiosprache",
+    "captionStyle": {
+      "button": "Untertitelstil",
+      "size": "Textgröße",
+      "small": "Klein",
+      "normal": "Normal",
+      "large": "Groß",
+      "xlarge": "Sehr groß",
+      "color": "Textfarbe",
+      "white": "Weiß",
+      "yellow": "Gelb",
+      "cyan": "Cyan",
+      "green": "Grün",
+      "background": "Hintergrund",
+      "translucent": "Halbtransparent",
+      "solid": "Schwarz",
+      "none": "Keiner",
+      "sample": "So sehen die Untertitel aus.",
+      "reset": "Zurücksetzen",
+      "note": "Auf diesem Gerät gespeichert. Auf dem iPhone folgen Untertitel im Vollbild den Bedienungshilfen des Telefons."
+    }
   },
   "Pin": {
     "title": "Eltern-PIN eingeben",

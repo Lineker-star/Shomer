@@ -169,7 +169,27 @@
     "casting": "Inacheza kwenye skrini nyingine",
     "castFailed": "Imeshindwa kuanza kutuma. Hakikisha kifaa kiko kwenye mtandao uleule.",
     "drmTest": "DRM inaigwa katika HALI YA MAJARIBIO",
-    "audioTrack": "Lugha ya sauti"
+    "audioTrack": "Lugha ya sauti",
+    "captionStyle": {
+      "button": "Mtindo wa manukuu",
+      "size": "Ukubwa wa maandishi",
+      "small": "Ndogo",
+      "normal": "Kawaida",
+      "large": "Kubwa",
+      "xlarge": "Kubwa sana",
+      "color": "Rangi ya maandishi",
+      "white": "Nyeupe",
+      "yellow": "Njano",
+      "cyan": "Samawati",
+      "green": "Kijani",
+      "background": "Mandharinyuma",
+      "translucent": "Nusu uwazi",
+      "solid": "Nyeusi",
+      "none": "Hakuna",
+      "sample": "Hivi ndivyo manukuu yataonekana.",
+      "reset": "Rejesha",
+      "note": "Imehifadhiwa kwenye kifaa hiki. Kwenye iPhone, manukuu ya skrini nzima hufuata mipangilio ya ufikivu ya simu."
+    }
   },
   "Pin": {
     "title": "Weka PIN ya mzazi",

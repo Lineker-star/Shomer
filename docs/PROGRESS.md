@@ -494,3 +494,9 @@
 - Rule: storage needs a SELECT policy as well as INSERT/UPDATE/DELETE for upsert and remove to work
 - On Windows, build from a path with a capital `C:\`; mixed casing bundles Next's modules twice and every page fails
 - The Expo app is unchanged: it does not show trailers or "Coming soon" yet
+
+## Batch 4 of the roadmap: playback quality (started 1 January 2027)
+
+- [x] Caption style in the web player: size, colour, background, live sample, reset (core `caption-style.ts`, `CaptionSettings.tsx`, rules in `globals.css`; e2e in `playback.spec.ts`)
+- [x] The Full screen button now works on iPhone by using the video's own full screen (not verified on a real iPhone)
+- The Expo app is unchanged. Next: where the converter runs is the owner's decision

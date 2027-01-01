@@ -169,7 +169,27 @@
     "casting": "Lecture sur un autre écran",
     "castFailed": "Impossible de lancer la diffusion. Vérifiez que l’appareil est sur le même réseau.",
     "drmTest": "La DRM est simulée en MODE TEST",
-    "audioTrack": "Langue audio"
+    "audioTrack": "Langue audio",
+    "captionStyle": {
+      "button": "Style des sous-titres",
+      "size": "Taille du texte",
+      "small": "Petite",
+      "normal": "Normale",
+      "large": "Grande",
+      "xlarge": "Très grande",
+      "color": "Couleur du texte",
+      "white": "Blanc",
+      "yellow": "Jaune",
+      "cyan": "Cyan",
+      "green": "Vert",
+      "background": "Arrière-plan",
+      "translucent": "Semi-transparent",
+      "solid": "Noir",
+      "none": "Aucun",
+      "sample": "Voici l’apparence des sous-titres.",
+      "reset": "Réinitialiser",
+      "note": "Enregistré sur cet appareil. Sur iPhone, les sous-titres en plein écran suivent les réglages d’accessibilité du téléphone."
+    }
   },
   "Pin": {
     "title": "Saisissez votre code parental",

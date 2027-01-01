@@ -474,3 +474,48 @@ html[data-theme="dark"] .card-lift:focus-within {
 details[open] > .fold::before {
   content: "▾" / "";
 }
+
+/* Caption look chosen by the viewer (packages/core caption-style). The preview shares the rules. */
+video[data-cap-size]::cue,
+.cap-preview {
+  color: #fff;
+  background-color: rgb(0 0 0 / 0.75);
+}
+video[data-cap-size="small"]::cue,
+.cap-preview[data-cap-size="small"] {
+  font-size: 75%;
+}
+video[data-cap-size="large"]::cue,
+.cap-preview[data-cap-size="large"] {
+  font-size: 140%;
+}
+video[data-cap-size="xlarge"]::cue,
+.cap-preview[data-cap-size="xlarge"] {
+  font-size: 180%;
+}
+video[data-cap-color="yellow"]::cue,
+.cap-preview[data-cap-color="yellow"] {
+  color: #ffe14d;
+}
+video[data-cap-color="cyan"]::cue,
+.cap-preview[data-cap-color="cyan"] {
+  color: #6ff3ff;
+}
+video[data-cap-color="green"]::cue,
+.cap-preview[data-cap-color="green"] {
+  color: #7dff8a;
+}
+video[data-cap-background="solid"]::cue,
+.cap-preview[data-cap-background="solid"] {
+  background-color: #000;
+}
+/* Without a box, an outline keeps the text readable on bright scenes. */
+video[data-cap-background="none"]::cue,
+.cap-preview[data-cap-background="none"] {
+  background-color: transparent;
+  text-shadow:
+    0 0 3px #000,
+    0 0 3px #000,
+    1px 1px 2px #000,
+    -1px -1px 2px #000;
+}

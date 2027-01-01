@@ -58,6 +58,7 @@ export default async function WatchPage({ params, searchParams }: Props) {
     auto: t("auto"),
     captions: t("captions"),
     captionsOff: t("captionsOff"),
+    captionStyle: t.raw("captionStyle") as PlayerLabels["captionStyle"],
     audioTrack: t("audioTrack"),
     help: t("help"),
     helpTitle: t("helpTitle"),

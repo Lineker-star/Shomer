@@ -169,7 +169,27 @@
     "casting": "正在其他螢幕上播放",
     "castFailed": "無法開始投放。請確認裝置連接到同一網路。",
     "drmTest": "測試模式下 DRM 為模擬執行",
-    "audioTrack": "音訊語言"
+    "audioTrack": "音訊語言",
+    "captionStyle": {
+      "button": "字幕樣式",
+      "size": "文字大小",
+      "small": "小",
+      "normal": "標準",
+      "large": "大",
+      "xlarge": "特大",
+      "color": "文字顏色",
+      "white": "白色",
+      "yellow": "黃色",
+      "cyan": "青色",
+      "green": "綠色",
+      "background": "背景",
+      "translucent": "半透明",
+      "solid": "黑色",
+      "none": "無",
+      "sample": "字幕將這樣顯示。",
+      "reset": "重設",
+      "note": "儲存在此裝置上。在 iPhone 上，全螢幕字幕會依照手機的輔助使用設定。"
+    }
   },
   "Pin": {
     "title": "請輸入家長 PIN",

@@ -62,10 +62,11 @@ Batch 3 also found and fixed four older faults:
 
 ### Batch 4: playback quality
 
-- [ ] Several qualities for uploaded films. Originals play as uploaded, so Data Saver, the quality menu and the plan quality limit do nothing for them (L, needs a converter that is always on)
+- [ ] Several qualities for uploaded films. Originals play as uploaded, so Data Saver, the quality menu and the plan quality limit do nothing for them. The converter exists (`services/transcoder`); it needs somewhere to run and a way to switch a title from the original to the converted version (L)
 - [ ] Several audio languages for uploaded films (M)
-- [ ] Caption size, colour and background (S)
-- [ ] Automatic caption drafts and a caption editor (L, needs a paid speech service)
+- [x] Caption size, colour and background, remembered on each device
+- [ ] Player controls inside full screen: today full screen shows only the video, with taps and keyboard shortcuts (S)
+- [ ] Automatic caption drafts and a caption editor (L; free with Whisper on the converter's machine, or a paid speech service)
 - [ ] Seek previews for uploaded films (M)
 
 ### Batch 5: engagement

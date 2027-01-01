@@ -169,7 +169,27 @@
     "casting": "正在其他屏幕上播放",
     "castFailed": "无法开始投屏。请确认设备连接在同一网络。",
     "drmTest": "测试模式下 DRM 为模拟运行",
-    "audioTrack": "音频语言"
+    "audioTrack": "音频语言",
+    "captionStyle": {
+      "button": "字幕样式",
+      "size": "文字大小",
+      "small": "小",
+      "normal": "标准",
+      "large": "大",
+      "xlarge": "特大",
+      "color": "文字颜色",
+      "white": "白色",
+      "yellow": "黄色",
+      "cyan": "青色",
+      "green": "绿色",
+      "background": "背景",
+      "translucent": "半透明",
+      "solid": "黑色",
+      "none": "无",
+      "sample": "字幕将这样显示。",
+      "reset": "重置",
+      "note": "保存在此设备上。在 iPhone 上，全屏字幕遵循手机的辅助功能设置。"
+    }
   },
   "Pin": {
     "title": "请输入家长 PIN",

@@ -331,3 +331,7 @@ On Vercel only `x-vercel-ip-country` is trusted. `cf-ipcountry` is not set there
 ## ADR-0077 — Some Explore filters are applied after the query
 
 Captions, length and downloadable are matched in memory on at most 500 rows. That fits the present catalogue; move them into an SQL function before it grows past that.
+
+## ADR-0078 — Caption look is fixed choices in CSS, kept per device
+
+Captions stay native text tracks, so they work in picture-in-picture and for assistive technology. `::cue` cannot read variables reliably, so each choice is a data attribute on the video with its own rule. The choice is in localStorage, not on the profile: a good size on a phone is not the right one on a TV.

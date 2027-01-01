@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type Hls from "hls.js";
+import { type CaptionStyle, DEFAULT_CAPTION_STYLE, parseCaptionStyle } from "@shomer/core";
+import { CaptionSettings, type CaptionStyleLabels } from "./CaptionSettings";
 
 export interface PlayerLabels {
   region: string;
@@ -21,6 +23,7 @@ export interface PlayerLabels {
   auto: string;
   captions: string;
   captionsOff: string;
+  captionStyle: CaptionStyleLabels;
   audioTrack: string;
   help: string;
   helpTitle: string;
@@ -67,6 +70,7 @@ interface SessionInfo {
 
 const SPEEDS = [0.5, 0.75, 1, 1.25, 1.5, 2];
 const HEARTBEAT_MS = 20_000;
+const CAPTION_KEY = "shomer-captions";
 
 interface ThumbCue {
   start: number;
@@ -212,6 +216,25 @@ export function Player(props: {
   });
   const [hover, setHover] = useState<{ pct: number; t: number } | null>(null);
   const thumbsTried = useRef(false);
+  const [capStyle, setCapStyle] = useState<CaptionStyle>(DEFAULT_CAPTION_STYLE);
+  const [capOpen, setCapOpen] = useState(false);
+
+  // The caption look is kept per device: a good size on a phone is not the right one on a TV.
+  useEffect(() => {
+    try {
+      setCapStyle(parseCaptionStyle(localStorage.getItem(CAPTION_KEY)));
+    } catch {
+      // Storage is blocked: the defaults apply.
+    }
+  }, []);
+  function changeCapStyle(next: CaptionStyle) {
+    setCapStyle(next);
+    try {
+      localStorage.setItem(CAPTION_KEY, JSON.stringify(next));
+    } catch {
+      // Storage is blocked: the choice lasts until the page is closed.
+    }
+  }
 
   // Seek previews load lazily on first hover; a missing sprite just means no preview.
   function loadThumbs() {
@@ -447,7 +470,10 @@ export function Player(props: {
     else v.pause();
   }
   function fullscreen() {
+    const v = video.current as (HTMLVideoElement & { webkitEnterFullscreen?: () => void }) | null;
     if (document.fullscreenElement) void document.exitFullscreen();
+    // iPhone: only the video itself can fill the screen.
+    else if (!box.current?.requestFullscreen) v?.webkitEnterFullscreen?.();
     else
       void box.current
         ?.requestFullscreen?.()
@@ -603,6 +629,9 @@ export function Player(props: {
           ref={video}
           className="aspect-video w-full"
           playsInline
+          data-cap-size={capStyle.size}
+          data-cap-color={capStyle.color}
+          data-cap-background={capStyle.background}
           aria-label={props.title}
           onPlay={() => {
             setPlaying(true);
@@ -909,6 +938,17 @@ export function Player(props: {
               </select>
             </label>
           ) : null}
+          {meta && meta.subtitles.length > 0 ? (
+            <button
+              type="button"
+              className={btn}
+              onClick={() => setCapOpen((o) => !o)}
+              aria-expanded={capOpen}
+              aria-controls="caption-settings"
+            >
+              {L.captionStyle.button}
+            </button>
+          ) : null}
           {meta && !(meta.drm && !meta.drm.testMode) && !props.audioOnly ? (
             <button type="button" className={btn} onClick={() => void cast()}>
               {L.cast}
@@ -929,6 +969,14 @@ export function Player(props: {
             {L.help}
           </button>
         </div>
+        {capOpen && meta && meta.subtitles.length > 0 ? (
+          <CaptionSettings
+            id="caption-settings"
+            labels={L.captionStyle}
+            value={capStyle}
+            onChange={changeCapStyle}
+          />
+        ) : null}
         <p className="text-xs text-text-2">
           {kbps > 0 ? L.dataUse.replace("{mb}", String(Math.round((kbps * 3600) / 8 / 1000))) : ""}
           {props.dataSaver ? ` ${L.dataSaver}` : ""}

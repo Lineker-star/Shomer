@@ -169,7 +169,27 @@
     "casting": "Playing on another screen",
     "castFailed": "Could not start casting. Check that the device is on the same network.",
     "drmTest": "DRM is simulated in TEST MODE",
-    "audioTrack": "Audio language"
+    "audioTrack": "Audio language",
+    "captionStyle": {
+      "button": "Caption style",
+      "size": "Text size",
+      "small": "Small",
+      "normal": "Normal",
+      "large": "Large",
+      "xlarge": "Very large",
+      "color": "Text colour",
+      "white": "White",
+      "yellow": "Yellow",
+      "cyan": "Cyan",
+      "green": "Green",
+      "background": "Background",
+      "translucent": "See-through",
+      "solid": "Black",
+      "none": "None",
+      "sample": "This is how captions will look.",
+      "reset": "Reset",
+      "note": "Saved on this device. On iPhone, full-screen captions follow the phone's own accessibility settings."
+    }
   },
   "Pin": {
     "title": "Enter your parental PIN",

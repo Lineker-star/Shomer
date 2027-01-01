@@ -105,6 +105,27 @@ test.describe("playback", () => {
     const captions = page.getByLabel("Captions", { exact: true });
     await expect(captions.locator("option")).toHaveText(["Captions off", "English"]);
 
+    // The caption look is chosen here, shown on the video and remembered on this device.
+    await captions.selectOption("en");
+    const styleButton = page.getByRole("button", { name: "Caption style" });
+    await styleButton.click();
+    const panel = page.getByRole("group", { name: "Caption style" });
+    await panel.getByLabel("Text size").selectOption("xlarge");
+    await panel.getByLabel("Text colour").selectOption("yellow");
+    await panel.getByLabel("Background").selectOption("none");
+    const video = page.locator("video");
+    await expect(video).toHaveAttribute("data-cap-size", "xlarge");
+    await expect(video).toHaveAttribute("data-cap-color", "yellow");
+    await expect(video).toHaveAttribute("data-cap-background", "none");
+    await expect(panel.locator(".cap-preview")).toHaveCSS("color", "rgb(255, 225, 77)");
+    await page.reload();
+    await expect(video).toHaveAttribute("data-cap-size", "xlarge");
+    await styleButton.click();
+    await expect(panel.getByLabel("Text colour")).toHaveValue("yellow");
+    await panel.getByRole("button", { name: "Reset" }).click();
+    await expect(video).toHaveAttribute("data-cap-size", "normal");
+    await expect(quality.locator("option")).toHaveCount(4, { timeout: 30_000 });
+
     const canH264 = await page.evaluate(
       () => document.createElement("video").canPlayType('video/mp4; codecs="avc1.42E01E"') !== "",
     );

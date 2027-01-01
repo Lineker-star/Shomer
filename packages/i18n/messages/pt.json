@@ -169,7 +169,27 @@
     "casting": "A reproduzir noutro ecrã",
     "castFailed": "Não foi possível iniciar a transmissão. Verifique se o dispositivo está na mesma rede.",
     "drmTest": "O DRM é simulado no MODO DE TESTE",
-    "audioTrack": "Idioma do áudio"
+    "audioTrack": "Idioma do áudio",
+    "captionStyle": {
+      "button": "Estilo das legendas",
+      "size": "Tamanho do texto",
+      "small": "Pequeno",
+      "normal": "Normal",
+      "large": "Grande",
+      "xlarge": "Muito grande",
+      "color": "Cor do texto",
+      "white": "Branco",
+      "yellow": "Amarelo",
+      "cyan": "Ciano",
+      "green": "Verde",
+      "background": "Fundo",
+      "translucent": "Semitransparente",
+      "solid": "Preto",
+      "none": "Nenhum",
+      "sample": "É assim que as legendas vão aparecer.",
+      "reset": "Repor",
+      "note": "Guardado neste dispositivo. No iPhone, as legendas em ecrã inteiro seguem as definições de acessibilidade do telefone."
+    }
   },
   "Pin": {
     "title": "Introduza o seu PIN parental",
